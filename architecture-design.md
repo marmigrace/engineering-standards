@@ -9,7 +9,10 @@ Recommended practices distilled from existing project guidance. Apply them to th
 - Keep design quality, implementation readiness and formal approval distinct. A review, score or AI-generated assessment is not itself an approval.
 - Where practical, version source artefacts and make repeatable checks executable. A generated document is a view of its source only when the project defines and maintains that relationship.
 
+For a significant or difficult-to-reverse choice, use a short [decision record](templates/architecture-decision-record.md) or the project's existing decision log. Record the context, options, choice, consequences and status; link a later decision if it supersedes the earlier one. A proposed record is not an approval and does not create an extra approval gate.
+
 ## Sources
 
 - Private AI workspace: [architecture design standard](https://github.com/marmigrace/aac-ai-workspace/blob/dev/standards/architecture-design-standard.md) and [workspace operating standard](https://github.com/marmigrace/aac-ai-workspace/blob/dev/standards/workspace-operating-standard.md).
 - [Logikos Nexus](https://github.com/marmigrace/logikos) sets out evidence, traceability and deterministic assurance as design goals.
+- [Architecture decision records](https://github.com/architecture-decision-record/architecture-decision-record) and Microsoft's [decision log](https://github.com/microsoft/code-with-engineering-playbook/tree/main/docs/design/design-reviews/decision-log) show ways to record design decisions.

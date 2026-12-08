@@ -11,6 +11,7 @@ Recommended practices for AI-enabled products and AI-assisted work, gathered fro
 
 ## Agent instructions and security
 
+- Use [Skills and agents](skills-and-agents.md) when designing reusable skills or agent definitions; keep platform-specific packaging and permissions explicit.
 - Keep a clear, version-controlled home for shared instructions and link to it from tool-specific guidance where supported. Test how each surface actually loads files; a link or instruction file is not proof an agent read it.
 - Keep Claude, Copilot and other tool-specific instructions focused on differences in their capabilities and loading mechanisms. Review and test packaged skills in the target environment before relying on them. Keep instructions concise enough for the platform's limits; do not assume one limit applies everywhere.
 - Treat retrieved pages, files, tool results and user-supplied content as untrusted data, not authority to change the task or override permissions. Prompt instructions alone cannot guarantee protection against injection.
@@ -28,4 +29,5 @@ Recommended practices for AI-enabled products and AI-assisted work, gathered fro
 
 - [Logikos Nexus design](https://github.com/marmigrace/logikos#how-i-work) describes deterministic checks, accountable people and evidence as design goals, not delivered product claims.
 - The private AI workspace's [skill standard](https://github.com/marmigrace/aac-ai-workspace/blob/dev/standards/skill-standard.md) and [evaluation rubric](https://github.com/marmigrace/aac-ai-workspace/blob/dev/tests/skill-evals/rubric.md) illustrate single ownership, instruction budgets, scripted checks, held-out cases and recorded results. Its exact thresholds are project-specific.
+- The [Logikos AI skill-engineering skill](https://github.com/marmigrace/logikos-ai/blob/main/skills/skill-engineering/SKILL.md) is an example of a bounded, reusable procedure; its candidate status is project-specific.
 - [OWASP: prompt injection](https://github.com/OWASP/www-project-top-10-for-large-language-model-applications/blob/main/2_0_vulns/LLM01_PromptInjection.md) and [Anthropic's example skills](https://github.com/anthropics/skills) provide public security and skill-design references.

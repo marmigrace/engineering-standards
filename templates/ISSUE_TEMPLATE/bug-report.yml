@@ -1,0 +1,28 @@
+name: Bug report
+description: Report unexpected behavior
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the problem and its impact.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Give the smallest reliable example you can, or explain if the problem is intermittent.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment and additional context
+      description: Include relevant versions, platform, logs, or screenshots. Remove secrets and personal information.

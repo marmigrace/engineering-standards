@@ -15,6 +15,12 @@ A small, practical selection inspired by [awesome-git-addons](https://github.com
 | [Git Town](https://github.com/git-town/git-town) | Managing and synchronizing feature branches, including dependent branches. | Opt in only when the team agrees on its workflow. Understand how commands affect branches and remotes before using them. |
 | [git-filter-repo](https://github.com/newren/git-filter-repo) | Removing or restructuring files in repository history. | History rewriting is disruptive: coordinate with collaborators, preserve a backup, and follow the tool's documentation. Do not rewrite shared history without approval. |
 
+## Recovering from Git mistakes
+
+Before trying to repair a repository, inspect its state and confirm the branch, commits and files affected. Prefer the least destructive remedy; preserve a backup before discarding work or rewriting history. For a published shared branch, prefer a new corrective commit over rewriting history unless the owner and collaborators approve a coordinated rewrite. If a secret was exposed, revoke or rotate it first; rewriting Git history does not undo exposure.
+
+For scenario-specific recovery procedures, see [Git Flight Rules](https://github.com/k88hudson/git-flight-rules), licensed under [CC BY-SA 4.0](https://github.com/k88hudson/git-flight-rules/blob/master/LICENSE). Review each recipe against the current repository state and Git version before using it; do not run destructive commands just because a recipe lists them.
+
 ## Safe practices
 
 - **Secrets:** Never commit credentials. If one is exposed, revoke or rotate it promptly; removing it from Git history alone does not make it safe. Check logs, forks, and other copies as appropriate.

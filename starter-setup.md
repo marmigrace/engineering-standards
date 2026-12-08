@@ -25,6 +25,6 @@ This template provides shared guidance, issue and pull request templates, README
 
 ## Keeping projects current
 
-Changes to this template do not propagate to repositories created from it. Periodically review the source template and selectively bring over changes that fit; never overwrite a project's local customisations blindly. GitHub also supports public account-level [default community health files](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file), which are separate from this private template.
+Changes to this template do not propagate to repositories created from it. Periodically review the source template and selectively bring over changes that fit; never overwrite a project's local customisations blindly. GitHub also supports public account-level [default community health files](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file), which are separate from this template.
 
-Existing repositories can align without being recreated: compare their instructions, templates and documented practices with the relevant guides here, record the gaps and exceptions, and apply agreed changes through their normal review process. Check access to this private repository before relying on links from another project.
+Existing repositories can align without being recreated: compare their instructions, templates and documented practices with the relevant guides here, record the gaps and exceptions, and apply agreed changes through their normal review process. If this repository is private, check access to it before relying on links from another project.

@@ -16,9 +16,9 @@ The [expert review](reviews/2026-12-expert-review.md) records how this repositor
 
 ## Start a new project
 
-After a repository administrator enables **Template repository** in Settings, use **Use this template** on GitHub to create a repository. The files are copied at creation; later changes here are not automatically applied to existing projects. This repository is private, so users and agents need access to it to create a repository from it.
+After a repository administrator enables **Template repository** in Settings, use **Use this template** on GitHub to create a repository. The files are copied at creation; later changes here are not automatically applied to existing projects. If this repository is private, users and agents need access to it to create a repository from it.
 
-Follow [starter setup](starter-setup.md), then replace this introduction with your project's purpose and verified setup instructions. Keep the guidance that fits and document project-specific decisions and exceptions. Review private source links before making a generated repository public.
+Follow [starter setup](starter-setup.md), then replace this introduction with your project's purpose and verified setup instructions. Keep the guidance that fits and document project-specific decisions and exceptions.
 
 ## Purpose
 
@@ -29,7 +29,7 @@ This repository is a starting point for how we plan, build, review, test, docume
 - Read the guidance relevant to the task. Apply it where it fits the project's scope and constraints.
 - Keep project-specific setup and exceptions in that project's documentation. If local and shared guidance conflict, raise and resolve the conflict explicitly.
 - Treat this as a living reference. Recommendations and proposed practices are not proof that controls are implemented or that a project is approved.
-- Some source links point to private repositories and require access. The guidance here stands on its own for readers who cannot open those sources.
+- Every cited source is public. The standard is generic and does not depend on any employer or client material.
 
 ## Guides
 

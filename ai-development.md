@@ -1,6 +1,6 @@
 # AI development and agents
 
-Recommended practices for AI-enabled products and AI-assisted work, gathered from existing workspace material and public guidance. Apply controls in proportion to the task and risk. These practices do not mean every project already implements them.
+Recommended practices for AI-enabled products and AI-assisted work, drawn from public guidance from Anthropic, OWASP and NIST. Apply controls in proportion to the task and risk. These practices do not mean every project already implements them.
 
 ## Design for reliable outcomes
 
@@ -27,7 +27,7 @@ Recommended practices for AI-enabled products and AI-assisted work, gathered fro
 
 ## Sources
 
-- [Logikos Nexus design](https://github.com/marmigrace/logikos#how-i-work) describes deterministic checks, accountable people and evidence as design goals, not delivered product claims.
-- The private AI workspace's [skill standard](https://github.com/marmigrace/aac-ai-workspace/blob/dev/standards/skill-standard.md) and [evaluation rubric](https://github.com/marmigrace/aac-ai-workspace/blob/dev/tests/skill-evals/rubric.md) illustrate single ownership, instruction budgets, scripted checks, held-out cases and recorded results. Its exact thresholds are project-specific.
-- The [Logikos AI skill-engineering skill](https://github.com/marmigrace/logikos-ai/blob/main/skills/skill-engineering/SKILL.md) is an example of a bounded, reusable procedure; its candidate status is project-specific.
-- [OWASP: prompt injection](https://github.com/OWASP/www-project-top-10-for-large-language-model-applications/blob/main/2_0_vulns/LLM01_PromptInjection.md) and [Anthropic's example skills](https://github.com/anthropics/skills) provide public security and skill-design references.
+- Anthropic: [Building effective agents](https://www.anthropic.com/research/building-effective-agents), [define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests) and [Claude Code best practices](https://code.claude.com/docs/en/best-practices).
+- OWASP: [Top 10 for LLM Applications](https://genai.owasp.org/llm-top-10/) and [Top 10 for Agentic Applications 2026](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/).
+- NIST: [AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework) and [SP 800-218A](https://csrc.nist.gov/pubs/sp/800/218/a/final), secure development practices for generative AI.
+- [Anthropic's example skills](https://github.com/anthropics/skills) for skill structure.

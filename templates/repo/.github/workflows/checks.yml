@@ -14,6 +14,7 @@ concurrency:
 
 jobs:
   checks:
+    name: Run all local checks
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -24,6 +25,7 @@ jobs:
         run: python3 scripts/check.py
 
   workflow-lint:
+    name: Audit workflows (zizmor)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -36,6 +38,7 @@ jobs:
           advanced-security: false
 
   secrets:
+    name: Scan for secrets (gitleaks)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

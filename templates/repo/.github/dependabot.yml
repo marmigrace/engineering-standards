@@ -5,6 +5,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7  # wait a week before adopting a new release (supply-chain safety)
     groups:
       actions:
         patterns: ["*"]
@@ -12,15 +14,23 @@ updates:
   #   directory: "/"
   #   schedule:
   #     interval: "weekly"
+  #   cooldown:
+  #     default-days: 7
   # - package-ecosystem: "npm"
   #   directory: "/"
   #   schedule:
   #     interval: "weekly"
+  #   cooldown:
+  #     default-days: 7
   # - package-ecosystem: "terraform"
   #   directory: "/infra"
   #   schedule:
   #     interval: "weekly"
+  #   cooldown:
+  #     default-days: 7
   # - package-ecosystem: "docker"
   #   directory: "/"
   #   schedule:
   #     interval: "weekly"
+  #   cooldown:
+  #     default-days: 7

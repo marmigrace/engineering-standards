@@ -25,4 +25,3 @@ Start with an appropriate non-blocking assessment where feasible, review complia
 ## Sources
 
 - Microsoft: [naming conventions](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-naming), [resource naming rules](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/resource-name-rules) and [tagging](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging).
-- The private [AI workspace's Azure standards history](https://github.com/marmigrace/aac-ai-workspace/tree/dev/architecture/shared/initiatives/azure-architecture-standards) is historical and was replaced by its current framework; it is not evidence that a naming or tagging scheme was approved here.

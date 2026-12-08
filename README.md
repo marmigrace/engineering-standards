@@ -1,28 +1,28 @@
 # Engineering Standards
 
-A shared home for the engineering standards, project conventions, and working preferences that should carry across repositories.
+A shared home for engineering standards, project conventions and working preferences that can carry across repositories, including AI development and architecture.
 
 ## Purpose
 
-This repository is the canonical reference for how we plan, build, review, test, document, and maintain software. Link to it from project repositories so contributors and coding agents can find the shared guidance without copying it everywhere.
+This repository is a starting point for how we plan, build, review, test, document and maintain software and AI-assisted systems. Link to it from project repositories so contributors and coding agents can find shared guidance without copying it everywhere.
 
 ## Using these standards
 
-- Read the relevant guidance before making changes in a project that references this repository.
-- Apply standards that fit the project's language, framework, and scope; don't force irrelevant rules onto a project.
-- Keep project-specific setup and exceptions in that project's own documentation. If local guidance conflicts with a shared standard, call out the conflict and resolve it explicitly rather than silently ignoring either source.
-- Treat this repository as a living reference. Prefer clear, actionable guidance over aspirational or tool-specific rules.
+- Read the guidance relevant to the task. Apply it where it fits the project's scope and constraints.
+- Keep project-specific setup and exceptions in that project's documentation. If local and shared guidance conflict, raise and resolve the conflict explicitly.
+- Treat this as a living reference. Recommendations and proposed practices are not proof that controls are implemented or that a project is approved.
+- Some source links point to private repositories and require access. The guidance here stands on its own for readers who cannot open those sources.
 
 ## Guides
 
-- [Git workflow, issues, and pull requests](development-workflow.md) — recommended collaboration and review practices with sources.
-- [Git tools and practices](git-tools.md) — a curated selection of optional Git add-ons and safe ways to use them.
+- [AI development and agents](ai-development.md) — grounded outputs, permissions, evaluation and Claude/Copilot guidance.
+- [Architecture and design](architecture-design.md) — decisions, evidence, trade-offs and practical guardrails.
+- [Writing and documentation](writing-and-documentation.md) — clear, accurate writing for the reader's task.
+- [Git workflow, issues and pull requests](development-workflow.md) — recommended collaboration and review practices with sources.
+- [Git tools and practices](git-tools.md) — optional Git add-ons and safe ways to use them.
 - [Issue and pull request templates](github-templates.md) — reusable starters and guidance for adapting them to a project.
-
-As standards are agreed on, organize them into focused documents, for example code quality, testing, documentation, and security. These topics are a starting structure, not requirements; add or change documents as the standards take shape.
+- [Source collection](sources.md) — where these practices came from and further material to review.
 
 ## Adding or changing a standard
 
-Write guidance so someone can act on it: state the expectation, explain important exceptions, and include examples only when they clarify the rule. Keep changes focused, and update links or project references when documents move.
-
-Personal working preferences belong here only when they are stated clearly and can be applied consistently. Don't guess at preferences that haven't been agreed on.
+Write guidance so someone can act on it: state the expectation, explain important exceptions and include examples only when they clarify the rule. Keep changes focused, distinguish recommendations from established preferences, and update links when documents move.

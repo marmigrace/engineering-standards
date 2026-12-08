@@ -1,6 +1,28 @@
-# Engineering Standards
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/engineering-standards-dark.svg">
+  <img src="assets/readme/engineering-standards.svg" width="100%" alt="Engineering Standards: practical guidance for software, AI, architecture and delivery. Read the relevant guide, adapt it to project context, and verify what the evidence supports.">
+</picture>
 
-![Engineering Standards: read the shared guidance, adapt it to project context, and verify the result.](assets/readme/engineering-standards.svg)
+<h1 align="center">Engineering Standards</h1>
+
+<p align="center">
+  <a href="https://github.com/marmigrace/engineering-standards/actions/workflows/standards.yml"><img src="https://github.com/marmigrace/engineering-standards/actions/workflows/standards.yml/badge.svg?branch=main" alt="Standards check status"></a>
+  <img src="https://img.shields.io/badge/use%20as-template%20repository-315B72?style=flat-square" alt="Use as a template repository">
+  <img src="https://img.shields.io/badge/sources-public%20and%20cited-315B72?style=flat-square" alt="Sources: public and cited">
+  <img src="https://img.shields.io/badge/check-python3%20scripts%2Fcheck.py-4B5961?style=flat-square" alt="Check command: python3 scripts/check.py">
+</p>
+
+```mermaid
+flowchart LR
+    A["Copy the<br/>baseline kit"] --> B["Adapt to the<br/>project"]
+    B --> C["Run<br/>python3 scripts/check.py"]
+    C --> D["CI runs the<br/>same checks"]
+    D --> E(["A named person<br/>reviews the PR"])
+    classDef step fill:#F3F1EA,stroke:#315B72,color:#1C2429
+    classDef done fill:#E2F2EA,stroke:#2E7D5B,color:#1C2429
+    class A,B,C,D step
+    class E done
+```
 
 A shared home for engineering standards, project conventions and working preferences that can carry across repositories, including AI development and architecture.
 

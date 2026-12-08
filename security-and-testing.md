@@ -16,6 +16,8 @@ Recommended defaults. Apply controls in proportion to the project and document w
 - Select secret, dependency and code scanning for the project's stack and GitHub plan. Verify that scans run on the intended changes, review findings and document justified exceptions. Do not treat skipped checks as passed security reviews.
 - Treat state, deployment plans and logs as potentially sensitive. Limit access and retention, and avoid publishing them as public build artefacts.
 
+For repositories with the necessary GitHub security features and permissions, consider [GitHub Policy as Code](https://github.com/advanced-security/policy-as-code) to evaluate selected security findings against agreed thresholds. Secret-scanning and Dependabot alert access requires a suitably scoped GitHub App or personal access token, not just the Actions token. Review licensing, permissions and token handling first; configure errors or unavailable results as unresolved, not as evidence of a clean scan. This starter does not install or enable it.
+
 ## Reporting
 
 Follow [SECURITY.md](SECURITY.md). GitHub private vulnerability reporting must be enabled separately on each public repository; copying the file does not configure it. Private repositories need another documented private route.

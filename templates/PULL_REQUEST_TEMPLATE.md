@@ -8,4 +8,4 @@
 
 ## Review notes
 
-<!-- Mention risks, tradeoffs, screenshots for UI changes, or follow-up work when relevant. -->
+<!-- Mention risks, migrations, rollout or rollback, screenshots for UI changes, or follow-up work when relevant. -->

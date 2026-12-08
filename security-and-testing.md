@@ -9,4 +9,17 @@ Recommended defaults. Apply controls in proportion to the project and document w
 - Use a documented private channel for vulnerability reports. Configure branch and deployment safeguards only after confirming the project's access model and available reviewers.
 - Report checks actually performed, failures, exclusions and limitations. An AI review or a passing single check is not independent security assurance.
 
+## CI and supply chain
+
+- Give workflows and identities only the permissions they need. Pin third-party actions to reviewed full commit SHAs and maintain an update process. Avoid executing untrusted pull request code with privileged triggers, credentials or write tokens.
+- Use short-lived, federated credentials for cloud deployment where supported; scope access to the workload and environment. Protect production environments and approve deployment plans before applying.
+- Select secret, dependency and code scanning for the project's stack and GitHub plan. Verify that scans run on the intended changes, review findings and document justified exceptions. Do not treat skipped checks as passed security reviews.
+- Treat state, deployment plans and logs as potentially sensitive. Limit access and retention, and avoid publishing them as public build artefacts.
+
+## Reporting
+
+Follow [SECURITY.md](SECURITY.md). GitHub private vulnerability reporting must be enabled separately on each public repository; copying the file does not configure it. Private repositories need another documented private route.
+
 See [AI development](ai-development.md) for agent-specific risks and evaluation, and [Git workflow](development-workflow.md) for review and branch safeguards.
+
+Source: [GitHub Actions secure use](https://docs.github.com/en/actions/reference/security/secure-use).

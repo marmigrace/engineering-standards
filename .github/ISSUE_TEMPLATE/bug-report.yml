@@ -1,6 +1,9 @@
 name: Bug report
 description: Report unexpected behavior
 body:
+  - type: markdown
+    attributes:
+      value: Do not include secrets or report security vulnerabilities in public issues. Use the private reporting route in SECURITY.md.
   - type: textarea
     id: description
     attributes:

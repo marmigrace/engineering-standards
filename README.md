@@ -16,6 +16,7 @@ This repository is the canonical reference for how we plan, build, review, test,
 ## Guides
 
 - [Git tools and practices](git-tools.md) — a curated selection of optional Git add-ons and safe ways to use them.
+- [Issue and pull request templates](github-templates.md) — reusable starters and guidance for adapting them to a project.
 
 As standards are agreed on, organize them into focused documents, for example development workflow, code quality, testing, code review, documentation, and security. These topics are a starting structure, not requirements; add or change documents as the standards take shape.
 

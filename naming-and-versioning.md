@@ -15,4 +15,4 @@ Recommended defaults; each project should document its public interface and any 
 - Define the public API and compatibility policy before claiming semantic versioning. Document breaking changes, migration steps and release notes; do not assume every documentation or internal change requires a release.
 - Tag and release the version actually built and validated. Preserve traceability to the source commit and record known limitations. Do not change published release history without an agreed process.
 
-The private AI workspace's [file naming and format standard](https://github.com/marmigrace/aac-ai-workspace/blob/dev/standards/file-naming-and-format-standard.md) is the source for its own specific document rules and exceptions; those are not automatically universal.
+Sources: [Semantic Versioning](https://semver.org/) and [Keep a Changelog](https://keepachangelog.com/).

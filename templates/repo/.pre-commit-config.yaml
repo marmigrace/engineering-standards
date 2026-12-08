@@ -1,0 +1,27 @@
+# Optional local hooks: pip install pre-commit && pre-commit install
+# Run `pre-commit autoupdate --freeze` to pin hooks to commit SHAs.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-merge-conflict
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: detect-private-key
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.0
+    hooks:
+      - id: gitleaks
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: v1.33.1
+    hooks:
+      - id: zizmor
+        args: [--offline]  # no token or network needed locally; CI runs the online audits
+  - repo: local
+    hooks:
+      - id: baseline
+        name: repository baseline
+        entry: python3 scripts/check_baseline.py
+        language: system
+        pass_filenames: false

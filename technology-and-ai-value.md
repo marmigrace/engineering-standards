@@ -20,4 +20,4 @@ Assess value alongside cost so a decision explains what improves, for whom, and 
 
 Use the [cost and value outline](templates/cost-and-value.md) to capture the case. Compare measured outcomes and actual cost with the stated baseline after release, and record the next decision and remaining uncertainty. Choose review timing and thresholds for the project rather than adopting another organisation's defaults.
 
-Sources: private AI workspace [technology cost and value](https://github.com/marmigrace/aac-ai-workspace/blob/dev/standards/cost-and-value-standard.md) and [AI cost and value](https://github.com/marmigrace/aac-ai-workspace/blob/dev/standards/cost-and-value-standard-ai.md); [FinOps Foundation](https://www.finops.org/framework/).
+Sources: [FinOps Foundation framework](https://www.finops.org/framework/), the [Azure Well-Architected cost optimisation pillar](https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/) and [DORA metrics](https://dora.dev/guides/dora-metrics/) for delivery outcomes.

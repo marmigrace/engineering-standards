@@ -1,6 +1,6 @@
 # FinOps and value
 
-Use cost and value evidence to make and revisit decisions, not simply to minimise spend. These are recommended practices; the private workspace's detailed frameworks and thresholds remain local and may have their own approval status.
+Use cost and value evidence to make and revisit decisions, not simply to minimise spend. These are recommended practices; set thresholds per project.
 
 ## Estimate and allocate
 
@@ -23,4 +23,4 @@ Use cost and value evidence to make and revisit decisions, not simply to minimis
 
 For separate technology and AI value assessments, see [technology value and AI value](technology-and-ai-value.md).
 
-Sources: [FinOps Foundation framework](https://www.finops.org/framework/) and private AI workspace [cost and value](https://github.com/marmigrace/aac-ai-workspace/blob/dev/standards/cost-and-value-standard.md) and [AI cost and value](https://github.com/marmigrace/aac-ai-workspace/blob/dev/standards/cost-and-value-standard-ai.md) standards.
+Sources: [FinOps Foundation framework](https://www.finops.org/framework/), [Azure Cost Management budgets](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets) and the [Azure Well-Architected cost optimisation pillar](https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/).

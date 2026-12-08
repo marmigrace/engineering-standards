@@ -15,4 +15,4 @@ Use [The Open Group TOGAF](https://www.opengroup.org/togaf) as a reference when 
 
 Do not add artefacts, gates or roles solely to claim framework alignment. Document which practices were adopted and why; this guide does not claim certification or reproduce the TOGAF standard.
 
-Sources: [FINOS Architecture as Code](https://github.com/finos/architecture-as-code), [The Open Group](https://www.opengroup.org/togaf), and the private AI workspace's [Cloud Platform Architecture Framework](https://github.com/marmigrace/aac-ai-workspace/tree/dev/architecture/shared/frameworks/cpaf).
+Sources: [FINOS Architecture as Code](https://github.com/finos/architecture-as-code), [The Open Group](https://www.opengroup.org/togaf) and the [C4 model](https://c4model.com/).

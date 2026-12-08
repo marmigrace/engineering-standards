@@ -1,6 +1,6 @@
 # Architecture and design
 
-Recommended practices distilled from existing project guidance. Apply them to the decision at hand rather than adding a checklist or approval process for its own sake.
+Recommended practices for making and recording design decisions. Apply them to the decision at hand rather than adding a checklist or approval process for its own sake.
 
 - State the problem, constraints, options, relevant trade-offs, recommendation and decision needed at the level the reader requires. Explain why the chosen option fits; name material costs and operational implications.
 - Prefer simple, reusable components and managed services where they satisfy the requirements. Add complexity, future-proofing or a gate only when a real requirement or risk justifies it.
@@ -15,6 +15,5 @@ See [architecture as code and TOGAF](architecture-as-code.md) for traceable arch
 
 ## Sources
 
-- Private AI workspace: [architecture design standard](https://github.com/marmigrace/aac-ai-workspace/blob/dev/standards/architecture-design-standard.md) and [workspace operating standard](https://github.com/marmigrace/aac-ai-workspace/blob/dev/standards/workspace-operating-standard.md).
-- [Logikos Nexus](https://github.com/marmigrace/logikos) sets out evidence, traceability and deterministic assurance as design goals.
+- [Azure Well-Architected Framework](https://learn.microsoft.com/en-us/azure/well-architected/) and [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html) for trade-offs across reliability, security, cost, operations and performance.
 - [Architecture decision records](https://github.com/architecture-decision-record/architecture-decision-record) and Microsoft's [decision log](https://github.com/microsoft/code-with-engineering-playbook/tree/main/docs/design/design-reviews/decision-log) show ways to record design decisions.

@@ -27,6 +27,7 @@ This repository is a starting point for how we plan, build, review, test, docume
 
 - [AI development and agents](ai-development.md) — grounded outputs, permissions, evaluation and Claude/Copilot guidance.
 - [Skills and agents](skills-and-agents.md) — reusable task procedures, agent definitions, permissions, evaluation and packaging.
+- [Forward-deployed engineering toolkit](forward-deployed-engineering.md) — choose and safely roll out customer-fit tools across discovery, integration, delivery, evaluation and handover.
 - [Architecture and design](architecture-design.md) — decisions, evidence, trade-offs and practical guardrails.
 - [Architecture as code and TOGAF](architecture-as-code.md) — versioned architecture, governance and tailored framework use.
 - [API and infrastructure design](api-and-infrastructure.md) — contract-first APIs and reusable infrastructure.

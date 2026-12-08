@@ -22,6 +22,7 @@ This repository is a starting point for how we plan, build, review, test, docume
 ## Guides
 
 - [AI development and agents](ai-development.md) — grounded outputs, permissions, evaluation and Claude/Copilot guidance.
+- [Skills and agents](skills-and-agents.md) — reusable task procedures, agent definitions, permissions, evaluation and packaging.
 - [Architecture and design](architecture-design.md) — decisions, evidence, trade-offs and practical guardrails.
 - [Architecture as code and TOGAF](architecture-as-code.md) — versioned architecture, governance and tailored framework use.
 - [FinOps and value](finops.md) — cost estimates, allocation, AI spend and measurable outcomes.

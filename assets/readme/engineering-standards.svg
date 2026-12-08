@@ -5,7 +5,8 @@
   <desc id="desc">A shared engineering reference used by reading guidance, adapting it to project context, and verifying the result.</desc>
 
   <rect width="1200" height="360" rx="18" fill="#F3F1EA"/>
-  <rect width="1200" height="8" fill="#315B72"/>
+  <clipPath id="frame"><rect width="1200" height="360" rx="18"/></clipPath>
+  <rect width="1200" height="8" fill="#315B72" clip-path="url(#frame)"/>
 
   <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" fill="#1C2429">
     <text x="68" y="78" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
@@ -16,8 +17,8 @@
     <text x="70" y="309" font-size="22" fill="#4B5961">architecture and delivery.</text>
   </g>
 
-  <g transform="translate(735 42)">
-    <rect width="397" height="276" rx="14" fill="#FBFAF7" stroke="#D3D0C7" stroke-width="2"/>
+  <g transform="translate(735 34)">
+    <rect width="397" height="292" rx="14" fill="#FBFAF7" stroke="#D3D0C7" stroke-width="2"/>
     <text x="30" y="42" font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
           font-size="18" font-weight="600" letter-spacing="1" fill="#59666D">HOW TO USE THIS REFERENCE</text>
     <path d="M30 60H367" stroke="#D3D0C7" stroke-width="2"/>

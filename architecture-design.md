@@ -11,6 +11,8 @@ Recommended practices distilled from existing project guidance. Apply them to th
 
 For a significant or difficult-to-reverse choice, use a short [decision record](templates/architecture-decision-record.md) or the project's existing decision log. Record the context, options, choice, consequences and status; link a later decision if it supersedes the earlier one. A proposed record is not an approval and does not create an extra approval gate.
 
+See [architecture as code and TOGAF](architecture-as-code.md) for traceable architecture and [FinOps and value](finops.md) for cost and outcome evidence.
+
 ## Sources
 
 - Private AI workspace: [architecture design standard](https://github.com/marmigrace/aac-ai-workspace/blob/dev/standards/architecture-design-standard.md) and [workspace operating standard](https://github.com/marmigrace/aac-ai-workspace/blob/dev/standards/workspace-operating-standard.md).

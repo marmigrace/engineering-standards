@@ -1,2 +1,7 @@
 __pycache__/
 *.py[cod]
+.terraform/
+.terragrunt-cache/
+*.tfstate
+*.tfstate.*
+*.tfplan

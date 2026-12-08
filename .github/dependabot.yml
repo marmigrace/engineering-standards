@@ -11,3 +11,14 @@ updates:
         patterns: ["*"]
     commit-message:
       prefix: "ci"
+  - package-ecosystem: "pip"
+    directory: "/"  # requirements-docs.in / requirements-docs.txt (docs site only)
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      docs:
+        patterns: ["*"]
+    commit-message:
+      prefix: "docs"

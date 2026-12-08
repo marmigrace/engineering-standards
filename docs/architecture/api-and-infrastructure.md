@@ -17,6 +17,6 @@ These are recommended practices where the project has APIs or infrastructure as 
 - Format and validate changes automatically where practical. Review deployment plans before applying, protect state and credentials, and use least privilege. Do not apply or destroy infrastructure without the required authorisation.
 - Use [Azure Quickstart Templates](https://github.com/Azure/azure-quickstart-templates) as examples for ARM and Bicep, not as pre-approved production deployments. Review the sample's permissions, networking, costs, dependencies and current support before adapting it; validate it against the project's controls.
 
-For Azure deployments using Terraform and Terragrunt, see [Terraform and Terragrunt on Azure](terraform-azure.md).
+For Azure deployments using Terraform and Terragrunt, see [Terraform and Terragrunt on Azure](../cloud/terraform-azure.md).
 
 Sources: [Zalando's API guidelines](https://github.com/zalando/restful-api-guidelines), [Azure Verified Modules](https://github.com/Azure/Azure-Verified-Modules), and [Terraform best practices](https://github.com/antonbabenko/terraform-best-practices). These are references, not a claim that every rule in them applies here.

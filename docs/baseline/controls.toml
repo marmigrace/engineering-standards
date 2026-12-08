@@ -1,0 +1,279 @@
+# Repository baseline: the single source for docs/baseline/index.md.
+# Edit this file, then run `python3 scripts/build_baseline.py` to regenerate the page.
+# `python3 scripts/check.py` fails if the page is out of date or an entry is invalid.
+#
+# Rules: IDs are BL-NN and never reused; a retired control stays listed with
+# status = "retired". `check` names one or more of Auto, Review and Setting.
+
+version = "2026.12"
+status = "Draft"
+
+[[tier]]
+id = "core"
+name = "Core"
+applies = "Every repository"
+
+[[tier]]
+id = "code"
+name = "Code"
+applies = "Repositories with executable code"
+
+[[tier]]
+id = "cloud"
+name = "Cloud"
+applies = "Repositories that deploy infrastructure"
+
+[[tier]]
+id = "ai"
+name = "AI"
+applies = "Repositories with model-driven features or agent tooling"
+
+[[tier]]
+id = "ops"
+name = "Operations"
+applies = "Services people depend on"
+
+[[control]]
+id = "BL-01"
+tier = "core"
+title = "Project README"
+requirement = "`README.md` says what the project is, who owns it and how to run its checks"
+check = "Auto (file exists), Review (content)"
+
+[[control]]
+id = "BL-02"
+tier = "core"
+title = "Security policy"
+requirement = "`SECURITY.md` gives a working private reporting route"
+check = "Auto (file exists), Review (route works)"
+
+[[control]]
+id = "BL-03"
+tier = "core"
+title = "Shared agent instructions"
+requirement = "`AGENTS.md` holds shared agent instructions; `CLAUDE.md` and `.github/copilot-instructions.md` point to it"
+check = "Auto"
+
+[[control]]
+id = "BL-04"
+tier = "core"
+title = "One check command"
+requirement = "One command runs all local checks (`python3 scripts/check.py` or the stack's equivalent) and CI runs the same command"
+check = "Auto (file exists), Review (CI uses it)"
+
+[[control]]
+id = "BL-05"
+tier = "core"
+title = "Ignore local secrets"
+requirement = "`.gitignore` excludes `.env`, `.env.*` (except `.env.example`) and local agent files such as `CLAUDE.local.md`"
+check = "Auto"
+
+[[control]]
+id = "BL-06"
+tier = "core"
+title = "No committed secrets"
+requirement = "No private keys, credential files or high-confidence secret patterns are committed"
+check = "Auto (pattern scan; not a full secret scanner)"
+
+[[control]]
+id = "BL-07"
+tier = "core"
+title = "Read-only workflow token"
+requirement = "Every workflow declares top-level `permissions:`, read-only by default"
+check = "Auto"
+
+[[control]]
+id = "BL-08"
+tier = "core"
+title = "Actions pinned to SHAs"
+requirement = "Every third-party action is pinned to a full 40-character commit SHA, with the version in a comment"
+check = "Auto"
+
+[[control]]
+id = "BL-09"
+tier = "core"
+title = "No risky workflow triggers"
+requirement = "No workflow uses `pull_request_target` or `workflow_run` without a documented exception"
+check = "Auto"
+
+[[control]]
+id = "BL-10"
+tier = "core"
+title = "Automated dependency updates"
+requirement = "Dependabot (or Renovate) updates at least GitHub Actions and every package ecosystem the repository uses"
+check = "Auto (config exists and covers `github-actions`), Review (other ecosystems)"
+
+[[control]]
+id = "BL-11"
+tier = "core"
+title = "Editor settings"
+requirement = "`.editorconfig` sets line endings, final newline and indentation"
+check = "Auto"
+
+[[control]]
+id = "BL-12"
+tier = "core"
+title = "Pull request template"
+requirement = "Pull request template asks for validation evidence and checks not run"
+check = "Auto (file exists)"
+
+[[control]]
+id = "BL-13"
+tier = "core"
+title = "Protected default branch"
+requirement = "Default branch requires a pull request and the check from BL-04; force-push and deletion blocked"
+check = "Setting ([proposal](../reviews/2026-12-expert-review.md#settings-for-marmi-to-apply))"
+
+[[control]]
+id = "BL-14"
+tier = "core"
+title = "Security alerts and scanning"
+requirement = "Dependabot alerts enabled; secret scanning and push protection enabled where the plan provides them"
+check = "Setting"
+
+[[control]]
+id = "BL-15"
+tier = "core"
+title = "Decision records"
+requirement = "Significant decisions recorded with the [ADR template](https://github.com/marmigrace/engineering-standards/blob/main/templates/architecture-decision-record.md)"
+check = "Review"
+
+[[control]]
+id = "BL-20"
+tier = "code"
+title = "Format, lint and test"
+requirement = "Formatter, linter and tests for the stack run in the BL-04 command; lockfile committed"
+check = "Review"
+
+[[control]]
+id = "BL-21"
+tier = "code"
+title = "Tests for changed behaviour"
+requirement = "Changed behaviour has tests, including a failing case for any validator"
+check = "Review"
+
+[[control]]
+id = "BL-22"
+tier = "code"
+title = "Static analysis"
+requirement = "Static analysis for the language (CodeQL where available, otherwise a linter with security rules) and [zizmor](https://github.com/zizmorcore/zizmor) for workflows"
+check = "Review"
+
+[[control]]
+id = "BL-23"
+tier = "code"
+title = "Local secret scanning"
+requirement = "Local secret scanning (for example gitleaks in pre-commit) for private repositories without GitHub Secret Protection"
+check = "Review"
+
+[[control]]
+id = "BL-24"
+tier = "code"
+title = "Web security level"
+requirement = "Web applications state their target [OWASP ASVS 5.0](https://owasp.org/www-project-application-security-verification-standard/) level"
+check = "Review"
+
+[[control]]
+id = "BL-25"
+tier = "code"
+title = "Build provenance"
+requirement = "Released artefacts have provenance or signatures ([SLSA](https://slsa.dev/) Build L1 or better)"
+check = "Review"
+
+[[control]]
+id = "BL-30"
+tier = "cloud"
+title = "Infrastructure as code"
+requirement = "Infrastructure is code, with pinned providers and a committed lock file; see [Terraform on Azure](../cloud/terraform-azure.md)"
+check = "Review"
+
+[[control]]
+id = "BL-31"
+tier = "cloud"
+title = "Keyless cloud sign-in"
+requirement = "CI authenticates to the cloud with OpenID Connect; no long-lived cloud secrets in GitHub"
+check = "Review"
+
+[[control]]
+id = "BL-32"
+tier = "cloud"
+title = "Budget before deployment"
+requirement = "A budget with alerts exists before the first deployment, set within the owner's limit"
+check = "Setting"
+
+[[control]]
+id = "BL-33"
+tier = "cloud"
+title = "Reviewed plans, gated applies"
+requirement = "Plans are reviewed before apply; production applies need approval through a protected environment"
+check = "Setting, Review"
+
+[[control]]
+id = "BL-34"
+tier = "cloud"
+title = "Naming and tagging"
+requirement = "Resources follow [naming and tagging](../cloud/azure-naming-and-tagging.md), including owner and cost tags"
+check = "Review"
+
+[[control]]
+id = "BL-40"
+tier = "ai"
+title = "Evaluate before changing"
+requirement = "Success criteria and an evaluation set exist before prompts, models or tools change; results are recorded"
+check = "Review ([AI evaluation skill](https://github.com/marmigrace/engineering-standards/blob/main/.claude/skills/ai-evaluation/SKILL.md))"
+
+[[control]]
+id = "BL-41"
+tier = "ai"
+title = "Pinned model IDs"
+requirement = "Model IDs are pinned in configuration, not scattered through code"
+check = "Review"
+
+[[control]]
+id = "BL-42"
+tier = "ai"
+title = "Deterministic gates"
+requirement = "Deterministic code makes mandatory pass/fail decisions; a model may propose or explain"
+check = "Review"
+
+[[control]]
+id = "BL-43"
+tier = "ai"
+title = "AI threat review"
+requirement = "Threats reviewed against the OWASP LLM and Agentic Top 10; untrusted content cannot grant permissions"
+check = "Review"
+
+[[control]]
+id = "BL-44"
+tier = "ai"
+title = "Enforced agent rules"
+requirement = "Hard agent rules are enforced with deny rules or hooks (see [the Claude settings template](https://github.com/marmigrace/engineering-standards/blob/main/templates/repo/claude-settings.json))"
+check = "Review"
+
+[[control]]
+id = "BL-45"
+tier = "ai"
+title = "AI spend limits"
+requirement = "AI spend has a quota or alert; see [FinOps](../cloud/finops.md#ai-workloads)"
+check = "Setting"
+
+[[control]]
+id = "BL-50"
+tier = "ops"
+title = "Objectives and runbooks"
+requirement = "Service level objectives and alerts with a runbook per alert"
+check = "Review"
+
+[[control]]
+id = "BL-51"
+tier = "ops"
+title = "Observability"
+requirement = "Logs, metrics and traces through OpenTelemetry or the platform equivalent; no secrets or personal data in logs"
+check = "Review"
+
+[[control]]
+id = "BL-52"
+tier = "ops"
+title = "Rollback and incident review"
+requirement = "Rollback tested; blameless post-incident review after each incident"
+check = "Review"

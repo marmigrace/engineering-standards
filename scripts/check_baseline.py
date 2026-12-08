@@ -1,4 +1,6 @@
-"""Check a repository against the automated items of repo-baseline.md.
+"""Check a repository against the automated items of the repository baseline.
+
+The baseline: https://github.com/marmigrace/engineering-standards/blob/main/docs/baseline/index.md
 
 Dependency-free (Python 3.9+ and Git). Run from anywhere inside the repository:
 
@@ -15,6 +17,7 @@ from pathlib import Path
 
 MAX_SCAN_BYTES = 1_000_000
 EXCEPTIONS_FILE = ".github/baseline-exceptions.txt"
+BASELINE_URL = "https://github.com/marmigrace/engineering-standards/blob/main/docs/baseline/index.md"
 
 SECRET_FILENAMES = re.compile(
     r"(^|/)(\.env(\.(?!example$)[^/]+)?|id_(rsa|dsa|ecdsa|ed25519)|[^/]+\.(pem|key|pfx|p12|jks|keystore)"
@@ -192,7 +195,7 @@ def main(argv=None):
     if exceptions:
         print(f"Documented exceptions: {', '.join(sorted(exceptions))}")
     if results:
-        print(f"{len(results)} baseline finding(s); see repo-baseline.md")
+        print(f"{len(results)} baseline finding(s); see {BASELINE_URL}")
         return 1
     print("Automated baseline checks passed (Review and Setting items still need a person)")
     return 0

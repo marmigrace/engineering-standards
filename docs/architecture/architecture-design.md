@@ -9,9 +9,9 @@ Recommended practices for making and recording design decisions. Apply them to t
 - Keep design quality, implementation readiness and formal approval distinct. A review, score or AI-generated assessment is not itself an approval.
 - Where practical, version source artefacts and make repeatable checks executable. A generated document is a view of its source only when the project defines and maintains that relationship.
 
-For a significant or difficult-to-reverse choice, use a short [decision record](templates/architecture-decision-record.md) or the project's existing decision log. Record the context, options, choice, consequences and status; link a later decision if it supersedes the earlier one. A proposed record is not an approval and does not create an extra approval gate.
+For a significant or difficult-to-reverse choice, use a short [decision record](https://github.com/marmigrace/engineering-standards/blob/main/templates/architecture-decision-record.md) or the project's existing decision log. Record the context, options, choice, consequences and status; link a later decision if it supersedes the earlier one. A proposed record is not an approval and does not create an extra approval gate.
 
-See [architecture as code and TOGAF](architecture-as-code.md) for traceable architecture and [FinOps and value](finops.md) for cost and outcome evidence.
+See [architecture as code and TOGAF](architecture-as-code.md) for traceable architecture and [FinOps and value](../cloud/finops.md) for cost and outcome evidence.
 
 ## Sources
 

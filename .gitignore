@@ -14,3 +14,6 @@ __pycache__/
 # Personal agent settings
 CLAUDE.local.md
 .claude/settings.local.json
+
+# MkDocs build output
+site/

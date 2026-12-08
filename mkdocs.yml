@@ -1,0 +1,122 @@
+# Docs site: https://marmigrace.github.io/engineering-standards/
+# Build locally: pip install -r requirements-docs.txt && mkdocs serve
+site_name: Engineering Standards
+site_description: A cross-discipline engineering standard with a checked repository baseline, guides and templates.
+site_url: https://marmigrace.github.io/engineering-standards/
+repo_url: https://github.com/marmigrace/engineering-standards
+repo_name: marmigrace/engineering-standards
+edit_uri: edit/main/docs/
+copyright: Engineering Standards contributors
+
+theme:
+  name: material
+  language: en
+  icon:
+    logo: material/check-decagram-outline
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme)"
+      toggle:
+        icon: material/brightness-auto
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: teal
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: teal
+      toggle:
+        icon: material/brightness-4
+        name: Follow system setting
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - navigation.instant
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+
+validation:
+  nav:
+    omitted_files: warn
+    not_found: warn
+  links:
+    not_found: warn
+    anchors: warn
+    absolute_links: warn
+    unrecognized_links: warn
+
+nav:
+  - Home: index.md
+  - Baseline:
+      - baseline/index.md
+      - Expert panel: baseline/expert-panel.md
+      - Releases: baseline/releases.md
+      - Expert review, December 2026: reviews/2026-12-expert-review.md
+  - AI:
+      - ai/index.md
+      - ai/ai-development.md
+      - ai/skills-and-agents.md
+      - ai/technology-and-ai-value.md
+  - Architecture:
+      - architecture/index.md
+      - architecture/architecture-design.md
+      - architecture/architecture-as-code.md
+      - architecture/api-and-infrastructure.md
+      - architecture/diagrams-and-drawings.md
+  - Cloud:
+      - cloud/index.md
+      - cloud/terraform-azure.md
+      - cloud/azure-naming-and-tagging.md
+      - cloud/finops.md
+  - Security:
+      - security/index.md
+      - security/security-and-testing.md
+  - Delivery:
+      - delivery/index.md
+      - delivery/starter-setup.md
+      - delivery/standards-as-code.md
+      - delivery/development-workflow.md
+      - delivery/github-templates.md
+      - delivery/git-tools.md
+      - delivery/naming-and-versioning.md
+      - delivery/forward-deployed-engineering.md
+  - Documentation:
+      - documentation/index.md
+      - documentation/writing-and-documentation.md
+      - documentation/readme-standard.md
+  - Sources: sources.md

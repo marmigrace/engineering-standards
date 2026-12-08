@@ -15,10 +15,10 @@ The root `README.md` is the front door to a repository. It should let a new read
 
 ## Writing and maintenance
 
-Lead with the point, use plain language and keep instructions task-focused. Match the depth to the reader; leave clear text alone. Use descriptive links and meaningful alt text for images. When setup or behaviour changes, update the README and test the affected commands in an appropriate environment. State any unverified steps or access requirements.
+Lead with the point, use plain language and keep instructions task-focused. Match the depth to the reader; leave clear text alone. Use descriptive links and meaningful alt text for images. Keep essential instructions in text, not images. If you add visuals, derive them from real project material, make them readable at desktop and mobile widths, and avoid decoration that obscures the project or its evidence. When setup or behaviour changes, update the README and test the affected commands in an appropriate environment. State any unverified steps or access requirements.
 
 Use the [starter outline](templates/readme-template.md) as a prompt, not as content to publish unchanged. Remove sections that do not apply and resolve placeholders before release.
 
 The Standard Readme project is designed for open-source libraries. Its useful principles here are a recognizable front door, clear project description, useful navigation, working links and checked examples. Do not add install or usage commands to documentation-only repositories, or claim a maintainer, support channel, security route or licence that has not been established.
 
-Sources: [Standard Readme specification](https://github.com/RichardLitt/standard-readme/blob/main/spec.md), the private AI workspace's [writing standard](https://github.com/marmigrace/aac-ai-workspace/blob/dev/standards/writing-standard.md) and [repository front page](https://github.com/marmigrace/aac-ai-workspace/blob/dev/README.md).
+Sources: [Standard Readme specification](https://github.com/RichardLitt/standard-readme/blob/main/spec.md), [Beautify GitHub README](https://github.com/oil-oil/beautify-github-readme) for project-native visual design, and the private AI workspace's [writing standard](https://github.com/marmigrace/aac-ai-workspace/blob/dev/standards/writing-standard.md) and [repository front page](https://github.com/marmigrace/aac-ai-workspace/blob/dev/README.md).

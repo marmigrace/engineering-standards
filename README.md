@@ -4,7 +4,7 @@ A shared home for engineering standards, project conventions and working prefere
 
 ## Start a new project
 
-Use **Use this template** on GitHub to create a repository. The files are copied at creation; later changes here are not automatically applied to existing projects. The template is private, so users and agents need access to it to create a repository from it.
+After a repository administrator enables **Template repository** in Settings, use **Use this template** on GitHub to create a repository. The files are copied at creation; later changes here are not automatically applied to existing projects. This repository is private, so users and agents need access to it to create a repository from it.
 
 Follow [starter setup](starter-setup.md), then replace this introduction with your project's purpose and verified setup instructions. Keep the guidance that fits and document project-specific decisions and exceptions. Review private source links before making a generated repository public.
 

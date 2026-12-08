@@ -1,6 +1,6 @@
 # Starter setup
 
-This template provides shared guidance, issue and pull request templates, and small agent instructions and skills. It does not install runtimes, configure repository protections or automatically connect your new project to future template updates.
+This template provides shared guidance, issue and pull request templates, README and decision-record outlines, and small agent skills. It does not install runtimes, configure repository protections or automatically connect your new project to future template updates.
 
 ## Create and customise
 
@@ -21,7 +21,7 @@ This template provides shared guidance, issue and pull request templates, and sm
 
 ## Agent entry points
 
-`AGENTS.md` holds shared working instructions. `CLAUDE.md` points Claude to them, and `.github/copilot-instructions.md` does the same for supported Copilot surfaces. The `.claude/skills/` directory contains optional, task-specific skills for Claude Code and compatible Copilot surfaces. Availability and loading vary by tool and configuration, so verify them in the target environment.
+`AGENTS.md` holds shared working instructions. `CLAUDE.md` points Claude to them, and `.github/copilot-instructions.md` does the same for supported Copilot surfaces. Use [Skills and agents](skills-and-agents.md) and its [skill](templates/skill-template.md) and [agent](templates/agent-template.md) outlines when adding reusable guidance. The `.claude/skills/` directory contains optional, task-specific skills for Claude Code and compatible Copilot surfaces. Availability and loading vary by tool and configuration, so verify them in the target environment.
 
 ## Keeping projects current
 

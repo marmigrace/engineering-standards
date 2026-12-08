@@ -1,6 +1,8 @@
 # Project name
 
-<!-- Explain what this project does, the problem it solves and who it is for. -->
+<!-- In one concise sentence, explain what it does and who it is for. Keep this aligned with the GitHub or package description where relevant. -->
+
+<!-- For longer READMEs, add a table of contents here. -->
 
 ## Status
 

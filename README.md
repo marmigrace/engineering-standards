@@ -1,5 +1,7 @@
 # Engineering Standards
 
+![Engineering Standards: read the shared guidance, adapt it to project context, and verify the result.](assets/readme/engineering-standards.svg)
+
 A shared home for engineering standards, project conventions and working preferences that can carry across repositories, including AI development and architecture.
 
 ## Start a new project
@@ -21,18 +23,27 @@ This repository is a starting point for how we plan, build, review, test, docume
 
 ## Guides
 
+### AI and architecture
+
 - [AI development and agents](ai-development.md) — grounded outputs, permissions, evaluation and Claude/Copilot guidance.
+- [Skills and agents](skills-and-agents.md) — reusable task procedures, agent definitions, permissions, evaluation and packaging.
 - [Architecture and design](architecture-design.md) — decisions, evidence, trade-offs and practical guardrails.
 - [Architecture as code and TOGAF](architecture-as-code.md) — versioned architecture, governance and tailored framework use.
+- [API and infrastructure design](api-and-infrastructure.md) — contract-first APIs and reusable infrastructure.
+
+### Build, secure, and operate
+
 - [FinOps and value](finops.md) — cost estimates, allocation, AI spend and measurable outcomes.
 - [Technology value and AI value](technology-and-ai-value.md) — outcomes, evidence and decision-ready comparisons.
-- [API and infrastructure design](api-and-infrastructure.md) — contract-first APIs and reusable infrastructure.
 - [Azure naming and tagging](azure-naming-and-tagging.md) — proposed resource naming and metadata practices.
 - [Terraform and Terragrunt on Azure](terraform-azure.md) — secure state, validation and deployment practices.
 - [Diagrams and drawings](diagrams-and-drawings.md) — editable sources, accessibility and review.
 - [Naming and versioning](naming-and-versioning.md) — files, documents and software releases.
 - [Security and testing](security-and-testing.md) — practical delivery safeguards and evidence.
 - [Security policy](SECURITY.md) — private vulnerability reporting.
+
+### Document and collaborate
+
 - [Writing and documentation](writing-and-documentation.md) — clear, accurate writing for the reader's task.
 - [README standard](readme-standard.md) — the project front door and an adaptable starter.
 - [Git workflow, issues and pull requests](development-workflow.md) — recommended collaboration and review practices with sources.

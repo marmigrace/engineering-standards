@@ -4,6 +4,16 @@
 
 A shared home for engineering standards, project conventions and working preferences that can carry across repositories, including AI development and architecture.
 
+## Start here: the repository baseline
+
+Every repository should meet the [repository baseline](repo-baseline.md): a short list of requirements with IDs, drawn from what forward-deployed, AI, cloud, security, platform and reliability engineers set up (see the [expert panel](expert-panel.md) and its sources). Copy the [baseline kit](templates/repo/README.md) into a repository and run:
+
+```sh
+python3 scripts/check.py
+```
+
+The [expert review](reviews/2026-12-expert-review.md) records how this repository measured against the panel and what remains proposed.
+
 ## Start a new project
 
 After a repository administrator enables **Template repository** in Settings, use **Use this template** on GitHub to create a repository. The files are copied at creation; later changes here are not automatically applied to existing projects. This repository is private, so users and agents need access to it to create a repository from it.
@@ -22,6 +32,12 @@ This repository is a starting point for how we plan, build, review, test, docume
 - Some source links point to private repositories and require access. The guidance here stands on its own for readers who cannot open those sources.
 
 ## Guides
+
+### Baseline
+
+- [Repository baseline](repo-baseline.md) — the requirements every repository meets, by tier, and how each is checked.
+- [Expert panel](expert-panel.md) — what each engineering role sets up, with sources.
+- [Baseline kit](templates/repo/README.md) — files to copy into a repository.
 
 ### AI and architecture
 

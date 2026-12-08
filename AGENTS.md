@@ -18,6 +18,6 @@ These are shared defaults for assistants working in this repository. Follow high
 
 For AI features, follow [AI development and agents](ai-development.md). For new projects, complete [starter setup](starter-setup.md) and document verified project commands.
 
-## Checks for this starter
+## Checks
 
-Run `python3 scripts/check_local_links.py` and `python3 -m unittest discover -s tests` for changes to the starter's Markdown or link checker. Projects generated from this template should replace or supplement these commands with their own verified build, test and lint commands.
+Run `python3 scripts/check.py` before pushing. It runs the Markdown link check, the [repository baseline](repo-baseline.md) check and the unit tests; CI runs the same command. Projects generated from this template add their own verified build, test and lint commands to `scripts/check.py`.

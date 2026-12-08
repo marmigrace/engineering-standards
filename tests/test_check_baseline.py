@@ -1,0 +1,131 @@
+import importlib.util
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "check_baseline.py"
+spec = importlib.util.spec_from_file_location("check_baseline", SCRIPT)
+baseline = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(baseline)
+
+SHA = "a" * 40
+GOOD = {
+    "README.md": "# Demo\n",
+    "SECURITY.md": "Report privately.\n",
+    "AGENTS.md": "# Agents\n",
+    "CLAUDE.md": "Read AGENTS.md.\n",
+    ".github/copilot-instructions.md": "Follow AGENTS.md.\n",
+    "scripts/check.py": "print('ok')\n",
+    ".github/PULL_REQUEST_TEMPLATE.md": "## Validation\n",
+    ".gitignore": ".env\n.env.*\n!.env.example\nCLAUDE.local.md\n.claude/settings.local.json\n",
+    ".editorconfig": "root = true\n[*]\nend_of_line = lf\ninsert_final_newline = true\n",
+    ".github/dependabot.yml": "version: 2\nupdates:\n  - package-ecosystem: \"github-actions\"\n",
+    ".github/workflows/ci.yml": (
+        "on: pull_request\npermissions:\n  contents: read\njobs:\n  t:\n    steps:\n"
+        f"      - uses: actions/checkout@{SHA} # v4\n      - uses: ./local-action\n"
+    ),
+}
+
+
+class BaselineTests(unittest.TestCase):
+    def run_checks(self, changes=None, remove=()):
+        files = {**GOOD, **(changes or {})}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            for name, text in files.items():
+                if name in remove:
+                    continue
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+            results, _ = baseline.findings(root)
+        return results
+
+    def rules(self, **kwargs):
+        return sorted({rule for rule, _, _ in self.run_checks(**kwargs)})
+
+    def test_compliant_repository_passes(self):
+        self.assertEqual(self.run_checks(), [])
+
+    def test_missing_documents(self):
+        self.assertEqual(self.rules(remove=("README.md",)), ["BL-01"])
+        self.assertEqual(self.rules(remove=("SECURITY.md",)), ["BL-02"])
+        self.assertEqual(self.rules(changes={"CLAUDE.md": "No pointer\n"}), ["BL-03"])
+        self.assertEqual(self.rules(remove=("scripts/check.py",)), ["BL-04"])
+        self.assertEqual(self.rules(remove=(".github/PULL_REQUEST_TEMPLATE.md",)), ["BL-12"])
+
+    def test_gitignore_must_hide_env_but_not_example(self):
+        self.assertEqual(self.rules(changes={".gitignore": "*.pyc\n"}), ["BL-05"])
+        self.assertEqual(self.rules(changes={".gitignore": GOOD[".gitignore"] + ".env.example\n"}), ["BL-05"])
+
+    def test_secret_file_names(self):
+        for name in ("deploy/id_rsa", "certs/server.pem", "config/credentials.json"):
+            with self.subTest(name=name):
+                self.assertEqual(self.rules(changes={name: "x\n"}), ["BL-06"])
+
+    def test_env_example_is_allowed(self):
+        self.assertEqual(self.rules(changes={".env.example": "API_KEY=\n"}), [])
+
+    def test_secret_patterns(self):
+        samples = {
+            "private key": "-----BEGIN " + "RSA PRIVATE KEY-----",
+            "aws": "key = " + "AKIA" + "ABCDEFGHIJKLMNOP",
+            "github": "token: " + "ghp_" + "A1b2" * 9,
+            "anthropic": "ANTHROPIC_API_KEY=" + "sk-ant-" + "api03-" + "x" * 30,
+        }
+        for label, line in samples.items():
+            with self.subTest(label=label):
+                self.assertEqual(self.rules(changes={"notes.txt": line + "\n"}), ["BL-06"])
+
+    def test_placeholders_are_not_secrets(self):
+        self.assertEqual(self.rules(changes={"notes.txt": "ANTHROPIC_API_KEY=<your key>\nAKIA_EXAMPLE\n"}), [])
+
+    def test_workflow_needs_read_only_top_level_permissions(self):
+        no_block = GOOD[".github/workflows/ci.yml"].replace("permissions:\n  contents: read\n", "")
+        self.assertEqual(self.rules(changes={".github/workflows/ci.yml": no_block}), ["BL-07"])
+        write = GOOD[".github/workflows/ci.yml"].replace("contents: read", "contents: write")
+        self.assertEqual(self.rules(changes={".github/workflows/ci.yml": write}), ["BL-07"])
+        write_all = no_block.replace("on: pull_request\n", "on: pull_request\npermissions: write-all\n")
+        self.assertEqual(self.rules(changes={".github/workflows/ci.yml": write_all}), ["BL-07"])
+
+    def test_job_level_write_is_allowed(self):
+        job_write = GOOD[".github/workflows/ci.yml"].replace(
+            "  t:\n", "  t:\n    permissions:\n      contents: write\n")
+        self.assertEqual(self.rules(changes={".github/workflows/ci.yml": job_write}), [])
+
+    def test_actions_must_be_sha_pinned(self):
+        for ref in ("actions/checkout@v4", "actions/checkout@main", "docker://alpine:3"):
+            with self.subTest(ref=ref):
+                workflow = GOOD[".github/workflows/ci.yml"].replace(f"actions/checkout@{SHA}", ref)
+                self.assertEqual(self.rules(changes={".github/workflows/ci.yml": workflow}), ["BL-08"])
+
+    def test_risky_triggers(self):
+        workflow = GOOD[".github/workflows/ci.yml"].replace("on: pull_request", "on: pull_request_target")
+        self.assertEqual(self.rules(changes={".github/workflows/ci.yml": workflow}), ["BL-09"])
+
+    def test_risky_trigger_in_comment_is_ignored(self):
+        workflow = "# never use pull_request_target here\n" + GOOD[".github/workflows/ci.yml"]
+        self.assertEqual(self.rules(changes={".github/workflows/ci.yml": workflow}), [])
+
+    def test_dependency_updates(self):
+        self.assertEqual(self.rules(remove=(".github/dependabot.yml",)), ["BL-10"])
+        npm_only = "version: 2\nupdates:\n  - package-ecosystem: npm\n"
+        self.assertEqual(self.rules(changes={".github/dependabot.yml": npm_only}), ["BL-10"])
+        self.assertEqual(self.rules(remove=(".github/dependabot.yml",), changes={"renovate.json": "{}\n"}), [])
+
+    def test_editorconfig(self):
+        self.assertEqual(self.rules(remove=(".editorconfig",)), ["BL-11"])
+        self.assertEqual(self.rules(changes={".editorconfig": "root = true\n"}), ["BL-11"])
+
+    def test_documented_exception_suppresses_rule(self):
+        exceptions = {".github/baseline-exceptions.txt": "# reasons required\nBL-11: generated code only\n"}
+        self.assertEqual(self.rules(remove=(".editorconfig",), changes=exceptions), [])
+
+    def test_exception_without_reason_is_an_error(self):
+        self.assertEqual(self.rules(changes={".github/baseline-exceptions.txt": "BL-11:\n"}), ["BL-00"])
+
+
+if __name__ == "__main__":
+    unittest.main()

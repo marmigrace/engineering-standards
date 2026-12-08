@@ -5,3 +5,12 @@ __pycache__/
 *.tfstate
 *.tfstate.*
 *.tfplan
+
+# Local secrets and environment files (commit .env.example only)
+.env
+.env.*
+!.env.example
+
+# Personal agent settings
+CLAUDE.local.md
+.claude/settings.local.json

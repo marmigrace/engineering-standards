@@ -1,0 +1,202 @@
+"""Check a repository against the automated items of repo-baseline.md.
+
+Dependency-free (Python 3.9+ and Git). Run from anywhere inside the repository:
+
+    python3 scripts/check_baseline.py
+
+Exceptions: list them in .github/baseline-exceptions.txt, one per line, as
+"BL-NN: reason". A line without a reason is itself an error.
+"""
+
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+MAX_SCAN_BYTES = 1_000_000
+EXCEPTIONS_FILE = ".github/baseline-exceptions.txt"
+
+SECRET_FILENAMES = re.compile(
+    r"(^|/)(\.env(\.(?!example$)[^/]+)?|id_(rsa|dsa|ecdsa|ed25519)|[^/]+\.(pem|key|pfx|p12|jks|keystore)"
+    r"|credentials\.json|service-account[^/]*\.json)$"
+)
+SECRET_PATTERNS = {
+    "private key": re.compile(r"-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----"),
+    "AWS access key ID": re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
+    "GitHub token": re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{60,})\b"),
+    "Anthropic API key": re.compile(r"\bsk-ant-[A-Za-z0-9_-]{20,}"),
+    "OpenAI API key": re.compile(r"\bsk-(?:proj-)?[A-Za-z0-9]{32,}\b"),
+    "Slack token": re.compile(r"\bxox[abprs]-[A-Za-z0-9-]{10,}"),
+    "Azure storage key": re.compile(r"AccountKey=[A-Za-z0-9+/]{80,}={0,2}"),
+}
+USES = re.compile(r"^\s*-?\s*uses:\s*['\"]?([^\s'\"#]+)")
+SHA_PIN = re.compile(r"@[0-9a-f]{40}$")
+RISKY_TRIGGER = re.compile(r"\b(pull_request_target|workflow_run)\b")
+DEPENDABOT_ACTIONS = re.compile(r"package-ecosystem:\s*['\"]?github-actions['\"]?")
+EXCEPTION_LINE = re.compile(r"^(BL-\d{2})\s*:\s*(.*)$")
+
+
+def git(root, *args):
+    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
+
+
+def repo_files(root):
+    output = subprocess.check_output(
+        ["git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"]
+    )
+    return sorted({p.decode("utf-8") for p in output.split(b"\0") if p and (root / p.decode("utf-8")).is_file()})
+
+
+def strip_comment(line):
+    return line.split("#", 1)[0]
+
+
+def workflows(root, files):
+    return [f for f in files if re.match(r"^\.github/workflows/[^/]+\.ya?ml$", f)]
+
+
+def first_existing(root, *candidates):
+    return next((c for c in candidates if (root / c).is_file()), None)
+
+
+def check_documents(root, files):
+    if not first_existing(root, "README.md", "README", "readme.md"):
+        yield "BL-01", "README.md", "missing README"
+    if not first_existing(root, "SECURITY.md", ".github/SECURITY.md", "docs/SECURITY.md"):
+        yield "BL-02", "SECURITY.md", "missing security policy"
+    if not (root / "AGENTS.md").is_file():
+        yield "BL-03", "AGENTS.md", "missing shared agent instructions"
+    for pointer in ("CLAUDE.md", ".github/copilot-instructions.md"):
+        path = root / pointer
+        if not path.is_file():
+            yield "BL-03", pointer, "missing agent entry point"
+        elif "AGENTS.md" not in path.read_text(encoding="utf-8", errors="replace"):
+            yield "BL-03", pointer, "does not point to AGENTS.md"
+    if not (root / "scripts/check.py").is_file():
+        yield "BL-04", "scripts/check.py", "missing one-command check"
+    if not first_existing(root, ".github/PULL_REQUEST_TEMPLATE.md", ".github/pull_request_template.md",
+                          "PULL_REQUEST_TEMPLATE.md", "docs/pull_request_template.md"):
+        yield "BL-12", ".github/PULL_REQUEST_TEMPLATE.md", "missing pull request template"
+
+
+def check_gitignore(root, files):
+    for path in (".env", ".env.local", ".env.production", "CLAUDE.local.md", ".claude/settings.local.json"):
+        if git(root, "check-ignore", "-q", "--no-index", path).returncode != 0:
+            yield "BL-05", ".gitignore", f"does not ignore {path}"
+    if git(root, "check-ignore", "-q", "--no-index", ".env.example").returncode == 0:
+        yield "BL-05", ".gitignore", "ignores .env.example, which should be committed"
+
+
+def check_secrets(root, files):
+    for name in files:
+        if SECRET_FILENAMES.search(name):
+            yield "BL-06", name, "file name suggests a credential; remove it and rotate if real"
+            continue
+        path = root / name
+        if path.stat().st_size > MAX_SCAN_BYTES:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        for number, line in enumerate(text.splitlines(), 1):
+            for label, pattern in SECRET_PATTERNS.items():
+                if pattern.search(line):
+                    yield "BL-06", f"{name}:{number}", f"possible {label}; remove it and rotate if real"
+
+
+def check_workflows(root, files):
+    for name in workflows(root, files):
+        lines = (root / name).read_text(encoding="utf-8").splitlines()
+        top = [i for i, line in enumerate(lines) if re.match(r"^permissions\s*:", line)]
+        if not top:
+            yield "BL-07", name, "no top-level permissions block"
+        else:
+            start = top[0]
+            inline = strip_comment(lines[start]).split(":", 1)[1].strip()
+            block = [inline] if inline else []
+            for line in lines[start + 1:]:
+                if line.strip() and not line.startswith((" ", "\t")):
+                    break
+                block.append(strip_comment(line))
+            if any(re.search(r"(^|:\s*)write(-all)?\s*$", item.strip()) for item in block):
+                yield "BL-07", f"{name}:{start + 1}", "top-level permissions grant write; grant it per job instead"
+        for number, line in enumerate(lines, 1):
+            match = USES.match(line)
+            if match:
+                ref = match.group(1)
+                if ref.startswith("./"):
+                    continue
+                if ref.startswith("docker://"):
+                    if "@sha256:" not in ref:
+                        yield "BL-08", f"{name}:{number}", f"container not pinned to a digest: {ref}"
+                elif not SHA_PIN.search(ref):
+                    yield "BL-08", f"{name}:{number}", f"action not pinned to a full commit SHA: {ref}"
+            trigger = RISKY_TRIGGER.search(strip_comment(line))
+            if trigger:
+                yield "BL-09", f"{name}:{number}", f"uses {trigger.group(1)}; document an exception if it is needed"
+
+
+def check_config(root, files):
+    dependabot = first_existing(root, ".github/dependabot.yml", ".github/dependabot.yaml")
+    renovate = first_existing(root, "renovate.json", ".github/renovate.json", "renovate.json5", ".renovaterc")
+    if dependabot:
+        if not DEPENDABOT_ACTIONS.search((root / dependabot).read_text(encoding="utf-8")):
+            yield "BL-10", dependabot, "does not update github-actions"
+    elif not renovate:
+        yield "BL-10", ".github/dependabot.yml", "no dependency update configuration"
+    editorconfig = root / ".editorconfig"
+    if not editorconfig.is_file():
+        yield "BL-11", ".editorconfig", "missing"
+    else:
+        text = editorconfig.read_text(encoding="utf-8")
+        for key in ("root", "end_of_line", "insert_final_newline"):
+            if not re.search(rf"^\s*{key}\s*=", text, re.MULTILINE):
+                yield "BL-11", ".editorconfig", f"does not set {key}"
+
+
+CHECKS = (check_documents, check_gitignore, check_secrets, check_workflows, check_config)
+
+
+def load_exceptions(root):
+    path = root / EXCEPTIONS_FILE
+    exceptions, errors = set(), []
+    if path.is_file():
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            match = EXCEPTION_LINE.match(line)
+            if not match or not match.group(2).strip():
+                errors.append(("BL-00", f"{EXCEPTIONS_FILE}:{number}", "exception needs the form 'BL-NN: reason'"))
+            else:
+                exceptions.add(match.group(1))
+    return exceptions, errors
+
+
+def findings(root):
+    files = repo_files(root)
+    exceptions, results = load_exceptions(root)
+    for check in CHECKS:
+        results.extend(f for f in check(root, files) if f[0] not in exceptions)
+    return results, exceptions
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    start = Path(argv[0]) if argv else Path.cwd()
+    root = Path(git(start, "rev-parse", "--show-toplevel").stdout.strip() or start)
+    results, exceptions = findings(root)
+    for rule, where, message in results:
+        print(f"{rule} {where}: {message}")
+    if exceptions:
+        print(f"Documented exceptions: {', '.join(sorted(exceptions))}")
+    if results:
+        print(f"{len(results)} baseline finding(s); see repo-baseline.md")
+        return 1
+    print("Automated baseline checks passed (Review and Setting items still need a person)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

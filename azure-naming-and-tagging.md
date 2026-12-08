@@ -16,6 +16,12 @@
 - Check whether each resource supports tags and how tools handle case. Tags do not automatically inherit from a resource group or subscription; use an explicitly designed and tested policy or automation if inheritance is required.
 - Apply tags through the deployment source where practical. Test policy effects and exemptions before enabling enforcement; document how exceptions are approved and reviewed.
 
+## Azure Policy
+
+Use the [Azure Policy built-ins and samples](https://github.com/Azure/azure-policy) to find existing controls before creating custom definitions. Define the requirement, resource scope, parameters, effect and responsible owner; inspect inherited assignments and potential impact on existing resources.
+
+Start with an appropriate non-blocking assessment where feasible, review compliance results and coverage, then test enforcement in a representative non-production scope before wider rollout. Track approved exemptions, expiry and remediation ownership. Some effects require a managed identity and permissions; configure only the access needed and test remediation separately. Policy complements RBAC, pre-deployment checks and security review; it does not replace them.
+
 ## Sources
 
 - Microsoft: [naming conventions](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-naming), [resource naming rules](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/resource-name-rules) and [tagging](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-tagging).

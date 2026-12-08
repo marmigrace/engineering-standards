@@ -2,6 +2,8 @@
 
 Practical guidance drawn from the existing workspace writing standard. Match the task, audience and medium; do not turn every short message into a formal document.
 
+Use the [README standard](readme-standard.md) for a repository's front door.
+
 - Lead with the point. Explain why it matters and what the reader needs to do, when relevant.
 - Use plain language, concrete actions and active verbs. Identify the responsible person or role when known; do not invent one. Prefer clear Australian English when writing on Marmi's behalf.
 - Preserve the author's meaning, scope and level of certainty. Separate fact, interpretation, recommendation and open question. Do not turn a draft, assumption or aspiration into an approved decision or delivered result.

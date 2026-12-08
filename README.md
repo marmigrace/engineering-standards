@@ -28,6 +28,7 @@ This repository is a starting point for how we plan, build, review, test, docume
 - [Naming and versioning](naming-and-versioning.md) — files, documents and software releases.
 - [Security and testing](security-and-testing.md) — practical delivery safeguards and evidence.
 - [Writing and documentation](writing-and-documentation.md) — clear, accurate writing for the reader's task.
+- [README standard](readme-standard.md) — the project front door and an adaptable starter.
 - [Git workflow, issues and pull requests](development-workflow.md) — recommended collaboration and review practices with sources.
 - [Git tools and practices](git-tools.md) — optional Git add-ons and safe ways to use them.
 - [Issue and pull request templates](github-templates.md) — reusable starters and guidance for adapting them to a project.

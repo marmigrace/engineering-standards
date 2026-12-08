@@ -5,7 +5,7 @@ This template provides shared guidance, issue and pull request templates, and sm
 ## Create and customise
 
 1. If this repository is not yet a GitHub template, an administrator must enable **Template repository** in its settings. Then select **Use this template** and create a repository with the visibility you need. A generated repository receives a copy of the files, not a live link.
-2. Replace the README introduction with the project's purpose, owner and setup. Decide which guides and starter skills fit. Keep `AGENTS.md`, `CLAUDE.md` and `.github/copilot-instructions.md` consistent with project-specific instructions.
+2. Replace the README introduction with the project's purpose, owner and setup using the [README standard](readme-standard.md). Decide which guides and starter skills fit. Keep `AGENTS.md`, `CLAUDE.md` and `.github/copilot-instructions.md` consistent with project-specific instructions.
 3. Choose a language and runtime for the project, then document and verify its installation, build, test and lint commands. Add lockfiles and CI appropriate to that stack; none are assumed by this starter.
 4. Review the issue and pull request templates in `.github/`, establish a private security reporting route where needed, and document it in the project's `SECURITY.md`. Check that the templates appear in GitHub.
 5. Configure access, branch protections and required checks appropriate to the project and available reviewers. Document exceptions and an emergency path. These settings are not copied as repository configuration.

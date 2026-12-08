@@ -13,18 +13,11 @@ This repository is the canonical reference for how we plan, build, review, test,
 - Keep project-specific setup and exceptions in that project's own documentation. If local guidance conflicts with a shared standard, call out the conflict and resolve it explicitly rather than silently ignoring either source.
 - Treat this repository as a living reference. Prefer clear, actionable guidance over aspirational or tool-specific rules.
 
-## What's here
+## Guides
 
-As standards are agreed on, organize them into focused documents, for example:
+- [Git tools and practices](git-tools.md) — a curated selection of optional Git add-ons and safe ways to use them.
 
-- `development-workflow.md` — planning, implementation, and collaboration
-- `code-quality.md` — maintainability, style, and error handling
-- `testing.md` — test expectations and validation
-- `code-review.md` — review practices and pull request expectations
-- `documentation.md` — what to document and where
-- `security.md` — safe defaults, secrets, and dependency practices
-
-These topics are a starting structure, not requirements; add or change documents as the standards take shape.
+As standards are agreed on, organize them into focused documents, for example development workflow, code quality, testing, code review, documentation, and security. These topics are a starting structure, not requirements; add or change documents as the standards take shape.
 
 ## Adding or changing a standard
 

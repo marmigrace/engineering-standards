@@ -1,0 +1,29 @@
+# Starter setup
+
+This template provides shared guidance, issue and pull request templates, and small agent instructions and skills. It does not install runtimes, configure repository protections or automatically connect your new project to future template updates.
+
+## Create and customise
+
+1. On the template repository, select **Use this template** and create a repository with the visibility you need. A generated repository receives a copy of the files, not a live link.
+2. Replace the README introduction with the project's purpose, owner and setup. Decide which guides and starter skills fit. Keep `AGENTS.md`, `CLAUDE.md` and `.github/copilot-instructions.md` consistent with project-specific instructions.
+3. Choose a language and runtime for the project, then document and verify its installation, build, test and lint commands. Add lockfiles and CI appropriate to that stack; none are assumed by this starter.
+4. Review the issue and pull request templates in `.github/`, establish a private security reporting route where needed, and document it in the project's `SECURITY.md`. Check that the templates appear in GitHub.
+5. Configure access, branch protections and required checks appropriate to the project and available reviewers. Document exceptions and an emergency path. These settings are not copied as repository configuration.
+6. If the new repository is public, review all copied content and links for private information and access requirements before publishing.
+
+## Tools and installation
+
+- [Git](https://git-scm.com/downloads) is useful for working with a local clone. Follow the installation instructions for your operating system.
+- [GitHub CLI](https://cli.github.com/) is optional for GitHub operations from a terminal. Authenticate using the documented flow if you choose to use it.
+- Claude Code and GitHub Copilot are optional. Follow the current [Claude Code](https://github.com/anthropics/claude-code) or [Copilot](https://docs.github.com/en/copilot) setup for your environment and account. Do not assume a subscription, extension, agent or model is installed.
+- Install only the runtime, package manager, dependencies and security tools the project actually needs. Record verified versions and commands in the project's README; do not run a blanket installer or commit credentials.
+
+## Agent entry points
+
+`AGENTS.md` holds shared working instructions. `CLAUDE.md` points Claude to them, and `.github/copilot-instructions.md` does the same for supported Copilot surfaces. The `.claude/skills/` directory contains optional, task-specific skills for Claude Code and compatible Copilot surfaces. Availability and loading vary by tool and configuration, so verify them in the target environment.
+
+## Keeping projects current
+
+Changes to this template do not propagate to repositories created from it. Periodically review the source template and selectively bring over changes that fit; never overwrite a project's local customisations blindly. GitHub also supports public account-level [default community health files](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file), which are separate from this private template.
+
+Existing repositories can align without being recreated: compare their instructions, templates and documented practices with the relevant guides here, record the gaps and exceptions, and apply agreed changes through their normal review process. Check access to this private repository before relying on links from another project.

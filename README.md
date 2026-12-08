@@ -2,6 +2,12 @@
 
 A shared home for engineering standards, project conventions and working preferences that can carry across repositories, including AI development and architecture.
 
+## Start a new project
+
+Use **Use this template** on GitHub to create a repository. The files are copied at creation; later changes here are not automatically applied to existing projects. The template is private, so users and agents need access to it to create a repository from it.
+
+Follow [starter setup](starter-setup.md), then replace this introduction with your project's purpose and verified setup instructions. Keep the guidance that fits and document project-specific decisions and exceptions. Review private source links before making a generated repository public.
+
 ## Purpose
 
 This repository is a starting point for how we plan, build, review, test, document and maintain software and AI-assisted systems. Link to it from project repositories so contributors and coding agents can find shared guidance without copying it everywhere.
@@ -17,6 +23,10 @@ This repository is a starting point for how we plan, build, review, test, docume
 
 - [AI development and agents](ai-development.md) — grounded outputs, permissions, evaluation and Claude/Copilot guidance.
 - [Architecture and design](architecture-design.md) — decisions, evidence, trade-offs and practical guardrails.
+- [Azure naming and tagging](azure-naming-and-tagging.md) — proposed resource naming and metadata practices.
+- [Diagrams and drawings](diagrams-and-drawings.md) — editable sources, accessibility and review.
+- [Naming and versioning](naming-and-versioning.md) — files, documents and software releases.
+- [Security and testing](security-and-testing.md) — practical delivery safeguards and evidence.
 - [Writing and documentation](writing-and-documentation.md) — clear, accurate writing for the reader's task.
 - [Git workflow, issues and pull requests](development-workflow.md) — recommended collaboration and review practices with sources.
 - [Git tools and practices](git-tools.md) — optional Git add-ons and safe ways to use them.

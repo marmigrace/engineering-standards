@@ -4,13 +4,13 @@ These optional starters are inspired by [github-issue-templates](https://github.
 
 ## Templates
 
-- [Bug report](templates/ISSUE_TEMPLATE/bug-report.yml): the behavior, reproduction steps, and relevant environment.
-- [Feature request](templates/ISSUE_TEMPLATE/feature-request.yml): the problem, desired outcome, and alternatives.
-- [Pull request](templates/PULL_REQUEST_TEMPLATE.md): a concise change summary, validation, and review context.
+- [Bug report](.github/ISSUE_TEMPLATE/bug-report.yml): the behavior, reproduction steps, and relevant environment.
+- [Feature request](.github/ISSUE_TEMPLATE/feature-request.yml): the problem, desired outcome, and alternatives.
+- [Pull request](.github/PULL_REQUEST_TEMPLATE.md): a concise change summary, validation, and review context.
 
 ## Use in another repository
 
-Copy the issue forms you want into `.github/ISSUE_TEMPLATE/` and the pull request template into `.github/PULL_REQUEST_TEMPLATE.md` on that repository's default branch. GitHub does not automatically load templates from this standards repository just because a project links to it. Adapt the prompts to the project, remove irrelevant fields, and check the new-issue chooser and pull request form after adding them.
+Repositories created from this template already contain these files in the locations GitHub uses. For an existing repository, copy the issue forms you want into `.github/ISSUE_TEMPLATE/` and the pull request template into `.github/PULL_REQUEST_TEMPLATE.md` on its default branch. A link to this repository alone does not install them. Adapt the prompts to the project, remove irrelevant fields, and check the new-issue chooser and pull request form after adding them.
 
 Alternatively, GitHub supports [default community health files](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file) in a **public** repository named `.github` owned by the account. Those defaults can apply to repositories without their own corresponding files. A repository's own valid issue templates or issue template configuration replace the default issue-template set rather than merging with it. This private standards repository is not that defaults repository.
 

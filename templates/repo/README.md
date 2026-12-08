@@ -12,8 +12,13 @@ Copy these files into a repository to meet the automated items of the [repositor
 | [.github/workflows/checks.yml](.github/workflows/checks.yml) | `.github/workflows/` | BL-04, BL-07 to BL-09, BL-22, BL-23 |
 | [.pre-commit-config.yaml](.pre-commit-config.yaml) | repository root (optional local hooks) | BL-06, BL-22, BL-23 |
 | [claude-settings.json](claude-settings.json) | `.claude/settings.json` | BL-44 |
+| [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md), [.github/copilot-instructions.md](.github/copilot-instructions.md) | same paths; fill in the project facts | BL-03 |
 
-Also copy `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `SECURITY.md`, `.github/PULL_REQUEST_TEMPLATE.md` and the `.gitignore` entries for `.env` and local agent files from the repository root.
+Also copy `SECURITY.md`, `.github/PULL_REQUEST_TEMPLATE.md` and the `.gitignore` entries for `.env` and local agent files from the repository root.
+
+## Tested
+
+The kit was run in a scratch repository on 2026-12-08: `check.py`, all pre-commit hooks, zizmor and gitleaks passed, and deliberate mistakes were caught. See the [expert review](../../reviews/2026-12-expert-review.md#kit-tested-in-a-scratch-repository). The workflow has not been run on GitHub itself.
 
 ## Before you rely on them
 

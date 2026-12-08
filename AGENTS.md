@@ -14,7 +14,7 @@ These are shared defaults for assistants working in this repository. Follow high
 - Add focused tests for changed behaviour and run the smallest relevant checks. Report failures, checks not run and limitations honestly; never claim an unrun check passed.
 - Update directly affected documentation. Do not invent facts, approvals, sources or outcomes. Keep secrets and sensitive data out of code, prompts, logs and examples.
 - For consequential external actions, publication or destructive changes, obtain the appropriate approval. Explain material risks and unresolved decisions.
-- Write plainly and lead with the outcome. When writing for Marmi, use Australian English where appropriate.
+- Write plainly and lead with the outcome. Use Australian English unless a project chooses otherwise.
 
 For AI features, follow [AI development and agents](ai-development.md). For new projects, complete [starter setup](starter-setup.md) and document verified project commands.
 

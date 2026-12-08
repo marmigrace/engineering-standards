@@ -24,7 +24,7 @@ Evidence for the "before" state: running the new `python3 scripts/check_baseline
 | Hard rules (never read secrets, never force-push) existed only as instructions; Claude Code docs say rules without exceptions belong in deny rules or hooks | Done: [claude-settings.json](../templates/repo/claude-settings.json) template; BL-44. Proposed: add it to this repository as `.claude/settings.json` |
 | Agent instructions listed two separate check commands; the docs recommend giving the agent one command that checks its work | Done: `AGENTS.md` now names `python3 scripts/check.py` |
 | Only OWASP LLM01 was cited; the OWASP Agentic Top 10 (2026) and model-ID pinning were missing | Done: BL-41 and BL-43, sources in [expert panel](../expert-panel.md#ai-engineer) |
-| Several sources are private repositories that other readers cannot open | Proposed: summarise the needed points inline when a generated repository goes public |
+| Many guides cited a private, employer-linked workspace and other personal repositories as sources | Done: every such link removed and replaced with public sources; see [Generic, personal standard](#generic-personal-standard) |
 
 ## Cloud engineer
 
@@ -64,6 +64,27 @@ Evidence for the "before" state: running the new `python3 scripts/check_baseline
 | --- | --- |
 | No operations guidance: service level objectives, alerts, runbooks or post-incident reviews | Done: Operations tier BL-50 to BL-52. Proposed: runbook and post-incident templates |
 | CI has no concurrency control | Not needed here (one fast job); included in the kit's workflow |
+
+## Generic, personal standard
+
+Marmi asked for the standard to carry nothing that ties it to a former or current employer. Changes:
+
+- Removed every link to private or personal repositories (`aac-ai-workspace`, `azure-aac`, `logikos`, `logikos-ai`) from 11 guides, the README and `sources.md`, and replaced them with public sources: Anthropic, OWASP, NIST, Microsoft Learn, AWS, the Australian Government Style Manual, Google's developer style guide, Diátaxis, the C4 model, WCAG and Keep a Changelog.
+- Removed workspace-specific rules that had been carried over, such as a mandated diagram font and references to a superseded internal Azure standards history and architecture framework.
+- Kept the practices themselves, which are general: deterministic checks before model judgement, editable diagram sources, cost and value evidence, decision records.
+- Searched the working tree, all commits, commit messages, pull requests #1, #2 and #4, issue #3 and issue comments for "NGM": no matches. Older commits still contain the removed links, and the merged PR #1 description names the "AAC" and "Azure AAC" repositories. History was not rewritten; that would need a force-push to `main`, which is Marmi's decision.
+
+## Kit tested in a scratch repository
+
+The kit was copied into an empty repository and run on 2026-12-08:
+
+- `python3 scripts/check.py`: passes.
+- `pre-commit run --all-files`: all 8 hooks pass (after the fixes below).
+- `zizmor --offline` on the kit workflow, auditor persona: no findings.
+- `gitleaks git`: no leaks, in the scratch repository and in this repository's full history (18 commits).
+- Negative test: an unpinned action, `permissions: write-all` and a committed `.env.prod` were each caught by `check_baseline.py` (5 findings) and the workflow issues by zizmor.
+
+Fixed as a result: the zizmor hook now runs `--offline` (its online mode needs GitHub API access); Dependabot now waits 7 days before adopting a release (zizmor `dependabot-cooldown`, matching the OpenSSF Concise Guide); kit jobs have names; `check.py` skips unit tests when a project has none (Python's unittest otherwise exits with an error); and the kit now ships its own `AGENTS.md`, `CLAUDE.md` and Copilot instructions, because copying this repository's versions left broken links. The kit's GitHub Actions workflow has been checked statically but not run on GitHub.
 
 ## Settings for Marmi to apply
 

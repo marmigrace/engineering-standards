@@ -17,8 +17,10 @@ PY = sys.executable
 CHECKS = [
     ("Local Markdown links", [PY, "scripts/check_local_links.py"]),
     ("Repository baseline", [PY, "scripts/check_baseline.py"]),
-    ("Unit tests", [PY, "-m", "unittest", "discover", "-s", "tests"]),
 ]
+# unittest exits with an error when it finds no tests, so only run it when there are some.
+if any((ROOT / "tests").glob("test_*.py")):
+    CHECKS.append(("Unit tests", [PY, "-m", "unittest", "discover", "-s", "tests"]))
 
 
 def main():

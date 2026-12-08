@@ -60,7 +60,7 @@ Makes the right thing the easy thing.
 | One entry point that runs every local check, used unchanged by CI | Local and CI results agree | [Standards as code](standards-as-code.md) |
 | `.editorconfig`, a formatter and linter for the stack, and an optional pre-commit hook | Removes style debate from review | [EditorConfig](https://editorconfig.org/), [pre-commit](https://pre-commit.com/) |
 | Issue and pull request templates, `CODEOWNERS` and branch rules proposed in docs | Predictable review and ownership | [Issue and pull request templates](github-templates.md), [GitHub CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners) |
-| Delivery measured with change lead time, deployment frequency, change fail rate and recovery time | Improvement needs a baseline | [DORA metrics](https://dora.dev/guides/dora-metrics/) |
+| Delivery measured with DORA's five metrics: change lead time, deployment frequency, failed deployment recovery time, change fail rate and deployment rework rate | Improvement needs a baseline | [DORA metrics](https://dora.dev/guides/dora-metrics/) |
 
 ## Site reliability engineer
 

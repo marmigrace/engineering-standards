@@ -1,6 +1,6 @@
 # Diagrams and drawings
 
-Recommended baseline, adapted from the existing workspace drawing guidance. Choose the views and tools to suit the reader and task rather than making every diagram mandatory.
+Recommended baseline for technical diagrams. Choose the views and tools to suit the reader and task rather than making every diagram mandatory.
 
 - Decide what question each figure answers and who will use it. Show relevant systems, boundaries, responsibilities and flows without adding unsupported details.
 - Keep one identified, editable source of truth. For draw.io work, retain the `.drawio` source and any generator needed to reproduce it; name the governing source if both manual and generated versions exist. Never overwrite manual edits without reconciling them.
@@ -20,6 +20,6 @@ For multi-figure documents, plan the set before drawing and record the audience,
 5. **Export:** Choose a format the destination supports. Export from the governing source and update embedded copies. A PNG is a flattened image; an SVG is editable in draw.io only if it contains the necessary diagram data and has been reopened successfully. Keep the source even when an export is editable.
 6. **Inspect:** Open the editable file in draw.io and inspect the exported figure at its actual display size. Check readability, contrast, greyscale, text wrapping, clipping, connections, boundaries and agreement with the design. Add alt text and a caption in the destination; do not assume they survive export. Report unavailable tools or checks.
 
-The existing workspace chooses Segoe UI for its diagrams and maintains its own drawing and typography rules. Check font availability and licensing and report substitution; do not claim a render proves the chosen font was used when it was not.
+Choose a font the destination reliably has, check its licence, and report any substitution; do not claim a render proves the chosen font was used when it was not.
 
-Sources: private AI workspace [diagram standard](https://github.com/marmigrace/aac-ai-workspace/blob/dev/standards/diagram-standard.md) (working draft) and [drawing method](https://github.com/marmigrace/aac-ai-workspace/blob/dev/standards/diagram-standard-drawing-method.md). Its organisation-specific formats and typography remain local unless explicitly adopted.
+Sources: the [C4 model](https://c4model.com/) for choosing levels of detail, [draw.io documentation](https://www.drawio.com/doc/), [Azure architecture icons](https://learn.microsoft.com/en-us/azure/architecture/icons/) and their terms, and [WCAG 2.2](https://www.w3.org/TR/WCAG22/) for contrast and text alternatives.

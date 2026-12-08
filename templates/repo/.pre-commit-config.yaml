@@ -17,6 +17,7 @@ repos:
     rev: v1.33.1
     hooks:
       - id: zizmor
+        args: [--offline]  # no token or network needed locally; CI runs the online audits
   - repo: local
     hooks:
       - id: baseline

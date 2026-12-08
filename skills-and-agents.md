@@ -50,7 +50,7 @@ Use the [agent outline](templates/agent-template.md) as a starting point, then t
 
 ## Sources
 
-- The private AI workspace's [skill standard](https://github.com/marmigrace/aac-ai-workspace/blob/dev/standards/skill-standard.md), [agent catalogue](https://github.com/marmigrace/aac-ai-workspace/blob/dev/agents/README.md) and [evaluation rubric](https://github.com/marmigrace/aac-ai-workspace/blob/dev/tests/skill-evals/rubric.md) provide examples of metadata, ownership, target-specific packaging and evidence. Their exact schemas and thresholds are project-specific.
-- The Logikos projects' [provider-independent agent guidance](https://github.com/marmigrace/logikos-ai/blob/main/AGENTS.md) and [skill-engineering skill](https://github.com/marmigrace/logikos-ai/blob/main/skills/skill-engineering/SKILL.md) illustrate evidence provenance, bounded reusable procedures and separation of shared guidance from project authority. Their product constraints are not general defaults.
-- The [Azure AAC authoring standard](https://github.com/marmigrace/azure-aac/blob/main/docs/standards/authoring-standards.md) illustrates keeping each rule in one source and tracing automated requirements to checks and tests.
+- Anthropic: [Agent Skills in Claude Code](https://code.claude.com/docs/en/skills), [subagents](https://code.claude.com/docs/en/sub-agents), [Building effective agents](https://www.anthropic.com/research/building-effective-agents) and [example skills](https://github.com/anthropics/skills).
+- [AGENTS.md](https://agents.md/), an open format for shared agent instructions across tools.
+- [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/) for tool misuse, privilege and memory risks.
 - [AI development and agents](ai-development.md) covers broader AI reliability, security and evaluation practices.

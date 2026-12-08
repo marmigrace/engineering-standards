@@ -11,5 +11,7 @@ This is an index of useful material reviewed while building these guides, not an
 | [Anthropic skills](https://github.com/anthropics/skills) | Claude skills and packaging examples | Reference for tool-specific skill design; evaluate before use. |
 | [OWASP LLM Top 10](https://github.com/OWASP/www-project-top-10-for-large-language-model-applications) | AI application security risks | Security guidance, including prompt injection and least privilege. |
 | [Microsoft Cloud Adoption Framework](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-best-practices/resource-naming) | Azure resource naming and tagging guidance | Adaptable Azure practices, not a confirmed organisation-specific convention. |
+| [Architecture decision records](https://github.com/architecture-decision-record/architecture-decision-record) and [Microsoft engineering playbook](https://github.com/microsoft/code-with-engineering-playbook) | Decisions, review and delivery practices | A lightweight decision template and guidance. |
+| [Zalando API guidelines](https://github.com/zalando/restful-api-guidelines) and [Azure Verified Modules](https://github.com/Azure/Azure-Verified-Modules) | API-first design and infrastructure module standards | Optional [API and infrastructure guidance](api-and-infrastructure.md), not wholesale adoption. |
 
 For source-specific references, see the linked guides. Recheck external facts and product capabilities when making a decision; links and platform behaviour can change.

@@ -23,6 +23,7 @@ This repository is a starting point for how we plan, build, review, test, docume
 
 - [AI development and agents](ai-development.md) — grounded outputs, permissions, evaluation and Claude/Copilot guidance.
 - [Architecture and design](architecture-design.md) — decisions, evidence, trade-offs and practical guardrails.
+- [API and infrastructure design](api-and-infrastructure.md) — contract-first APIs and reusable infrastructure.
 - [Azure naming and tagging](azure-naming-and-tagging.md) — proposed resource naming and metadata practices.
 - [Diagrams and drawings](diagrams-and-drawings.md) — editable sources, accessibility and review.
 - [Naming and versioning](naming-and-versioning.md) — files, documents and software releases.
@@ -37,3 +38,5 @@ This repository is a starting point for how we plan, build, review, test, docume
 ## Adding or changing a standard
 
 Write guidance so someone can act on it: state the expectation, explain important exceptions and include examples only when they clarify the rule. Keep changes focused, distinguish recommendations from established preferences, and update links when documents move.
+
+Run the [local standards checks](standards-as-code.md) before publishing changes to this repository.

@@ -1,0 +1,18 @@
+name: Standards
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  documentation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Check local links
+        run: python3 scripts/check_local_links.py
+      - name: Test link checker
+        run: python3 -m unittest discover -s tests

@@ -22,6 +22,7 @@ These are recommended defaults based on established GitHub and Google engineerin
 - Open a pull request with a clear title, the problem and change, and links to relevant issues. Use a draft for early feedback; use a closing keyword only if the issue should close when the PR merges.
 - Describe how the change was validated, including any checks not run and why. Include screenshots for relevant UI changes and call out risks, migrations, rollout or rollback considerations when applicable.
 - Request review from someone with relevant context when available. Reviewers should focus on correctness, security, maintainability, and meaningful risks; be respectful, explain the reason for feedback, and distinguish required changes from suggestions.
+- Prefer an improvement that meets the project's requirements over delaying it for optional polish. Reply to feedback with the outcome and relevant change; explain disagreements or risks when needed.
 - Address review feedback and resolve conversations once they are actually addressed. Before merging, check that applicable reviews and required checks are satisfied, and investigate failures rather than bypassing them. Delete the merged working branch when it is no longer needed.
 - For solo projects without another available reviewer, use a deliberate self-review and automated checks rather than creating a review requirement that blocks all work. Document any emergency bypass and follow up on missed checks.
 

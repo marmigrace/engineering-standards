@@ -17,3 +17,7 @@ These are shared defaults for assistants working in this repository. Follow high
 - Write plainly and lead with the outcome. When writing for Marmi, use Australian English where appropriate.
 
 For AI features, follow [AI development and agents](ai-development.md). For new projects, complete [starter setup](starter-setup.md) and document verified project commands.
+
+## Checks for this starter
+
+Run `python3 scripts/check_local_links.py` and `python3 -m unittest discover -s tests` for changes to the starter's Markdown or link checker. Projects generated from this template should replace or supplement these commands with their own verified build, test and lint commands.

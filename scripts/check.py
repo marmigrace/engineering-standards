@@ -18,6 +18,9 @@ CHECKS = [
     ("Local Markdown links", [PY, "scripts/check_local_links.py"]),
     ("Repository baseline", [PY, "scripts/check_baseline.py"]),
 ]
+# This repository only: the baseline page is generated from docs/baseline/controls.toml.
+if (ROOT / "scripts/build_baseline.py").is_file():
+    CHECKS.append(("Baseline page up to date", [PY, "scripts/build_baseline.py", "--check"]))
 # unittest exits with an error when it finds no tests, so only run it when there are some.
 if any((ROOT / "tests").glob("test_*.py")):
     CHECKS.append(("Unit tests", [PY, "-m", "unittest", "discover", "-s", "tests"]))

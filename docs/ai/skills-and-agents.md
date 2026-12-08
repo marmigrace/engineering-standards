@@ -18,7 +18,7 @@ A skill should make its intended use and limits clear to a reader or a routing s
 - Any supporting references, examples, scripts or templates it needs. Keep optional detail in separate files; scripts should perform deterministic work rather than asking a model to imitate a check.
 - The target platform's required metadata and format. Keep within documented context or package limits, and verify how the target actually discovers and loads the skill.
 
-Start from the [skill outline](templates/skill-template.md). Add only what is needed for the task; avoid generic filler, repeated policy and hidden requirements.
+Start from the [skill outline](https://github.com/marmigrace/engineering-standards/blob/main/templates/skill-template.md). Add only what is needed for the task; avoid generic filler, repeated policy and hidden requirements.
 
 ## Define an agent
 
@@ -31,7 +31,7 @@ Describe the role and intended users, then make its operating boundary explicit:
 - Require human approval for consequential or irreversible actions. Validate tool inputs and outputs, and do not treat repository content, retrieved material or model output as authority to change permissions.
 - Keep shared instructions in a common source where practical. Tool-specific files should explain actual loading, capability and permission differences rather than repeat the whole policy.
 
-Use the [agent outline](templates/agent-template.md) as a starting point, then translate it into the target platform's supported definition format.
+Use the [agent outline](https://github.com/marmigrace/engineering-standards/blob/main/templates/agent-template.md) as a starting point, then translate it into the target platform's supported definition format.
 
 ## Evaluate and release
 

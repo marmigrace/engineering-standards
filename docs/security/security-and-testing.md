@@ -20,8 +20,8 @@ For repositories with the necessary GitHub security features and permissions, co
 
 ## Reporting
 
-Follow [SECURITY.md](SECURITY.md). GitHub private vulnerability reporting must be enabled separately on each public repository; copying the file does not configure it. Private repositories need another documented private route.
+Follow [SECURITY.md](https://github.com/marmigrace/engineering-standards/blob/main/SECURITY.md). GitHub private vulnerability reporting must be enabled separately on each public repository; copying the file does not configure it. Private repositories need another documented private route.
 
-See [AI development](ai-development.md) for agent-specific risks and evaluation, and [Git workflow](development-workflow.md) for review and branch safeguards.
+See [AI development](../ai/ai-development.md) for agent-specific risks and evaluation, and [Git workflow](../delivery/development-workflow.md) for review and branch safeguards.
 
 Source: [GitHub Actions secure use](https://docs.github.com/en/actions/reference/security/secure-use).

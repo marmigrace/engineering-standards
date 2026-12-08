@@ -1,8 +1,8 @@
 # Expert panel: what practitioners set up
 
-This guide answers "what would an experienced engineer in each role set up in every repository?" We cannot interview people, so each role's answer is drawn from the public standards and guidance that practitioners in that role actually cite. Every row names its source; [sources.md](sources.md#expert-panel-sources) records how each was checked. Treat these as informed defaults, not proof that a project is secure or compliant.
+This guide answers "what would an experienced engineer in each role set up in every repository?" We cannot interview people, so each role's answer is drawn from the public standards and guidance that practitioners in that role actually cite. Every row names its source; [sources.md](../sources.md#expert-panel-sources) records how each was checked. Treat these as informed defaults, not proof that a project is secure or compliant.
 
-The enforceable result is the [repository baseline](repo-baseline.md). This page explains why each baseline item exists.
+The enforceable result is the [repository baseline](index.md). This page explains why each baseline item exists.
 
 ## Forward-deployed engineer
 
@@ -13,7 +13,7 @@ Works inside a customer's environment, ships fast and hands over something the c
 | A one-command check (`python3 scripts/check.py` or the stack's equivalent) and a README "run it" section that works on a clean machine | Customers and successors must reproduce your result without you | [Microsoft engineering fundamentals checklist](https://microsoft.github.io/code-with-engineering-playbook/engineering-fundamentals-checklist/) |
 | Configuration in environment variables, never in code; a committed `.env.example` with no values | The same build moves between your sandbox and the customer's environment | [The Twelve-Factor App: config](https://12factor.net/config) |
 | A dev container or documented toolchain versions | Removes "works on my laptop" when you are not there | [Development Containers specification](https://containers.dev/) |
-| Decision records, a runbook and a handover checklist | The customer owns the system after you leave | [Forward-deployed engineering toolkit](forward-deployed-engineering.md), [ADR template](templates/architecture-decision-record.md) |
+| Decision records, a runbook and a handover checklist | The customer owns the system after you leave | [Forward-deployed engineering toolkit](../delivery/forward-deployed-engineering.md), [ADR template](https://github.com/marmigrace/engineering-standards/blob/main/templates/architecture-decision-record.md) |
 
 ## AI engineer
 
@@ -33,11 +33,11 @@ Owns infrastructure, identity and cost (Azure first for these projects).
 
 | They set up | Why | Source |
 | --- | --- | --- |
-| Infrastructure as code with pinned provider versions and a committed lock file; plan reviewed before apply | Repeatable, reviewable changes | [Terraform and Terragrunt on Azure](terraform-azure.md), [Azure Verified Modules](https://github.com/Azure/Azure-Verified-Modules) |
+| Infrastructure as code with pinned provider versions and a committed lock file; plan reviewed before apply | Repeatable, reviewable changes | [Terraform and Terragrunt on Azure](../cloud/terraform-azure.md), [Azure Verified Modules](https://github.com/Azure/Azure-Verified-Modules) |
 | OpenID Connect (workload identity federation) from GitHub Actions to Azure; no long-lived cloud secrets in GitHub | Nothing to leak or rotate | [Microsoft Learn: Azure Login with OpenID Connect](https://learn.microsoft.com/en-us/azure/developer/github/connect-from-azure-openid-connect) |
-| A budget with alerts on every subscription or resource group before the first deployment | Spend is noticed in days, not at invoice time | [Azure Cost Management budgets](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets), [FinOps and value](finops.md) |
+| A budget with alerts on every subscription or resource group before the first deployment | Spend is noticed in days, not at invoice time | [Azure Cost Management budgets](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets), [FinOps and value](../cloud/finops.md) |
 | Design reviewed against the five pillars: reliability, security, cost, operations, performance | A shared checklist for trade-offs | [Azure Well-Architected Framework](https://learn.microsoft.com/en-us/azure/well-architected/), [AWS Well-Architected](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html) |
-| Naming and tagging conventions, enforced by policy where available | Ownership and cost allocation | [Azure naming and tagging](azure-naming-and-tagging.md) |
+| Naming and tagging conventions, enforced by policy where available | Ownership and cost allocation | [Azure naming and tagging](../cloud/azure-naming-and-tagging.md) |
 
 ## Security engineer
 
@@ -57,9 +57,9 @@ Makes the right thing the easy thing.
 
 | They set up | Why | Source |
 | --- | --- | --- |
-| One entry point that runs every local check, used unchanged by CI | Local and CI results agree | [Standards as code](standards-as-code.md) |
+| One entry point that runs every local check, used unchanged by CI | Local and CI results agree | [Standards as code](../delivery/standards-as-code.md) |
 | `.editorconfig`, a formatter and linter for the stack, and an optional pre-commit hook | Removes style debate from review | [EditorConfig](https://editorconfig.org/), [pre-commit](https://pre-commit.com/) |
-| Issue and pull request templates, `CODEOWNERS` and branch rules proposed in docs | Predictable review and ownership | [Issue and pull request templates](github-templates.md), [GitHub CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners) |
+| Issue and pull request templates, `CODEOWNERS` and branch rules proposed in docs | Predictable review and ownership | [Issue and pull request templates](../delivery/github-templates.md), [GitHub CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners) |
 | Delivery measured with DORA's five metrics: change lead time, deployment frequency, failed deployment recovery time, change fail rate and deployment rework rate | Improvement needs a baseline | [DORA metrics](https://dora.dev/guides/dora-metrics/) |
 
 ## Site reliability engineer
@@ -71,8 +71,8 @@ Keeps running services healthy.
 | Service level objectives and an error budget for anything users depend on | Decides when to slow down and fix reliability | [Google SRE book: SLOs](https://sre.google/sre-book/service-level-objectives/) |
 | Structured logs, metrics and traces through a vendor-neutral standard | Diagnose without redeploying | [OpenTelemetry](https://opentelemetry.io/docs/) |
 | A runbook per alert and a blameless post-incident review template | Faster recovery and learning | [Google SRE book: postmortem culture](https://sre.google/sre-book/postmortem-culture/) |
-| Rollback tested before release | Recovery time depends on it | [Deploy checklist practices](development-workflow.md#pull-requests-make-review-and-validation-easy) |
+| Rollback tested before release | Recovery time depends on it | [Deploy checklist practices](../delivery/development-workflow.md#pull-requests-make-review-and-validation-easy) |
 
 ## Where the roles agree
 
-All six roles converge on the same core, which is why it is the [Core tier](repo-baseline.md#core-every-repository) of the baseline: a working one-command check, no secrets in the repository, pinned and least-privilege automation, automated dependency updates, a private vulnerability route, and written decisions. The panel's review of this repository is in [the expert review](reviews/2026-12-expert-review.md).
+All six roles converge on the same core, which is why it is the [Core tier](index.md#core-every-repository) of the baseline: a working one-command check, no secrets in the repository, pinned and least-privilege automation, automated dependency updates, a private vulnerability route, and written decisions. The panel's review of this repository is in [the expert review](../reviews/2026-12-expert-review.md).

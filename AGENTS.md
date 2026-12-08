@@ -16,8 +16,8 @@ These are shared defaults for assistants working in this repository. Follow high
 - For consequential external actions, publication or destructive changes, obtain the appropriate approval. Explain material risks and unresolved decisions.
 - Write plainly and lead with the outcome. Use Australian English unless a project chooses otherwise.
 
-For AI features, follow [AI development and agents](ai-development.md). For new projects, complete [starter setup](starter-setup.md) and document verified project commands.
+For AI features, follow [AI development and agents](docs/ai/ai-development.md). For new projects, complete [starter setup](docs/delivery/starter-setup.md) and document verified project commands.
 
 ## Checks
 
-Run `python3 scripts/check.py` before pushing. It runs the Markdown link check, the [repository baseline](repo-baseline.md) check and the unit tests; CI runs the same command. Projects generated from this template add their own verified build, test and lint commands to `scripts/check.py`.
+Run `python3 scripts/check.py` before pushing. It runs the Markdown link check, the [repository baseline](docs/baseline/index.md) check, the baseline page freshness check and the unit tests; CI runs the same command. Guides live in `docs/<discipline>/` and must be added to the `nav` in `mkdocs.yml`; the baseline page is generated from `docs/baseline/controls.toml` by `python3 scripts/build_baseline.py`. Projects generated from this template add their own verified build, test and lint commands to `scripts/check.py`.

@@ -13,7 +13,7 @@ Use cost and value evidence to make and revisit decisions, not simply to minimis
 
 - State the expected outcome, a measurable indicator, baseline, target, evidence source and accountable owner where known. Distinguish a proposal from an agreed target.
 - Keep financial savings, cost avoidance and non-cash benefits distinct. Do not label capacity or productivity gains as cash savings without evidence that spend actually reduces.
-- Compare estimates with measured costs and outcomes after deployment, explain material differences and revisit the decision when assumptions change. Use the [cost and value outline](templates/cost-and-value.md) when helpful.
+- Compare estimates with measured costs and outcomes after deployment, explain material differences and revisit the decision when assumptions change. Use the [cost and value outline](https://github.com/marmigrace/engineering-standards/blob/main/templates/cost-and-value.md) when helpful.
 
 ## AI workloads
 
@@ -21,6 +21,6 @@ Use cost and value evidence to make and revisit decisions, not simply to minimis
 - Estimate demand, calls, tokens or other billing units, prices and uncertainty. Consider retries, agent loops, model changes and reprocessing. Apply tested quotas, rate limits and alerts proportional to risk; record their limitations.
 - Evaluate quality, security and responsible use alongside cost. The cheapest model is not necessarily fit for the task.
 
-For separate technology and AI value assessments, see [technology value and AI value](technology-and-ai-value.md).
+For separate technology and AI value assessments, see [technology value and AI value](../ai/technology-and-ai-value.md).
 
 Sources: [FinOps Foundation framework](https://www.finops.org/framework/), [Azure Cost Management budgets](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets) and the [Azure Well-Architected cost optimisation pillar](https://learn.microsoft.com/en-us/azure/well-architected/cost-optimization/).

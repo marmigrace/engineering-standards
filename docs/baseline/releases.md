@@ -1,0 +1,28 @@
+# Baseline releases
+
+Each version of the [repository baseline](index.md) has a dated version number, so a project can say which list it meets: "meets baseline 2026.12 Core and Code". The machine-readable list for every version is [controls.toml](controls.toml) at that version's tag.
+
+## How versions work
+
+- **Version numbers are `YYYY.MM`**, the month the version was released. A second release in the same month adds a suffix such as `2026.12.1`.
+- **Control IDs are permanent.** A control keeps its ID when its wording is clarified. A removed control is marked retired and its ID is never reused, so an exception such as `BL-07: reason` cannot silently change meaning.
+- **A change that makes a control stricter, adds a control or retires one is a new version.** Wording fixes that do not change what a project must do can go in without one.
+- **Draft** means the version is still open for change on the default branch. **Released** means it is frozen at a Git tag named `baseline-YYYY.MM`.
+
+## Release a version
+
+1. In [controls.toml](controls.toml), set `version` and change `status` to `"Released"`.
+2. Run `python3 scripts/build_baseline.py`, then `python3 scripts/check.py`.
+3. Add the version to the list below with its changes, and merge through a pull request.
+4. The repository owner tags the merge commit `baseline-YYYY.MM` and creates a GitHub release from the tag.
+
+## Versions
+
+### 2026.12 (draft)
+
+The first versioned baseline: 35 controls in five tiers (Core 15, Code 6, Cloud 5, AI 6, Operations 3). It is distilled from the [expert panel](expert-panel.md) and checked against this repository in the [December 2026 expert review](../reviews/2026-12-expert-review.md).
+
+- BL-01 to BL-12 are checked automatically by `scripts/check_baseline.py`.
+- Each control now has a short title and its own anchor (for example [BL-08](index.md#bl-08-actions-pinned-to-shas)), and the list is kept as data in `controls.toml`.
+
+The version scheme and the stable, never-reused IDs follow the approach of the [OpenSSF Open Source Project Security Baseline](https://baseline.openssf.org/), which publishes dated versions of its controls.

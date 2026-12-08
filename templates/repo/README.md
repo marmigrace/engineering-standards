@@ -1,6 +1,6 @@
 # Repository baseline kit
 
-Copy these files into a repository to meet the automated items of the [repository baseline](../../repo-baseline.md). Copy only what fits; record any exception in `.github/baseline-exceptions.txt` as `BL-NN: reason`.
+Copy these files into a repository to meet the automated items of the [repository baseline](../../docs/baseline/index.md). Copy only what fits; record any exception in `.github/baseline-exceptions.txt` as `BL-NN: reason`.
 
 | File | Copy to | Baseline items |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ Also copy `SECURITY.md`, `.github/PULL_REQUEST_TEMPLATE.md` and the `.gitignore`
 
 ## Tested
 
-The kit was run in a scratch repository on 2026-12-08: `check.py`, all pre-commit hooks, zizmor and gitleaks passed, and deliberate mistakes were caught. See the [expert review](../../reviews/2026-12-expert-review.md#kit-tested-in-a-scratch-repository). The workflow has not been run on GitHub itself.
+The kit was run in a scratch repository on 2026-12-08: `check.py`, all pre-commit hooks, zizmor and gitleaks passed, and deliberate mistakes were caught. See the [expert review](../../docs/reviews/2026-12-expert-review.md#kit-tested-in-a-scratch-repository). The workflow has not been run on GitHub itself.
 
 ## Before you rely on them
 

@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from check_local_links import missing_links
+from check_local_links import missing_links, self_url_pattern
 
 
 class LocalLinkTests(unittest.TestCase):
@@ -31,6 +31,26 @@ class LocalLinkTests(unittest.TestCase):
                 encoding="utf-8",
             )
             self.assertEqual(list(missing_links(source)), [])
+
+    def test_own_github_urls_are_checked_against_the_working_tree(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "scripts").mkdir()
+            (root / "scripts" / "check.py").write_text("", encoding="utf-8")
+            base = "https://github.com/owner/repo"
+            source = root / "README.md"
+            source.write_text(
+                f"[Good]({base}/blob/main/scripts/check.py#L1)\n[Dir]({base}/tree/main/scripts)\n"
+                f"[Missing]({base}/blob/main/scripts/gone.py)\n[Other](https://github.com/owner/other/blob/main/x.md)\n",
+                encoding="utf-8",
+            )
+            pattern = self_url_pattern("git@github.com:owner/repo.git")
+            self.assertEqual(list(missing_links(source, root, pattern)), [(3, f"{base}/blob/main/scripts/gone.py")])
+            self.assertEqual(list(missing_links(source)), [])
+
+    def test_self_url_pattern_ignores_non_github_remotes(self):
+        self.assertIsNone(self_url_pattern("https://example.com/owner/repo.git"))
+        self.assertIsNotNone(self_url_pattern("https://github.com/owner/repo\n"))
 
     def test_command_reports_missing_links_in_untracked_markdown(self):
         with tempfile.TemporaryDirectory() as directory:

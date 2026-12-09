@@ -91,6 +91,7 @@ nav:
       - ai/index.md
       - ai/ai-development.md
       - ai/skills-and-agents.md
+      - ai/agent-harness.md
       - ai/technology-and-ai-value.md
   - Architecture:
       - architecture/index.md

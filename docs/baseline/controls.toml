@@ -258,6 +258,27 @@ requirement = "AI spend has a quota or alert; see [FinOps](../cloud/finops.md#ai
 check = "Setting"
 
 [[control]]
+id = "BL-46"
+tier = "ai"
+title = "Pinned MCP servers"
+requirement = "MCP servers started through `npx`, `uvx` or a container name an exact version or digest, so a new release cannot run unreviewed; see [agent harness](../ai/agent-harness.md#check-agent-configuration)"
+check = "Auto (`.mcp.json`, `mcp.json`, `.vscode/mcp.json`, `.cursor/mcp.json`)"
+
+[[control]]
+id = "BL-47"
+tier = "ai"
+title = "No hidden characters in agent instructions"
+requirement = "Agent instructions, skills, prompts and agent settings contain no invisible, bidirectional or tag characters that a reviewer cannot see"
+check = "Auto"
+
+[[control]]
+id = "BL-48"
+tier = "ai"
+title = "Valid, single-source skills"
+requirement = "Each `SKILL.md` has a `name` that matches its folder and a description of at most 1,024 characters; a skill in two skill folders is one copy or a link"
+check = "Auto"
+
+[[control]]
 id = "BL-50"
 tier = "ops"
 title = "Objectives and runbooks"

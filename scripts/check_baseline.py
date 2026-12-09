@@ -12,6 +12,7 @@ is itself an error.
 """
 
 import argparse
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -38,6 +39,19 @@ SHA_PIN = re.compile(r"@[0-9a-f]{40}$")
 RISKY_TRIGGER = re.compile(r"\b(pull_request_target|workflow_run)\b")
 DEPENDABOT_ACTIONS = re.compile(r"package-ecosystem:\s*['\"]?github-actions['\"]?")
 EXCEPTION_LINE = re.compile(r"^(BL-\d{2})\s*:\s*(.*)$")
+
+# Agent tooling (AI tier). Ideas adapted from affaan-m/ECC (MIT); see docs/ai/agent-harness.md.
+MCP_CONFIGS = re.compile(r"(^|/)(\.mcp\.json|mcp\.json|\.vscode/mcp\.json|\.cursor/mcp\.json)$")
+PACKAGE_RUNNERS = {"npx", "bunx", "pnpx", "uvx", "pipx"}
+NPM_PINNED = re.compile(r"^(@[^/@\s]+/)?[^@\s]+@v?\d+\.\d+\.\d+([-+][0-9A-Za-z.-]+)?$")
+PY_PINNED = re.compile(r"^[A-Za-z0-9._\[\],-]+==[0-9][0-9A-Za-z.+!-]*$")
+AGENT_FILES = re.compile(
+    r"(^|/)(AGENTS\.md|CLAUDE\.md|GEMINI\.md|SKILL\.md|copilot-instructions\.md|[^/]+\.(agent|prompt|instructions)\.md)$"
+    r"|^(\.claude|\.github/(agents|prompts|instructions|skills)|\.cursor/rules|agents|skills)/.+\.(md|mdc|json|ya?ml)$"
+)
+HIDDEN_CHARS = re.compile("[\u200b-\u200f\u2028-\u202e\u2060-\u2064\u2066-\u2069\ufeff\U000e0000-\U000e007f]")
+SKILL_ROOTS = ("skills/", ".claude/skills/", ".github/skills/", ".agents/skills/")
+SKILL_NAME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 
 def git(root, *args):
@@ -172,7 +186,114 @@ def check_config(root, files):
                 yield "BL-11", ".editorconfig", f"does not set {key}"
 
 
-CHECKS = (check_documents, check_gitignore, check_secrets, check_workflows, check_config)
+def package_spec(command, args):
+    """The package a runner fetches, or None when the arguments name no package."""
+    args = [a for a in args if isinstance(a, str)]
+    if "--from" in args and args.index("--from") + 1 < len(args):
+        return args[args.index("--from") + 1]
+    if command == "pipx" and args[:1] == ["run"]:
+        args = args[1:]
+    for index, arg in enumerate(args):
+        if arg in ("-p", "--package") and index + 1 < len(args):
+            return args[index + 1]
+        if not arg.startswith("-"):
+            return arg
+    return None
+
+
+def check_mcp_pins(root, files):
+    """BL-46: MCP servers launched from a package registry or container name an exact version."""
+    for name in files:
+        if not MCP_CONFIGS.search(name):
+            continue
+        try:
+            data = json.loads((root / name).read_text(encoding="utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            yield "BL-46", name, f"not valid JSON ({error.__class__.__name__}), so its servers cannot be checked"
+            continue
+        servers = (data.get("mcpServers") or data.get("servers") or {}) if isinstance(data, dict) else {}
+        for server, spec in sorted(servers.items()) if isinstance(servers, dict) else ():
+            if not isinstance(spec, dict) or not isinstance(spec.get("command"), str):
+                continue
+            command = Path(spec["command"]).name
+            args = spec.get("args") or []
+            if command in PACKAGE_RUNNERS:
+                package = package_spec(command, args)
+                pinned = NPM_PINNED if command in ("npx", "bunx", "pnpx") else PY_PINNED
+                if package and not pinned.match(package):
+                    yield "BL-46", name, f"server {server!r} runs {package} through {command} without an exact version"
+            elif command in ("docker", "podman"):
+                images = [a for a in args if isinstance(a, str) and not a.startswith("-") and ("/" in a or ":" in a)]
+                if images and "@sha256:" not in images[-1]:
+                    yield "BL-46", name, f"server {server!r} runs container {images[-1]} without a digest"
+
+
+def check_hidden_characters(root, files):
+    """BL-47: agent instructions contain no invisible or bidirectional control characters."""
+    for name in files:
+        if not AGENT_FILES.search(name) or (root / name).stat().st_size > MAX_SCAN_BYTES:
+            continue
+        try:
+            text = (root / name).read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        for number, line in enumerate(text.splitlines(), 1):
+            found = HIDDEN_CHARS.findall(line[1:] if number == 1 and line.startswith("\ufeff") else line)
+            if found:
+                codes = ", ".join(sorted({f"U+{ord(c):04X}" for c in found}))
+                yield "BL-47", f"{name}:{number}", f"hidden or bidirectional characters ({codes}) in agent instructions"
+
+
+def frontmatter(text):
+    if not text.startswith("---"):
+        return None
+    end = text.find("\n---", 3)
+    if end < 0:
+        return None
+    fields = {}
+    for line in text[3:end].splitlines():
+        key, sep, value = line.partition(":")
+        if sep and key and not key.startswith((" ", "\t")):
+            fields[key.strip()] = value.strip().strip("'\"")
+    return fields
+
+
+def check_skills(root, files):
+    """BL-48: each skill has valid metadata, and a skill kept in two skill folders is the same in both."""
+    skills = {}
+    for name in files:
+        root_dir = next((r for r in SKILL_ROOTS if name.startswith(r)), None)
+        if not root_dir or not name.endswith("/SKILL.md"):
+            continue
+        folder = name[len(root_dir):-len("/SKILL.md")]
+        if "/" in folder:
+            continue
+        skills.setdefault(folder, []).append(root_dir)
+        fields = frontmatter((root / name).read_text(encoding="utf-8", errors="replace"))
+        if fields is None:
+            yield "BL-48", name, "no front matter with name and description"
+            continue
+        skill, description = fields.get("name", ""), fields.get("description", "")
+        if not SKILL_NAME.match(skill) or len(skill) > 64:
+            yield "BL-48", name, "name must be 1-64 lowercase letters, digits and single hyphens"
+        elif skill != folder:
+            yield "BL-48", name, f"name {skill!r} does not match its folder {folder!r}"
+        if not description:
+            yield "BL-48", name, "missing description"
+        elif len(description) > 1024:  # a folded (>) or literal (|) block is not measured
+            yield "BL-48", name, f"description is {len(description)} characters; keep it to 1024"
+    for folder, roots in sorted(skills.items()):
+        for other in roots[1:]:
+            first = sorted(f[len(roots[0] + folder):] for f in files if f.startswith(f"{roots[0]}{folder}/"))
+            second = sorted(f[len(other + folder):] for f in files if f.startswith(f"{other}{folder}/"))
+            same = first == second and all(
+                (root / f"{roots[0]}{folder}{f}").read_bytes() == (root / f"{other}{folder}{f}").read_bytes() for f in first)
+            if not same:
+                yield "BL-48", f"{other}{folder}", f"differs from {roots[0]}{folder}; keep one copy and link the other"
+
+
+CHECKS = (check_documents, check_gitignore, check_secrets, check_workflows, check_config,
+          check_mcp_pins, check_hidden_characters, check_skills)
 
 
 def load_exceptions(root, exceptions_file=EXCEPTIONS_FILE):

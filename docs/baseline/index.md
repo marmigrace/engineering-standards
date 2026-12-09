@@ -16,7 +16,7 @@ A passing check is evidence only of what the check inspects. See [standards as c
 
 | Version | Status | Controls | Machine-readable |
 | --- | --- | --- | --- |
-| 2026.12 | Draft | 35 | [controls.toml](controls.toml) |
+| 2026.12 | Draft | 38 | [controls.toml](controls.toml) |
 
 ## At a glance
 
@@ -25,7 +25,7 @@ A passing check is evidence only of what the check inspects. See [standards as c
 | [Core](#core-every-repository) | Every repository | 15 | 12 | 5 | 2 |
 | [Code](#code-repositories-with-executable-code) | Repositories with executable code | 6 | 0 | 6 | 0 |
 | [Cloud](#cloud-repositories-that-deploy-infrastructure) | Repositories that deploy infrastructure | 5 | 0 | 4 | 2 |
-| [AI](#ai-repositories-with-model-driven-features-or-agent-tooling) | Repositories with model-driven features or agent tooling | 6 | 0 | 5 | 1 |
+| [AI](#ai-repositories-with-model-driven-features-or-agent-tooling) | Repositories with model-driven features or agent tooling | 9 | 3 | 5 | 1 |
 | [Operations](#operations-services-people-depend-on) | Services people depend on | 3 | 0 | 3 | 0 |
 
 A control can be checked more than one way, so the method columns can add up to more than the total.
@@ -237,6 +237,9 @@ Resources follow [naming and tagging](../cloud/azure-naming-and-tagging.md), inc
 | [BL-43](#bl-43-ai-threat-review) | AI threat review | Review |
 | [BL-44](#bl-44-enforced-agent-rules) | Enforced agent rules | Review |
 | [BL-45](#bl-45-ai-spend-limits) | AI spend limits | Setting |
+| [BL-46](#bl-46-pinned-mcp-servers) | Pinned MCP servers | Auto |
+| [BL-47](#bl-47-no-hidden-characters-in-agent-instructions) | No hidden characters in agent instructions | Auto |
+| [BL-48](#bl-48-valid-single-source-skills) | Valid, single-source skills | Auto |
 
 ### BL-40: Evaluate before changing
 
@@ -273,6 +276,24 @@ Hard agent rules are enforced with deny rules or hooks (see [the Claude settings
 AI spend has a quota or alert; see [FinOps](../cloud/finops.md#ai-workloads).
 
 **Check:** Setting · **Tier:** AI
+
+### BL-46: Pinned MCP servers
+
+MCP servers started through `npx`, `uvx` or a container name an exact version or digest, so a new release cannot run unreviewed; see [agent harness](../ai/agent-harness.md#check-agent-configuration).
+
+**Check:** Auto (`.mcp.json`, `mcp.json`, `.vscode/mcp.json`, `.cursor/mcp.json`) · **Tier:** AI
+
+### BL-47: No hidden characters in agent instructions
+
+Agent instructions, skills, prompts and agent settings contain no invisible, bidirectional or tag characters that a reviewer cannot see.
+
+**Check:** Auto · **Tier:** AI
+
+### BL-48: Valid, single-source skills
+
+Each `SKILL.md` has a `name` that matches its folder and a description of at most 1,024 characters; a skill in two skill folders is one copy or a link.
+
+**Check:** Auto · **Tier:** AI
 
 ## Operations: services people depend on
 

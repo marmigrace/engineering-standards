@@ -2,7 +2,7 @@
 
 This guide answers "what would an experienced engineer in each role set up in every repository?" We cannot interview people, so each role's answer is drawn from the public standards and guidance that practitioners in that role actually cite. Every row names its source; [sources.md](../sources.md#expert-panel-sources) records how each was checked. Treat these as informed defaults, not proof that a project is secure or compliant.
 
-The enforceable result is the [repository baseline](index.md). This page explains why each baseline item exists.
+The enforceable result is the [repository baseline](index.md). This page explains why each baseline item exists. When the same roles review work rather than set it up, they follow the [review personas](personas.md).
 
 ## Forward-deployed engineer
 

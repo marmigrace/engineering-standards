@@ -62,6 +62,6 @@ Keep prompts, schemas and tool functions in plain code (for example Python with 
 Read on 2026-12-09.
 
 - OWASP [Top 10 for Agentic Applications for 2026](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/) (December 2025).
-- Anthropic, [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) (December 2024).
+- Anthropic, [Building effective agents](https://www.anthropic.com/research/building-effective-agents) (December 2024).
 - Model Context Protocol [authorization specification](https://modelcontextprotocol.io/specification/latest/basic/authorization).
-- [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) (release tags checked by `git ls-remote`), [LangGraph](https://github.com/langchain-ai/langgraph), [OpenAI Agents SDK](https://github.com/openai/openai-agents-python) and [Claude Agent SDK](https://docs.claude.com/en/docs/agent-sdk/overview).
+- [Microsoft Agent Framework](https://github.com/microsoft/agent-framework) (release tags checked by `git ls-remote`), [LangGraph](https://github.com/langchain-ai/langgraph), [OpenAI Agents SDK](https://github.com/openai/openai-agents-python) and [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview).

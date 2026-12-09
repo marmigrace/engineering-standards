@@ -1,7 +1,9 @@
 ---
 name: <kebab-case-name>
 description: <role and task boundary>
-# Add only metadata supported by the target platform.
+tools: Read, Grep, Glob
+# `tools` is an allow-list (Claude Code subagents). If you omit it, the agent inherits every tool available, including MCP tools. Give review-only agents no Write, Edit or Bash.
+# Add only other metadata supported by the target platform.
 ---
 
 # <Agent name>

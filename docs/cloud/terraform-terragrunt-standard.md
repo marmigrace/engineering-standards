@@ -10,7 +10,7 @@ The rules adapt four public sources, listed under [Sources](#sources). Where the
 
 | ID | Rule | Checked by |
 | --- | --- | --- |
-| TF-01 | Use `snake_case` (lowercase letters, digits and underscores) for every Terraform name: resources, data sources, variables, locals, outputs and module calls. Use hyphens only inside values that people read, such as Azure resource names. | TFLint `terraform_naming_convention` |
+| TF-01 | Use `snake_case` (lowercase letters, digits and underscores) for every Terraform name: resources, data sources, variables, locals, outputs and module calls. Use hyphens only inside values that people read, such as Azure resource names, and not where the resource type forbids them: [storage account names](https://learn.microsoft.com/azure/azure-resource-manager/management/resource-name-rules#microsoftstorage) allow only lowercase letters and digits. | TFLint `terraform_naming_convention` |
 | TF-02 | Do not repeat the resource type, in full or in part, in the resource name. Use a singular, descriptive noun. | Review |
 | TF-03 | Name a resource `this` when it is the only one of its type in the module, or when no more descriptive name fits. | Review |
 | TF-04 | Name module repositories `terraform-<PROVIDER>-<NAME>`, with `<PROVIDER>` in lowercase, for example `terraform-azurerm-network`. `<NAME>` can contain hyphens. | Review |
@@ -156,7 +156,7 @@ Pinning third-party code to a commit SHA follows the same reasoning as [BL-08](.
 | TG-04 | Name the shared root configuration `root.hcl`, not `terragrunt.hcl`, and include it with `find_in_parent_folders("root.hcl")`. | Review; Terragrunt strict control `root-terragrunt-hcl` |
 | TG-05 | Pin catalog sources in `terraform { source = ... }` and `unit` and `stack` blocks with `?ref=`, as in TF-42. | BL-35 |
 | TG-06 | Generate the provider and backend blocks once in `root.hcl`, with an Azure state key derived from the folder path (`path_relative_to_include()`). Use Entra ID (`use_azuread_auth = true`) rather than storage account keys for state access. | Review |
-| TG-07 | Format Terragrunt files with `terragrunt hcl format --check`. | Terragrunt |
+| TG-07 | Format Terragrunt files with `terragrunt hcl fmt --check` ([reference](https://docs.terragrunt.com/reference/cli/commands/hcl/fmt/), checked 2026-12-09). | Terragrunt |
 
 ```text
 infrastructure-live/
@@ -194,7 +194,7 @@ Gruntwork's live example uses `account.hcl` and `region.hcl`, with one account p
 
 Run these on every pull request that changes Terraform or Terragrunt files, before merge, and in `scripts/check.py` so a contributor can run the same commands locally:
 
-1. `terraform fmt -check -recursive` and `terragrunt hcl format --check`.
+1. `terraform fmt -check -recursive` and `terragrunt hcl fmt --check`.
 2. `terraform init -backend=false` then `terraform validate` in each module and example. Validation does not need cloud credentials or state.
 3. `tflint --init` then `tflint --recursive`, with the configuration below.
 4. The baseline check, which covers BL-35.

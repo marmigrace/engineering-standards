@@ -6,7 +6,7 @@ site_url: https://marmigrace.github.io/engineering-standards/
 repo_url: https://github.com/marmigrace/engineering-standards
 repo_name: marmigrace/engineering-standards
 edit_uri: edit/main/docs/
-copyright: Engineering Standards contributors
+copyright: Copyright (c) 2026 Marmi Richardson. Documentation CC BY 4.0, code MIT; personal images all rights reserved.
 
 theme:
   name: material
@@ -86,6 +86,7 @@ nav:
   - Baseline:
       - baseline/index.md
       - Expert panel: baseline/expert-panel.md
+      - Review personas: baseline/personas.md
       - Releases: baseline/releases.md
       - Expert review, December 2026: reviews/2026-12-expert-review.md
   - AI:

@@ -5,7 +5,7 @@ These are recommended defaults based on established GitHub and Google engineerin
 ## Issues: make work understandable
 
 - Search for related issues before opening a new one; link relevant context instead of duplicating it.
-- Use a descriptive title and explain the problem, impact, and desired outcome. For bugs, include expected and actual behavior, a minimal reproduction, and relevant environment details when available. For proposals, describe alternatives and open questions when useful.
+- Use a descriptive title and explain the problem, impact, and desired outcome. For bugs, include expected and actual behaviour, a minimal reproduction, and relevant environment details when available. For proposals, describe alternatives and open questions when useful.
 - Make larger work actionable by recording scope and acceptance criteria; split independent work where helpful. Every pull request into `main` closes at least one issue, so raise one through intake even for a small change; see [linked issues and bundles](linked-issues.md).
 - Keep sensitive information out of public issues. Report vulnerabilities through the project's documented private channel, and remove credentials and personal information from logs and screenshots.
 - Use the [starter forms](github-templates.md) as a starting point, not a substitute for context.

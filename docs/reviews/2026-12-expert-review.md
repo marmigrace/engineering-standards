@@ -72,7 +72,7 @@ Marmi asked for the standard to carry nothing that ties it to a former or curren
 - Removed every link to private or personal repositories from 11 guides, the README and `sources.md`, and replaced them with public sources: Anthropic, OWASP, NIST, Microsoft Learn, AWS, the Australian Government Style Manual, Google's developer style guide, Diátaxis, the C4 model, WCAG and Keep a Changelog.
 - Removed workspace-specific rules that had been carried over, such as a mandated diagram font and references to a superseded internal Azure standards history and architecture framework.
 - Kept the practices themselves, which are general: deterministic checks before model judgement, editable diagram sources, cost and value evidence, decision records.
-- Searched the working tree, all commits, commit messages, pull requests #1, #2 and #4, issue #3 and issue comments for "NGM": no matches. Older commits still contain the removed links, and the merged PR #1 description names private repositories. History was kept as it is, by the owner's choice.
+- Searched the working tree, all commits, commit messages, pull requests #1, #2 and #4, issue #3 and issue comments for the former employer's name: no matches. Older commits still contain the removed links, and the merged PR #1 description names private repositories. History was kept as it is, by the owner's choice.
 
 ## Kit tested in a scratch repository
 

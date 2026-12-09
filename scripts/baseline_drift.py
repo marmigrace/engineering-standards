@@ -20,12 +20,18 @@ token comes from GH_TOKEN or GITHUB_TOKEN, or `gh auth token`. Reading private
 repositories and opening issues in them needs a fine-grained token with
 Metadata: read, Contents: read and Issues: write on those repositories.
 
+Private repositories are never named in the output or the job summary, because
+the logs of a public repository are world-readable: they appear only as counts.
+A repository whose issues are disabled (HTTP 404 or 410) is skipped with a
+warning. An issue, open or closed, with the same title counts as already raised.
+
 Exit codes: 0 when nothing drifts or issues were raised, 1 when pins drift and
 --open-issues was not given, 2 on bad input or an API error.
 """
 
 import argparse
 import base64
+import collections
 import json
 import os
 import re
@@ -186,12 +192,77 @@ def workflow_files(gh, full_name, branch):
 
 
 def open_issue(gh, full_name, title, body):
-    """Open the drift issue unless an open one with the same title exists. Returns (url, created)."""
-    for issue in gh.pages(f"/repos/{full_name}/issues?state=open"):
+    """Open the drift issue unless one with the same title exists, open or closed.
+
+    Returns (url, status) where status is "created", "open" or "closed". A closed
+    issue still counts, so a won't-fix is not raised again every week.
+    """
+    for issue in gh.pages(f"/repos/{full_name}/issues?state=all"):
         if "pull_request" not in issue and issue["title"] == title:
-            return issue["html_url"], False
+            return issue["html_url"], "closed" if issue.get("state") == "closed" else "open"
     created = gh.request("POST", f"/repos/{full_name}/issues", {"title": title, "body": body})
-    return created["html_url"], True
+    return created["html_url"], "created"
+
+
+Row = collections.namedtuple("Row", "name private state issue")
+ISSUES_UNAVAILABLE = (404, 410)
+
+
+def label(row):
+    return "a private repository" if row.private else row.name
+
+
+def warn(row, message):
+    print(f"warning: {label(row)}: {message}", file=sys.stderr)
+
+
+def has_errors(report):
+    return any(row.state.startswith("error") for row in report)
+
+
+def collect(gh, repos, standard, release, release_sha, open_issues):
+    """Check each repository; one repository's failure is recorded and does not stop the others."""
+    report = []
+    for repo in repos:
+        if repo["full_name"].lower() == standard.lower():
+            continue
+        row = Row(repo["full_name"], repo.get("private", True), "", "")
+        try:
+            files = workflow_files(gh, repo["full_name"], repo["default_branch"])
+            pins = [p for text in files.values() for p in find_pins(text, standard)]
+            stale = stale_pins(files, release_sha, standard)
+            if not pins:
+                report.append(row._replace(state="not adopted"))
+            elif not stale:
+                report.append(row._replace(state="current"))
+            elif open_issues:
+                title = ISSUE_TITLE.format(release=release)
+                url, status = open_issue(gh, repo["full_name"], title, issue_body(repo["full_name"], release, release_sha, stale, standard))
+                note = {"created": "opened ", "open": "already open ", "closed": "already raised and closed "}[status]
+                report.append(row._replace(state=f"drift: {len(stale)} pin(s)", issue=note + url))
+            else:
+                report.append(row._replace(state=f"drift: {len(stale)} pin(s)"))
+        except urllib.error.HTTPError as err:
+            if err.code in ISSUES_UNAVAILABLE and open_issues:
+                warn(row, f"issues unavailable (HTTP {err.code}); skipped")
+                report.append(row._replace(state="skipped: issues unavailable"))
+            else:
+                warn(row, f"GitHub API error {err.code}")
+                report.append(row._replace(state=f"error: HTTP {err.code}"))
+    return report
+
+
+def render_report(release, release_sha, report):
+    """Markdown report. Public repositories by name; private ones only as counts."""
+    public = [row for row in report if not row.private]
+    private = [row for row in report if row.private]
+    lines = [f"## Baseline drift against {release} (`{release_sha[:12]}`)", "", "| Repository | State | Issue |", "| --- | --- | --- |"]
+    lines += [f"| {row.name} | {row.state} | {row.issue} |" for row in public]
+    if private:
+        counts = collections.Counter("drifting" if row.state.startswith("drift") else row.state.split(":")[0] for row in private)
+        parts = [f"{counts[key]} {key}" for key in ("current", "drifting", "not adopted", "skipped", "error") if counts[key]]
+        lines += ["", f"Private repositories ({len(private)}; names and issue links are not shown in public logs): " + ", ".join(parts) + "."]
+    return "\n".join(lines)
 
 
 def main(argv=None):
@@ -222,35 +293,20 @@ def main(argv=None):
                 return 0
             release, release_sha = found
 
-        report = []
         repos = [gh.get(f"/repos/{name}") for name in args.repo] if args.repo else list_repositories(gh, args.owner)
-        for repo in repos:
-            if repo["full_name"].lower() == args.standard.lower():
-                continue
-            files = workflow_files(gh, repo["full_name"], repo["default_branch"])
-            pins = [p for text in files.values() for p in find_pins(text, args.standard)]
-            stale = stale_pins(files, release_sha, args.standard)
-            if not pins:
-                report.append((repo["full_name"], "not adopted", ""))
-            elif not stale:
-                report.append((repo["full_name"], "current", ""))
-            elif args.open_issues:
-                url, created = open_issue(gh, repo["full_name"], ISSUE_TITLE.format(release=release), issue_body(repo["full_name"], release, release_sha, stale, args.standard))
-                report.append((repo["full_name"], f"drift: {len(stale)} pin(s)", ("opened " if created else "already open ") + url))
-            else:
-                report.append((repo["full_name"], f"drift: {len(stale)} pin(s)", ""))
+        report = collect(gh, repos, args.standard, release, release_sha, args.open_issues)
     except urllib.error.HTTPError as err:
-        print(f"error: GitHub API {err.code} for {err.url}", file=sys.stderr)
+        print(f"error: GitHub API {err.code}", file=sys.stderr)
         return 2
 
-    lines = [f"## Baseline drift against {release} (`{release_sha[:12]}`)", "", "| Repository | State | Issue |", "| --- | --- | --- |"]
-    lines += [f"| {name} | {state} | {issue} |" for name, state, issue in report]
-    text = "\n".join(lines)
+    text = render_report(release, release_sha, report)
     print(text)
     if args.summary:
         with open(args.summary, "a", encoding="utf-8") as handle:
             handle.write(text + "\n")
-    drifting = [r for r in report if r[1].startswith("drift")]
+    drifting = [r for r in report if r.state.startswith("drift")]
+    if has_errors(report):
+        return 2
     return 1 if drifting and not args.open_issues else 0
 
 

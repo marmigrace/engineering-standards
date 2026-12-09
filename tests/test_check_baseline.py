@@ -82,6 +82,13 @@ class BaselineTests(unittest.TestCase):
             with self.subTest(label=label):
                 self.assertEqual(self.rules(changes={"notes.txt": line + "\n"}), ["BL-06"])
 
+    def test_modern_openai_keys_with_dashes_and_underscores(self):
+        body = "aB3_x-" * 12
+        for key in ("sk-proj-" + body, "sk-svcacct-" + body, "sk-" + "A1b2" * 10):
+            with self.subTest(key=key[:12]):
+                self.assertEqual(self.rules(changes={"notes.txt": f"OPENAI_API_KEY={key}\n"}), ["BL-06"])
+        self.assertEqual(self.rules(changes={"notes.txt": "see sk-proj-xxxx and sk-learn-docs\n"}), [])
+
     def test_placeholders_are_not_secrets(self):
         self.assertEqual(self.rules(changes={"notes.txt": "ANTHROPIC_API_KEY=<your key>\nAKIA_EXAMPLE\n"}), [])
 
@@ -92,6 +99,10 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(self.rules(changes={".github/workflows/ci.yml": write}), ["BL-07"])
         write_all = no_block.replace("on: pull_request\n", "on: pull_request\npermissions: write-all\n")
         self.assertEqual(self.rules(changes={".github/workflows/ci.yml": write_all}), ["BL-07"])
+
+    def test_comment_inside_permissions_block_does_not_end_it(self):
+        text = GOOD[".github/workflows/ci.yml"].replace("permissions:\n  contents: read\n", "permissions:\n# note\n  contents: write\n")
+        self.assertEqual(self.rules(changes={".github/workflows/ci.yml": text}), ["BL-07"])
 
     def test_job_level_write_is_allowed(self):
         job_write = GOOD[".github/workflows/ci.yml"].replace(
@@ -138,6 +149,13 @@ class BaselineTests(unittest.TestCase):
         npm_only = "version: 2\nupdates:\n  - package-ecosystem: npm\n"
         self.assertEqual(self.rules(changes={".github/dependabot.yml": npm_only}), ["BL-10"])
         self.assertEqual(self.rules(remove=(".github/dependabot.yml",), changes={"renovate.json": "{}\n"}), [])
+
+    def test_commented_out_actions_ecosystem_does_not_count(self):
+        for text in (
+            'version: 2\nupdates:\n  # - package-ecosystem: "github-actions"\n  - package-ecosystem: "npm"\n',
+            'version: 2\nupdates:\n  - package-ecosystem: "npm" # not github-actions: package-ecosystem: "github-actions"\n',
+        ):
+            self.assertEqual(self.rules(changes={".github/dependabot.yml": text}), ["BL-10"])
 
     def test_editorconfig(self):
         self.assertEqual(self.rules(remove=(".editorconfig",)), ["BL-11"])
@@ -252,6 +270,12 @@ class BaselineTests(unittest.TestCase):
         )
         self.assertEqual(self.rules(changes={"docs/page.md": text}), [])
 
+    def test_nested_fences_do_not_toggle_early(self):
+        text = "# Page\n\n````md\n```md\n![](a.png)\n```\n![](b.png)\n````\n\n![Ok](c.png)\n"
+        self.assertEqual(self.rules(changes={"docs/page.md": text}), [])
+        text = "# Page\n\n````md\n```\n````\n\n![](d.png)\n"
+        self.assertEqual(self.rules(changes={"docs/page.md": text}), ["BL-18"])
+
     def test_container_base_images_and_user(self):
         cases = {
             "untagged": "FROM python\nUSER app\n",
@@ -263,6 +287,12 @@ class BaselineTests(unittest.TestCase):
         for label, text in cases.items():
             with self.subTest(label=label):
                 self.assertEqual(self.rules(changes={"Dockerfile": text}), ["BL-27"])
+
+    def test_user_inherited_from_an_earlier_stage(self):
+        text = "FROM python:3.13-slim AS base\nRUN useradd app\nUSER app\nFROM base\nCMD [\"x\"]\n"
+        self.assertEqual(self.rules(changes={"Dockerfile": text}), [])
+        root_base = "FROM python:3.13-slim AS base\nFROM base\nCMD [\"x\"]\n"
+        self.assertEqual(self.rules(changes={"Dockerfile": root_base}), ["BL-27"])
 
     def test_good_container_passes(self):
         text = (

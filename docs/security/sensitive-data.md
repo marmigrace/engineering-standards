@@ -27,8 +27,8 @@ The levels follow ISO/IEC 27001:2022 Annex A 5.12 (classification of information
 
 - Generate fixtures from scratch with a fixed seed so tests are repeatable, for example `Faker` with `Faker.seed(1234)` in Python or a small factory function.
 - Use a statistical generator (for example SDV) only when distributions matter, and record that data synthesised *from* real records can still leak them; it is not automatically de-identified.
-- Masking names while keeping timestamps, addresses and device IDs is not de-identification. NIST SP 800-188 and the OAIC's de-identification guidance treat such combinations as re-identifiable.
-- The OAIC's guide to securing personal information treats using real personal information in testing as an avoidable risk under APP 11. Generate instead.
+- Masking names while keeping timestamps, addresses and device IDs is not de-identification. NIST SP 800-188 and the OAIC's [De-identification and the Privacy Act](https://www.oaic.gov.au/privacy/privacy-guidance-for-organisations-and-government-agencies/handling-personal-information/de-identification-and-the-privacy-act) guide treat information that can still be linked back to a person as personal information.
+- APP 11 requires an APP entity to take reasonable steps to protect the personal information it holds, and copies of real personal information in test environments widen the exposure. This standard's rule is to generate test data instead; that is engineering judgement, not an OAIC requirement.
 
 ## Keep captures, dumps and build output out of Git
 
@@ -39,10 +39,10 @@ The BL-17 check fails on packet captures (`.pcap`, `.pcapng`, `.har`), recording
   rev: <full commit SHA>  # v6.0.0
   hooks:
     - id: check-added-large-files
-      args: ["--maxkb=1024"]
+      args: ["--maxkb=10240"]  # 10 MB, the same limit as BL-17
 ```
 
-If a file is genuinely needed, for example a small sanitised sample, record it as a BL-17 exception with the reason.
+The shipped pre-commit template names hook versions by tag for readability; run `pre-commit autoupdate --freeze` to pin them to commit SHAs, because a hook repository runs as code on every developer machine. If a file is genuinely needed, for example a small sanitised sample, record it as a BL-17 exception with the reason.
 
 ## When real data has been committed
 
@@ -51,10 +51,11 @@ If a file is genuinely needed, for example a small sanitised sample, record it a
 3. **Rewrite with `git filter-repo`**, not `git filter-branch` (which Git's own documentation discourages). For example `git filter-repo --invert-paths --path-glob '*.pcap'` or `--replace-text replacements.txt` for strings. Keep an offline `git bundle` of the original first, stored as Confidential.
 4. **Force-push every branch and tag**, then ask GitHub Support to remove cached views and pull request references (`refs/pull/*`), which a force-push does not touch. Forks and existing clones keep the old commits.
 5. **Record what happened** in the repository's issue tracker without repeating the sensitive values.
+6. **Check the Notifiable Data Breaches scheme.** If the data is personal information held by an APP entity, and you suspect an eligible data breach, assess it within 30 days; if it is eligible, notify the OAIC and the affected individuals (*Privacy Act 1988* (Cth) Part IIIC; [OAIC guidance](https://www.oaic.gov.au/privacy/notifiable-data-breaches)). Individuals acting in a personal capacity and small businesses under the A$3 million threshold are generally outside the scheme, but check the exceptions, and tell affected people where harm is plausible.
 
 ## Australian privacy note
 
-From 10 December 2026, APPs 1.7 to 1.9 (added by the *Privacy and Other Legislation Amendment Act 2024*) require an APP entity's privacy policy to say when a computer program uses personal information to make, or substantially help make, decisions that significantly affect people. Small businesses under the A$3 million turnover threshold are generally exempt, with exceptions such as health services and trading in personal information. A project that never handles real personal information does not need to decide; one that does should design its notices to meet this bar.
+From 10 December 2026, APPs 1.7 to 1.9 (added by the *Privacy and Other Legislation Amendment Act 2024*) require an APP entity's privacy policy to include additional information if it has arranged for a computer program to make, or do a thing that is substantially and directly related to making, a decision that could reasonably be expected to significantly affect the rights or interests of an individual, using personal information about that individual ([APP 1 guidelines, paragraph 1.35](https://www.oaic.gov.au/privacy/australian-privacy-principles/australian-privacy-principles-guidelines/chapter-1-app-1-open-and-transparent-management-of-personal-information)). Two other principles matter when real data meets an assistant or a cloud service: APP 11 (reasonable steps to keep personal information secure) and APP 8 (before disclosing personal information to an overseas recipient, such as a model provider processing outside Australia, take reasonable steps to ensure it handles the information in line with the APPs). Small businesses under the A$3 million turnover threshold are generally exempt, with exceptions such as health services and trading in personal information. A project that never handles real personal information does not need to decide; one that does should design its notices to meet this bar.
 
 ## Sources
 

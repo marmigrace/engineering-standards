@@ -6,10 +6,10 @@ A repository that adopts the standard pins the [baseline GitHub Action](baseline
 
 1. The repository owner releases a version by tagging `baseline-YYYY.MM` ([baseline releases](../baseline/releases.md)).
 2. Every Monday at 21:00 UTC, the [Baseline drift workflow](https://github.com/marmigrace/engineering-standards/blob/main/.github/workflows/baseline-drift.yml) in this repository runs [`scripts/baseline_drift.py`](https://github.com/marmigrace/engineering-standards/blob/main/scripts/baseline_drift.py). It reads the owner's non-archived, non-fork repositories, finds each `uses: marmigrace/engineering-standards...@<sha>` in their workflow files and compares it with the newest release tag.
-3. For each repository with an older pin it opens one issue, **Update the engineering-standards pin to baseline-YYYY.MM**, unless an open issue with that title already exists. The issue has Goal, Done when, Touches and Not in scope, lists each stale pin and ends with the intake marker, so it can be worked like any other ready issue.
+3. For each repository with an older pin it opens one issue, **Update the engineering-standards pin to baseline-YYYY.MM**, unless an issue with that title already exists, open or closed. A closed issue counts, so a won't-fix is not raised again every week; the next release has a new title and gets a new issue. The issue has Goal, Done when, Touches and Not in scope, lists each stale pin and ends with the intake marker, so it can be worked like any other ready issue.
 4. Someone, or an agent with the `work-an-issue` skill, repins, fixes or excepts the new findings and opens a pull request that closes the issue. A person merges.
 
-The job writes a table of every repository (current, drifting or not adopted) to its job summary. Until the first release tag exists it reports that there is nothing to compare with and stops.
+The job writes a table of public repositories (current, drifting or not adopted) to its job summary. Private repositories appear only as counts, never by name or issue link, because the logs and summaries of a public repository are readable by anyone. A repository whose issues are disabled (HTTP 404 or 410) is skipped with a warning; any other API error on one repository is recorded in its row and fails the run at the end, after the other repositories have been checked. Until the first release tag exists it reports that there is nothing to compare with and stops.
 
 ## Why an issue, not a pull request
 
@@ -30,7 +30,16 @@ The job skips until the owner adds a secret, because the default `GITHUB_TOKEN` 
 2. Add it to this repository as the Actions secret `BASELINE_DRIFT_TOKEN`.
 3. Run the workflow once by hand (**Actions → Baseline drift → Run workflow**) and read its summary.
 
-Renew the token before it expires; an expired token fails the run, which GitHub emails about.
+The token can read every private repository it is limited to, and it sits in the secrets of a public repository, so treat it as a high-value credential:
+
+- Give it the shortest expiry you can renew reliably. A fine-grained token lasts at most one year, and an organisation can set a shorter limit. Renew it before it expires; an expired token fails the run, which GitHub emails about.
+- Limit it to the repositories to watch and to the three permissions above.
+- Store it as a secret of a `drift` [environment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) limited to the `main` branch, and add `environment: drift` to the job, so a workflow on another branch cannot read it.
+- Keep **Require approval for all outside collaborators** on for workflow runs in the repository's Actions settings.
+
+## Scheduled runs stop after 60 days of inactivity
+
+GitHub disables scheduled workflows in a public repository when it has had no repository activity for 60 days. For a repository maintained by one person, a quiet two months silently stops drift detection. To turn it back on, open **Actions**, choose **Baseline drift** and select **Enable workflow**; see [Disabling and enabling a workflow](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows). Do not add commits only to keep it alive.
 
 ## Run it locally
 

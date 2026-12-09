@@ -42,6 +42,12 @@ Start projects well, collaborate through issues and pull requests, check standar
 
     Collaboration and review practices, with sources.
 
+-   :material-rocket-launch-outline: **[Linked issues and bundles](linked-issues.md)**
+
+    ---
+
+    Every pull request closes an open issue; intake and bundles.
+
 -   :material-rocket-launch-outline: **[Issue and pull request templates](github-templates.md)**
 
     ---

@@ -6,12 +6,13 @@ Licence what you publish, label what AI made, stay inside Australian copyright l
 
 ## Licence every public repository
 
-Without a licence, copyright law's default applies: others may read a public repository but not copy, change or reuse it.
+Without a licence, others may view and fork a public repository on GitHub under [GitHub's Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service), but have no right to copy, change or reuse it elsewhere beyond what the law allows.
 
 - **Code:** MIT, or Apache 2.0 when an explicit patent grant matters.
 - **Prose, diagrams, images, audio and notes:** CC BY 4.0. Creative Commons advises against its licences for software, and software licences do not fit media well.
 - **Mixed repositories:** state both licences in `LICENSE` (or `LICENSE` plus `LICENSE-docs`) and say in the README which applies to what.
 - **Deliberately not open:** say "All rights reserved" in the README so nobody has to guess. Private repositories need no licence file.
+- **Who owns AI-assisted work:** Australian copyright protects work with a human author who contributed independent intellectual effort ([Arts Law Centre](https://www.artslaw.com.au/information-sheet/artificial-intelligence-ai-and-copyright/)), and the Attorney-General's Department is still seeking [certainty on how copyright applies to AI-generated material](https://www.ag.gov.au/rights-and-protections/copyright/copyright-and-artificial-intelligence-reference-group-cairg). Output you directed, selected and edited is more likely to be protected than raw generated output, so a licence over purely AI-generated material may add nothing. Record the human contribution, do not claim exclusivity over generated material, and check generated code for copied licensed code, because a model can reproduce code from its training data under a licence you have not accepted.
 
 ## Label AI-generated content
 
@@ -25,11 +26,11 @@ Australia has no general fair use defence. The *Copyright Act 1968* (Cth) allows
 
 - Explain concepts in your own words and structure, and cite public primary sources such as standards and official documentation.
 - Do not republish course slides, figures, exam questions or substantial passages, and do not feed them into a generator whose output you publish.
-- When unsure whether material may be used, leave it out. The law on AI-assisted summaries is under policy review; the conservative line is the safe one.
+- When unsure whether material may be used, leave it out. In October 2025 the Attorney-General announced that the government is not considering a text and data mining exception in Australian copyright law ([Attorney-General's Department](https://www.ag.gov.au/rights-and-protections/copyright/copyright-and-artificial-intelligence-reference-group-cairg), [media release](https://ministers.ag.gov.au/media-centre/albanese-government-ensure-australia-prepared-future-copyright-challenges-emerging-ai-26-10-2025)); licensing options are still being explored, so assume no exception covers your use and take the conservative line.
 
 ## Governance in proportion
 
-The Australian Government's [Guidance for AI Adoption](https://www.ai.gov.au/staying-safe-and-responsible/essential-ai-practices/guidance-ai-adoption-implementation-guidance) (21 October 2025) condenses the earlier Voluntary AI Safety Standard's ten guardrails into six essential practices. It is voluntary. For an individual or small team, the practical version is:
+The Australian Government's [Guidance for AI Adoption](https://www.ai.gov.au/staying-safe-and-responsible/essential-ai-practices/guidance-ai-adoption-implementation-guidance) (21 October 2025) condenses the earlier Voluntary AI Safety Standard's ten guardrails into six essential practices: decide who is accountable, understand impacts and plan accordingly, measure and manage risks, share essential information, test and monitor, and maintain human control. It is voluntary. For an individual or small team, this page's own reading of them is:
 
 1. **Accountability:** name the owner of each AI system.
 2. **Risk:** do a short impact check before launch: who could be affected, how badly, and what limits that.

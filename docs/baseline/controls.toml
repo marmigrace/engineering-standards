@@ -205,7 +205,7 @@ check = "Review"
 id = "BL-25"
 tier = "code"
 title = "Build provenance"
-requirement = "Released artefacts have provenance or signatures ([SLSA](https://slsa.dev/) Build L1 or better)"
+requirement = "Released artefacts have build provenance ([SLSA](https://slsa.dev/spec/v1.0/levels) Build L1); provenance signed by a hosted builder is Build L2. A signature on the artefact alone is not provenance. GitHub artifact attestations work in public repositories on any plan; private repositories need GitHub Enterprise Cloud ([attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations)), so record an exception where they are unavailable"
 check = "Review"
 
 [[control]]
@@ -268,7 +268,7 @@ check = "Setting, Review"
 id = "BL-34"
 tier = "cloud"
 title = "Naming and tagging"
-requirement = "Resources follow [naming and tagging](../cloud/azure-naming-and-tagging.md), including owner and cost tags"
+requirement = "Resources follow the CAF-based [naming and tagging](../cloud/azure-naming-and-tagging.md) convention, including the required `app`, `env`, `opsteam`, `costcenter` and `repo` tags"
 check = "Review"
 
 [[control]]
@@ -323,8 +323,8 @@ check = "Review"
 [[control]]
 id = "BL-44"
 tier = "ai"
-title = "Enforced agent rules"
-requirement = "Hard agent rules are enforced with deny rules or hooks (see [the Claude settings template](https://github.com/marmigrace/engineering-standards/blob/main/templates/repo/claude-settings.json))"
+title = "Agent rules in configuration"
+requirement = "Hard agent rules are applied with deny rules or hooks (see [the Claude settings template](https://github.com/marmigrace/engineering-standards/blob/main/templates/repo/claude-settings.json)); these are guardrails, not a security boundary, so use [sandboxing](https://code.claude.com/docs/en/sandboxing) and server-side rules where the rule must hold ([permissions](https://code.claude.com/docs/en/permissions))"
 check = "Review"
 
 [[control]]
@@ -338,7 +338,7 @@ check = "Setting"
 id = "BL-46"
 tier = "ai"
 title = "Pinned MCP servers"
-requirement = "MCP servers started through `npx`, `uvx` or a container name an exact version or digest, so a new release cannot run unreviewed; see [agent harness](../ai/agent-harness.md#check-agent-configuration)"
+requirement = "MCP servers started through `npx`, `bunx`, `pnpx`, `uvx`, `pipx` or a container name an exact version or digest, so a new release cannot run unreviewed; see [agent harness](../ai/agent-harness.md#check-agent-configuration)"
 check = "Auto (`.mcp.json`, `mcp.json`, `.vscode/mcp.json`, `.cursor/mcp.json`)"
 
 [[control]]

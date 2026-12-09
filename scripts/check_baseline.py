@@ -30,7 +30,7 @@ SECRET_PATTERNS = {
     "AWS access key ID": re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
     "GitHub token": re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{60,})\b"),
     "Anthropic API key": re.compile(r"\bsk-ant-[A-Za-z0-9_-]{20,}"),
-    "OpenAI API key": re.compile(r"\bsk-(?:proj-)?[A-Za-z0-9]{32,}\b"),
+    "OpenAI API key": re.compile(r"\bsk-(?:(?:proj|svcacct|admin)-[A-Za-z0-9_-]{40,}|[A-Za-z0-9]{32,}\b)"),
     "Slack token": re.compile(r"\bxox[abprs]-[A-Za-z0-9-]{10,}"),
     "Azure storage key": re.compile(r"AccountKey=[A-Za-z0-9+/]{80,}={0,2}"),
 }
@@ -72,7 +72,7 @@ MAX_FILE_BYTES = 10 * 1024 * 1024
 MARKDOWN_IMAGE = re.compile(r"!\[([^\]]*)\]\(")
 HTML_IMG = re.compile(r"<img\b[^>]*>", re.IGNORECASE)
 HTML_ALT = re.compile(r"\balt\s*=", re.IGNORECASE)
-FENCE = re.compile(r"^\s*(```|~~~)")
+FENCE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
 
 # Containers (Code tier); see docs/cloud/containers.md.
 DOCKERFILE = re.compile(r"(^|/)(Dockerfile|Containerfile)(\.[^/]+)?$|(^|/)[^/]+\.(dockerfile|Dockerfile)$")
@@ -122,6 +122,23 @@ def read_text(path):
     """Text of a file up to MAX_SCAN_BYTES, decoding errors replaced."""
     with open(path, "rb") as handle:
         return handle.read(MAX_SCAN_BYTES).decode("utf-8", errors="replace")
+
+
+def next_fence(line, fence):
+    """Track fenced code blocks: returns (is_marker_line, open fence marker or None).
+
+    A fence closes only on the same character, at least as long, with no
+    info string, so a ```md example inside a ````md block does not close it.
+    """
+    match = FENCE.match(line)
+    if not match:
+        return False, fence
+    marker, rest = match.groups()
+    if fence is None:
+        return True, marker
+    if marker[0] == fence[0] and len(marker) >= len(fence) and not rest.strip():
+        return True, None
+    return False, fence
 
 
 def strip_comment(line):
@@ -218,6 +235,8 @@ def check_workflows(root, files):
             inline = strip_comment(lines[start]).split(":", 1)[1].strip()
             block = [inline] if inline else []
             for line in lines[start + 1:]:
+                if line.strip().startswith("#"):
+                    continue
                 if line.strip() and not line.startswith((" ", "\t")):
                     break
                 block.append(strip_comment(line))
@@ -236,7 +255,8 @@ def check_config(root, files):
     dependabot = first_existing(root, ".github/dependabot.yml", ".github/dependabot.yaml")
     renovate = first_existing(root, "renovate.json", ".github/renovate.json", "renovate.json5", ".renovaterc")
     if dependabot:
-        if not DEPENDABOT_ACTIONS.search((root / dependabot).read_text(encoding="utf-8")):
+        uncommented = "\n".join(strip_comment(line) for line in (root / dependabot).read_text(encoding="utf-8").splitlines())
+        if not DEPENDABOT_ACTIONS.search(uncommented):
             yield "BL-10", dependabot, "does not update github-actions"
     elif not renovate:
         yield "BL-10", ".github/dependabot.yml", "no dependency update configuration"
@@ -383,12 +403,10 @@ def check_alt_text(root, files):
     for name in files:
         if not name.endswith(".md"):
             continue
-        in_fence = False
+        fence = None
         for number, line in enumerate(read_text(root / name).splitlines(), 1):
-            if FENCE.match(line):
-                in_fence = not in_fence
-                continue
-            if in_fence:
+            marker, fence = next_fence(line, fence)
+            if marker or fence:
                 continue
             line = re.sub(r"`[^`]*`", "", line)
             if any(not alt.strip() for alt in MARKDOWN_IMAGE.findall(line)):
@@ -419,12 +437,16 @@ def check_containers(root, files):
     for name in files:
         if not DOCKERFILE.search(name) or name.endswith((".md", ".txt", ".dockerignore")):
             continue
-        stages, user = set(), None
+        stages, stage_users, current, user = set(), {}, None, None
         for line in dockerfile_lines(read_text(root / name)):
             source = FROM_LINE.match(line)
             if source:
                 image, alias = source.group(1), source.group(2)
-                user = None
+                if current:
+                    stage_users[current] = user
+                # A stage built FROM an earlier stage inherits that stage's USER.
+                user = stage_users.get(image.lower()) if image.lower() in stages else None
+                current = alias.lower() if alias else None
                 if alias:
                     stages.add(alias.lower())
                 if image.lower() in stages or image == "scratch" or "$" in image:
@@ -444,12 +466,10 @@ def check_containers(root, files):
 
 def markdown_lines(text):
     """Lines outside fenced code blocks and HTML comments, with their line numbers."""
-    in_fence = in_comment = False
+    fence, in_comment = None, False
     for number, line in enumerate(text.splitlines(), 1):
-        if FENCE.match(line):
-            in_fence = not in_fence
-            continue
-        if in_fence:
+        marker, fence = next_fence(line, fence)
+        if marker or fence:
             continue
         if in_comment:
             if "-->" in line:

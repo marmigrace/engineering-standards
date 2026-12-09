@@ -28,7 +28,7 @@ USER app
 
 ## Pin everything by digest or SHA
 
-On 19 March 2026 an attacker with stolen credentials force-pushed 76 of the 77 version tags of `aquasecurity/trivy-action` and all tags of `aquasecurity/setup-trivy` to credential-stealing code, and published a malicious Trivy release (GHSA-69fq-xp46-6x23). Workflows pinned to a full commit SHA were not affected; the one tag protected by GitHub's immutable releases was not altered.
+On 19 March 2026 an attacker with stolen credentials force-pushed 76 of the 77 version tags of `aquasecurity/trivy-action` and all tags of `aquasecurity/setup-trivy` to credential-stealing code, and published a malicious Trivy release (GHSA-69fq-xp46-6x23). Workflows pinned to a full commit SHA were not affected; the releases protected by GitHub's immutable releases (Trivy v0.69.3 and trivy-action 0.35.0) were not altered. The advisory also warns that a SHA is safe only if the commit is a known-good one: a `trivy-action` commit from before 9 April 2025 could pull a malicious `setup-trivy` during the exposure window, so pin to a commit you have checked, not merely any SHA.
 
 - Pin third-party Actions to full 40-character commit SHAs with the version in a comment ([BL-08](../baseline/index.md#bl-08-actions-pinned-to-shas)), and check workflows with [zizmor](https://github.com/zizmorcore/zizmor).
 - Pin base images by tag **and** digest for anything you release (`python:3.13-slim@sha256:...`); let Dependabot or Renovate update the digest. The BL-27 check requires at least a tag; review requires the digest for released images.

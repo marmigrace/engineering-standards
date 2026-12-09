@@ -18,6 +18,12 @@ Start projects well, collaborate through issues and pull requests, check standar
 
     The one check command and what each check covers.
 
+-   :material-rocket-launch-outline: **[Baseline GitHub Action](baseline-action.md)**
+
+    ---
+
+    Check any repository against the baseline in CI with one pinned step.
+
 -   :material-rocket-launch-outline: **[Git workflow, issues and pull requests](development-workflow.md)**
 
     ---

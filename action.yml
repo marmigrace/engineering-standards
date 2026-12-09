@@ -1,0 +1,71 @@
+name: Engineering Standards Baseline
+description: Check a repository against the Engineering Standards baseline, including supply-chain controls, with annotations and a job summary.
+author: marmigrace
+branding:
+  icon: check-square
+  color: blue
+
+inputs:
+  tiers:
+    description: >-
+      Comma-separated baseline tiers to report on: core, code, cloud, ai, ops, or all.
+      Core is always included. Automated checks run for every selected tier that has them;
+      the Review and Setting controls of the selected tiers are listed in the job summary.
+    required: false
+    default: core
+  exceptions-file:
+    description: Exceptions file, relative to the repository root, with one "BL-NN: reason" per line.
+    required: false
+    default: .github/baseline-exceptions.txt
+  path:
+    description: Directory inside the checked-out repository to check.
+    required: false
+    default: .
+  fail-on-findings:
+    description: Fail the step when there are findings. Set to false to report only.
+    required: false
+    default: "true"
+
+outputs:
+  result:
+    description: pass or fail
+    value: ${{ steps.check.outputs.result }}
+  findings:
+    description: Number of findings
+    value: ${{ steps.check.outputs.findings }}
+  exceptions:
+    description: Comma-separated IDs of documented exceptions
+    value: ${{ steps.check.outputs.exceptions }}
+  tiers:
+    description: Tiers that were checked
+    value: ${{ steps.check.outputs.tiers }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python for the checker
+      id: python
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: "3.13"
+        update-environment: false  # leave the caller's Python untouched
+    - name: Check the baseline
+      id: check
+      shell: bash
+      env:
+        PYTHON: ${{ steps.python.outputs.python-path }}
+        ACTION_PATH: ${{ github.action_path }}
+        INPUT_TIERS: ${{ inputs.tiers }}
+        INPUT_EXCEPTIONS: ${{ inputs.exceptions-file }}
+        INPUT_PATH: ${{ inputs.path }}
+      run: |
+        "$PYTHON" "$ACTION_PATH/scripts/baseline_report.py" --no-fail \
+          --tiers "$INPUT_TIERS" --exceptions "$INPUT_EXCEPTIONS" --path "$INPUT_PATH"
+    - name: Fail on findings
+      if: inputs.fail-on-findings != 'false' && steps.check.outputs.result == 'fail'
+      shell: bash
+      env:
+        FINDINGS: ${{ steps.check.outputs.findings }}
+      run: |
+        echo "::error title=Standards baseline::$FINDINGS finding(s); see the job summary"
+        exit 1

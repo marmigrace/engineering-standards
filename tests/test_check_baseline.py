@@ -101,6 +101,27 @@ class BaselineTests(unittest.TestCase):
                 workflow = GOOD[".github/workflows/ci.yml"].replace(f"actions/checkout@{SHA}", ref)
                 self.assertEqual(self.rules(changes={".github/workflows/ci.yml": workflow}), ["BL-08"])
 
+    def test_action_metadata_must_pin_its_actions(self):
+        action = "runs:\n  using: composite\n  steps:\n    - uses: actions/setup-python@v6\n"
+        self.assertEqual(self.rules(changes={"action.yml": action}), ["BL-08"])
+        pinned = action.replace("@v6", f"@{SHA} # v6")
+        self.assertEqual(self.rules(changes={"action.yml": pinned, "tools/x/action.yaml": pinned}), [])
+
+    def test_exceptions_file_can_move(self):
+        files = {"ci/exceptions.txt": "BL-11: generated code only\n"}
+        files = {**GOOD, **files}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            for name, text in files.items():
+                if name == ".editorconfig":
+                    continue
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+            self.assertEqual(baseline.findings(root)[0][0][0], "BL-11")
+            self.assertEqual(baseline.findings(root, "ci/exceptions.txt")[0], [])
+
     def test_risky_triggers(self):
         workflow = GOOD[".github/workflows/ci.yml"].replace("on: pull_request", "on: pull_request_target")
         self.assertEqual(self.rules(changes={".github/workflows/ci.yml": workflow}), ["BL-09"])

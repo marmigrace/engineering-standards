@@ -34,6 +34,16 @@ Every repository should meet the [repository baseline](docs/baseline/index.md): 
 python3 scripts/check.py
 ```
 
+Or check any repository in CI with the [baseline GitHub Action](docs/delivery/baseline-action.md), pinned to a commit:
+
+```yaml
+      - uses: marmigrace/engineering-standards@<full-commit-sha> # baseline-2026.12
+        with:
+          tiers: core,code
+```
+
+It annotates each finding on the pull request and writes a job summary that lists what a person still needs to review.
+
 Read it all as a searchable site at **[marmigrace.github.io/engineering-standards](https://marmigrace.github.io/engineering-standards/)**, built from [`docs/`](docs/index.md) with MkDocs Material and published by the [docs workflow](.github/workflows/docs.yml).
 
 The [expert review](docs/reviews/2026-12-expert-review.md) records how this repository measured against the panel and what remains proposed.
@@ -66,7 +76,7 @@ The guides are grouped by discipline, as on the [docs site](https://marmigrace.g
 | [Architecture](docs/architecture/index.md) | [Architecture and design](docs/architecture/architecture-design.md) · [Architecture as code and TOGAF](docs/architecture/architecture-as-code.md) · [API and infrastructure design](docs/architecture/api-and-infrastructure.md) · [Diagrams and drawings](docs/architecture/diagrams-and-drawings.md) |
 | [Cloud](docs/cloud/index.md) | [Terraform and Terragrunt on Azure](docs/cloud/terraform-azure.md) · [Azure naming and tagging](docs/cloud/azure-naming-and-tagging.md) · [FinOps and value](docs/cloud/finops.md) |
 | [Security](docs/security/index.md) | [Security and testing](docs/security/security-and-testing.md) · [Security policy](SECURITY.md) |
-| [Delivery](docs/delivery/index.md) | [Starter setup](docs/delivery/starter-setup.md) · [Standards as code](docs/delivery/standards-as-code.md) · [Git workflow, issues and pull requests](docs/delivery/development-workflow.md) · [Issue and PR templates](docs/delivery/github-templates.md) · [Git tools](docs/delivery/git-tools.md) · [Naming and versioning](docs/delivery/naming-and-versioning.md) · [Forward-deployed engineering](docs/delivery/forward-deployed-engineering.md) |
+| [Delivery](docs/delivery/index.md) | [Starter setup](docs/delivery/starter-setup.md) · [Standards as code](docs/delivery/standards-as-code.md) · [Baseline GitHub Action](docs/delivery/baseline-action.md) · [Git workflow, issues and pull requests](docs/delivery/development-workflow.md) · [Issue and PR templates](docs/delivery/github-templates.md) · [Git tools](docs/delivery/git-tools.md) · [Naming and versioning](docs/delivery/naming-and-versioning.md) · [Forward-deployed engineering](docs/delivery/forward-deployed-engineering.md) |
 | [Documentation](docs/documentation/index.md) | [Writing and documentation](docs/documentation/writing-and-documentation.md) · [README standard](docs/documentation/readme-standard.md) |
 
 [Sources](docs/sources.md) lists where these practices came from and further material to review.

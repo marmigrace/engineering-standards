@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/check-python3%20scripts%2Fcheck.py-4B5961?style=flat-square" alt="Check command: python3 scripts/check.py">
 </p>
 
-**Status:** Active. Baseline 2026.12 is released (tag `baseline-2026.12`); changes on `main` go into the next version.
+**Status:** Active. Baseline 2026.12 is released (tag `baseline-2026.12`). Changes on `main` go into the next version.
 
 <p align="center">
   <a href="#start-here">Start here</a> ·
@@ -39,7 +39,7 @@ A shared home for engineering standards, project conventions and working prefere
 
 ## Start here
 
-New to a repository that follows this standard, as a person or an agent? Read [Start here](docs/start-here.md): raise work through intake, take one ready issue, follow the naming and language profiles, run the check command and open a pull request that closes the issue.
+If you are new to a repository that follows this standard, whether as a person or an agent, read [Start here](docs/start-here.md). Raise work through intake, take one ready issue, follow the naming and language profiles, run the check command and open a pull request that closes the issue.
 
 ## The repository baseline
 
@@ -65,7 +65,7 @@ The [expert review](docs/reviews/2026-12-expert-review.md) records how this repo
 
 ## Start a new project
 
-After a repository administrator enables **Template repository** in Settings, use **Use this template** on GitHub to create a repository. The files are copied at creation; later changes here are not automatically applied to existing projects. If this repository is private, users and agents need access to it to create a repository from it.
+After a repository administrator enables **Template repository** in Settings, use **Use this template** on GitHub to create a repository. The files are copied at creation, so later changes here are not applied to existing projects automatically. If this repository is private, users and agents need access to it to create a repository from it.
 
 Follow [starter setup](docs/delivery/starter-setup.md), then replace this introduction with your project's purpose and verified setup instructions. Keep the guidance that fits and document project-specific decisions and exceptions.
 
@@ -98,11 +98,11 @@ The guides are grouped by discipline, as on the [docs site](https://marmigrace.g
 
 ## Contributing: adding or changing a standard
 
-Write guidance so someone can act on it: state the expectation, explain important exceptions and include examples only when they clarify the rule. Keep changes focused, distinguish recommendations from established preferences, and update links when documents move.
+Write guidance so someone can act on it: state the expectation, explain important exceptions and include examples only when they clarify the rule. Keep changes focused and distinguish recommendations from established preferences. Update links when documents move.
 
 Guides live in `docs/<discipline>/` and appear on the site through the `nav` in [mkdocs.yml](mkdocs.yml). To change a baseline control, edit [controls.toml](docs/baseline/controls.toml), run `python3 scripts/build_baseline.py` and record the change in [baseline releases](docs/baseline/releases.md).
 
-Run the [local standards checks](docs/delivery/standards-as-code.md) before publishing changes to this repository. To preview the site, run `pip install --require-hashes -r requirements-docs.txt`, then `mkdocs serve`.
+Raise the work through intake first, then open a pull request that closes the issue, as [Start here](docs/start-here.md) describes. Run the [local standards checks](docs/delivery/standards-as-code.md) before publishing changes to this repository. To preview the site, run `pip install --require-hashes -r requirements-docs.txt`, then `mkdocs serve`.
 
 ## Licence
 
@@ -110,7 +110,7 @@ Two licences, split by what the file is, following this standard's own [AI conte
 
 - **Code and templates** (`scripts/`, `tests/`, `actions/`, `action.yml`, `.github/`, `.claude/`, `templates/` and configuration files): [MIT Licence](LICENSE). Copy the templates into your repository without attribution.
 - **Documentation** (`docs/`, this README and other prose): [CC BY 4.0](LICENSE-DOCS). Copy and adapt it, and credit "Marmi Richardson, engineering-standards" with a link.
-- **Personal images** (`assets/readme/`, including the avatar, banners and social preview): all rights reserved. They are not covered by either licence; replace them in any copy.
+- **Personal images** (`assets/readme/`, including the avatar, banners and social preview): all rights reserved. Neither licence covers them, so replace them in any copy.
 
 Versions published before 9 December 2026 were released under MIT in full and stay available under MIT.
 

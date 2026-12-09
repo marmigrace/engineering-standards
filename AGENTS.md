@@ -1,6 +1,6 @@
 # Agent instructions
 
-These are shared defaults for assistants working in this repository. Follow higher-priority instructions and the user's request; raise material conflicts or unclear decisions instead of guessing. Apply the relevant guides in this repository and respect documented project-specific exceptions.
+These are shared defaults for assistants working in this repository. Follow higher-priority instructions and the user's request. Raise material conflicts or unclear decisions instead of guessing. Apply the relevant guides in this repository and respect documented project-specific exceptions.
 
 Read [Start here](docs/start-here.md) first: intake, one ready issue at a time, naming and language profiles, the check command and pull request rules.
 
@@ -13,7 +13,7 @@ Read [Start here](docs/start-here.md) first: intake, one ready issue at a time, 
 ## Delivering work
 
 - Use the project's existing tools and patterns. Do not introduce a dependency or install tooling without a need and a clear reason.
-- Add focused tests for changed behaviour and run the smallest relevant checks. Report failures, checks not run and limitations honestly; never claim an unrun check passed.
+- Add focused tests for changed behaviour and run the smallest relevant checks. Report failures, checks not run and limitations. Never claim an unrun check passed.
 - Update directly affected documentation. Do not invent facts, approvals, sources or outcomes. Keep secrets and sensitive data out of code, prompts, logs and examples.
 - Every pull request into `main` closes at least one open issue in this repository, and new issues are raised through intake. Group related issues into one pull request. See [linked issues and bundles](docs/delivery/linked-issues.md).
 - For consequential external actions, publication or destructive changes, obtain the appropriate approval. Explain material risks and unresolved decisions.
@@ -23,7 +23,7 @@ For AI features, follow [AI development and agents](docs/ai/ai-development.md). 
 
 ## Commands
 
-- Setup: `pip install --require-hashes -r requirements-docs.txt` (only to preview the site; the checks need Python 3.11+ and Git)
+- Setup: `pip install --require-hashes -r requirements-docs.txt` (only to preview the site). The checks need Python 3.11+ and Git
 - Check: `python3 scripts/check.py`
 - Test: `python3 -m unittest discover -s tests`
 
@@ -31,4 +31,4 @@ Do not change a released baseline version, the IDs in `docs/baseline/controls.to
 
 ## Checks
 
-Run `python3 scripts/check.py` before pushing. It runs the Markdown link check, the [repository baseline](docs/baseline/index.md) check, the baseline page freshness check and the unit tests; CI runs the same command. Guides live in `docs/<discipline>/` and must be added to the `nav` in `mkdocs.yml`; the baseline page is generated from `docs/baseline/controls.toml` by `python3 scripts/build_baseline.py`. Projects generated from this template add their own verified build, test and lint commands to `scripts/check.py`.
+Run `python3 scripts/check.py` before pushing. It runs the Markdown link check, the [repository baseline](docs/baseline/index.md) check, the baseline page freshness check and the unit tests. CI runs the same command. Guides live in `docs/<discipline>/` and must be added to the `nav` in `mkdocs.yml`. `python3 scripts/build_baseline.py` generates the baseline page from `docs/baseline/controls.toml`. Projects generated from this template add their own verified build, test and lint commands to `scripts/check.py`.

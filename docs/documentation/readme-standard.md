@@ -10,7 +10,7 @@ This standard adopts the section order of [Standard Readme](https://github.com/R
 
 | # | Section | Required? | What it holds |
 | --- | --- | --- | --- |
-| 1 | **Hero** | Optional; recommended for public and portfolio repositories | One banner image, light and dark, with full alt text. See [hero and badges](#hero-and-badges). |
+| 1 | **Hero** | Optional, recommended for public and portfolio repositories | One banner image, light and dark, with full alt text. See [hero and badges](#hero-and-badges). |
 | 2 | **Title** | Required (Auto) | A level-1 heading or `<h1>` with the project's name, matching the repository or product name. |
 | 3 | **Badges** | Optional | At most five, on one line. See [hero and badges](#hero-and-badges). |
 | 4 | **Short description** | Required | One sentence in bold: what it does and for whom. Keep it the same as the GitHub "About" description. |
@@ -19,7 +19,7 @@ This standard adopts the section order of [Standard Readme](https://github.com/R
 | 7 | **Why** | Recommended | The problem, the audience and what the project is not. Name it for the reader: "Why this exists", "The problem". |
 | 8 | **How it works** | Recommended for Code, IaC and AI | One diagram (Mermaid or an image from source) and a few sentences on the moving parts. Link to `docs/architecture/` and `docs/adr/` for detail. |
 | 9 | **Getting started** | Required (Auto) | Prerequisites and the shortest verified path to a first result, as copyable commands, starting with the Setup command of the [entry-point contract](../delivery/repository-structure.md#entry-point-contract). A documentation repository says where to start reading instead. Accepted headings: Getting started, Quick start, Install, Usage, Run it, Start here, Start reading. |
-| 10 | **Usage and repository map** | Recommended | What is in the box: key commands, configuration, and a table of the main folders, matching the [repository structure](../delivery/repository-structure.md) for its type. |
+| 10 | **Usage and repository map** | Recommended | What is in the box: key commands, configuration and a table of the main folders, matching the [repository structure](../delivery/repository-structure.md) for its type. |
 | 11 | **Under the hood** | Optional | Evidence for portfolio repositories: real counts, checks and decisions, generated or verified, never estimated. |
 | 12 | **Checks** | Required for Code, IaC and AI | The exact check command (`python3 scripts/check.py`) and what it runs. CI runs the same command. |
 | 13 | **Contributing** | Required (Auto) | How to raise work (intake, then one issue at a time) with a link to [Start here](../start-here.md) and `CONTRIBUTING.md` if there is one. Accepted headings: Contributing, Working here, Support. |
@@ -35,26 +35,26 @@ This standard adopts the section order of [Standard Readme](https://github.com/R
 | --- | --- |
 | **Code** | All sections. Getting started has install and run commands that were tested on a clean machine or dev container. |
 | **Infrastructure as code** | Getting started covers prerequisites (CLI versions, sign-in, budget) and `plan`, never `apply` against a shared environment. Add a "Costs" line: the expected monthly cost and the budget alert (BL-32). |
-| **AI or agent** | How it works names the model IDs, tools and approvals; link the system card and the evaluation results. State what data the system may see. |
-| **Documentation or notes** | Getting started becomes "Start reading". Checks may be just links and alt text. How it works is usually not needed. |
+| **AI or agent** | How it works names the model IDs, tools and approvals. Link the system card and the evaluation results. State what data the system may see. |
+| **Documentation or notes** | Getting started becomes "Start reading". Checks may be only links and alt text. How it works is usually not needed. |
 | **Legacy** | Status first: `**Status:** Frozen (since 2026-12): kept for reference, not maintained.` Say what it was, what replaced it and whether it builds. Keep Getting started only if it still runs. |
-| **Profile** (`<user>/<user>`) | GitHub shows it on the profile page. Title, status and licence only; record a BL-59 exception for the rest. |
+| **Profile** (`<user>/<user>`) | GitHub shows it on the profile page. Title, status and licence only. Record a BL-59 exception for the rest. |
 
 ## Hero and badges
 
-- **Hero:** one banner per repository, stored in `assets/readme/`, as SVG where it is generated, with a light and a dark variant through `<picture>`. Alt text describes what the banner says, as a sentence (BL-18). Keep heroes timeless: no status, counts, phases or dates, because those go stale in an image where no check can see them. Put those in the status line and badges instead.
-- **Essential information is never only in an image.** The title, description, status and commands are text, so they can be searched, translated, read by screen readers and checked.
-- **Badges:** at most five, one line, each with alt text. Prefer badges that are live (CI status, latest release, licence) over static ones; a static badge must not state anything that changes, such as coverage or a version. A status badge must agree with the status line.
-- **Diagrams:** Mermaid in the README renders on GitHub and stays diffable. Exported images need their source committed beside them (see [generated documents](generated-documents.md)).
+- A hero is one banner per repository, stored in `assets/readme/`, as SVG where it is generated, with a light and a dark variant through `<picture>`. Alt text describes what the banner says, as a sentence (BL-18). Keep heroes timeless: no status, counts, phases or dates, because those go stale in an image where no check can see them. Put those in the status line and badges instead.
+- Essential information is never only in an image. The title, description, status and commands are text, so they can be searched, translated, read by screen readers and checked.
+- Use at most five badges, on one line, each with alt text. Prefer badges that are live (CI status, latest release, licence) over static ones. A static badge must not state anything that changes, such as coverage or a version. A status badge must agree with the status line.
+- Mermaid diagrams in the README render on GitHub and stay diffable. Exported images need their source committed beside them (see [generated documents](generated-documents.md)).
 
 ## Writing and maintenance
 
-Lead with the point, use plain language and keep instructions task-focused. Use descriptive link text ("the baseline", not "here") and relative links for files in the repository, so they work in forks and on the docs site. Keep the README short: if a section grows beyond a screen, move the detail to `docs/` and link to it. When setup or behaviour changes, update the README in the same pull request and test the commands. State any unverified steps or access requirements; do not claim a maintainer, support channel, security route or licence that has not been established.
+Lead with the point, use plain language and keep instructions task-focused. Use descriptive link text ("the baseline", not "here") and relative links for files in the repository, so they work in forks and on the docs site. Keep the README short: if a section grows beyond a screen, move the detail to `docs/` and link to it. When setup or behaviour changes, update the README in the same pull request and test the commands. State any unverified steps or access requirements. Do not claim a maintainer, support channel, security route or licence that has not been established.
 
 ## Sources
 
 - [Standard Readme specification](https://github.com/RichardLitt/standard-readme/blob/main/spec.md): section order, required title, short description, table of contents for READMEs over 100 lines, contributing and licence sections.
 - GitHub Docs, [About READMEs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes): where GitHub looks for a README, relative links and the automatic outline.
 - GitHub Docs, [specifying the theme an image is shown to](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#specifying-the-theme-an-image-is-shown-to): `<picture>` with `prefers-color-scheme` for light and dark heroes.
-- [repostatus.org](https://www.repostatus.org/): project status badges; the four lifecycle states here are a subset.
+- [repostatus.org](https://www.repostatus.org/): project status badges. The four lifecycle states here are a subset.
 - [Beautify GitHub README](https://github.com/oil-oil/beautify-github-readme): project-native visual design.

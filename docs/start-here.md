@@ -9,7 +9,7 @@ Follow the steps in order.
 **No work starts without an open issue raised through intake.** That holds for a one-line fix, for the repository owner and for an agent.
 
 - Where the repository or your assistant has an `intake` skill, use it. Otherwise follow the [intake steps](delivery/linked-issues.md#raising-issues-through-intake) by hand.
-- Intake questions the request until it has one outcome, a scope and a **Done when** someone can test, checks for a duplicate, and keeps the issue to `size:s` or `size:m`.
+- Intake questions the request until it has one outcome, a scope and a **Done when** someone can test. It also checks for a duplicate and keeps the issue to `size:s` or `size:m`.
 - The issue body ends with the marker `<!-- raised-by: intake -->`.
 - When another open issue touches the same files or resource, intake gives both the same `bundle:<name>` label so one pull request can close them together ([bundles](delivery/linked-issues.md#bundles-fewer-smaller-pull-requests)).
 
@@ -18,7 +18,7 @@ Follow the steps in order.
 Work from the board, one issue at a time.
 
 - Where the repository or your assistant has a `work-an-issue` skill, use it. Otherwise follow the loop below by hand.
-- Take an open issue labelled `status:ready` (or the one you were given). Check it has a Goal, Done when, Touches and Not in scope; if it does not, send it back through intake instead of guessing.
+- Take an open issue labelled `status:ready` (or the one you were given). Check it has a Goal, Done when, Touches and Not in scope. If it does not, send it back through intake instead of guessing.
 - Claim it: comment that you are taking it and with which branch, and swap `status:ready` for `status:claimed`.
 - Branch from the latest default branch. Write or update the tests first, then make the smallest complete change.
 - Stay inside the issue's Touches and Not in scope. Note anything else you find as a new intake request, not as an extra change.
@@ -26,12 +26,12 @@ Work from the board, one issue at a time.
 
 ## 3. Follow the naming and coding profile
 
-- **Names:** [naming and versioning](delivery/naming-and-versioning.md) covers files, documents, code identifiers per language, branches, commits and releases. Azure resources follow [Azure naming and tagging](cloud/azure-naming-and-tagging.md).
-- **Code:** use the profile for each language in the repository: Python in [starter setup](delivery/starter-setup.md), and TypeScript, JavaScript, Java, C++, Bash, PowerShell and KQL in [language and runtime profiles](delivery/language-profiles.md).
-- **Infrastructure:** Terraform and Terragrunt follow the [Terraform and Terragrunt code standard](cloud/terraform-terragrunt-standard.md).
-- **AI, agents and skills:** [AI development](ai/ai-development.md), [skills and agents](ai/skills-and-agents.md) and [agent harness](ai/agent-harness.md).
-- **Folders and README:** put files where the [repository structure](delivery/repository-structure.md) for the repository's type says, and keep the README to the [README standard](documentation/readme-standard.md).
-- **Writing:** [writing and documentation](documentation/writing-and-documentation.md). Australian English unless the project chooses otherwise.
+- Names: [naming and versioning](delivery/naming-and-versioning.md) covers files, documents, code identifiers per language, branches, commits and releases. Azure resources follow [Azure naming and tagging](cloud/azure-naming-and-tagging.md).
+- Code: use the profile for each language in the repository: Python in [starter setup](delivery/starter-setup.md), and TypeScript, JavaScript, Java, C++, Bash, PowerShell and KQL in [language and runtime profiles](delivery/language-profiles.md).
+- Infrastructure: Terraform and Terragrunt follow the [Terraform and Terragrunt code standard](cloud/terraform-terragrunt-standard.md).
+- AI, agents and skills: [AI development](ai/ai-development.md), [skills and agents](ai/skills-and-agents.md) and [agent harness](ai/agent-harness.md).
+- Folders and README: put files where the [repository structure](delivery/repository-structure.md) for the repository's type says, and keep the README to the [README standard](documentation/readme-standard.md).
+- Writing: [writing and documentation](documentation/writing-and-documentation.md). Australian English unless the project chooses otherwise.
 
 ## 4. Run the check command before you push
 
@@ -43,7 +43,7 @@ The [baseline GitHub Action](delivery/baseline-action.md) also reports the repos
 
 - Open it as a draft into the default branch and fill in the repository's pull request template.
 - Close the issue with one keyword per issue on its own line: `Closes #12`. A bundle lists each issue: `Closes #12` and `Closes #13`. The `linked-issue` check fails a pull request that closes no open issue in its own repository ([rule](delivery/linked-issues.md)).
-- Say what you ran and what it showed. Mark it ready when the checks pass; a person reviews and merges.
+- Say what you ran and what it showed. Mark it ready when the checks pass. A person reviews and merges.
 
 ## 6. Know where the full standard lives
 
@@ -51,7 +51,7 @@ The [baseline GitHub Action](delivery/baseline-action.md) also reports the repos
 - [Development workflow](delivery/development-workflow.md), [GitHub templates](delivery/github-templates.md) and [testing strategy](delivery/testing-strategy.md).
 - [Security](security/index.md), [Cloud](cloud/index.md), [Architecture](architecture/index.md) and [AI](ai/index.md) guides.
 - [Review personas](baseline/personas.md): the standard expert panel for reviewing a repository, a standard or a design, with the [brief](https://github.com/marmigrace/engineering-standards/blob/main/templates/review-panel-brief.md) each persona receives.
-- A repository may layer a private guide on top of this public one. Read them in that order: this standard first, then the private guide. The private guide can add or tighten rules, never loosen them, and holds only what cannot be shared; anything shareable belongs here. Where a private guide exists, the repository's `AGENTS.md` links to it; a public repository links this standard only.
+- A repository may layer a private guide on top of this public one. Read them in that order: this standard first, then the private guide. The private guide can add or tighten rules but never loosen them. It holds only what cannot be shared. Anything shareable belongs here. Where a private guide exists, the repository's `AGENTS.md` links to it. A public repository links this standard only.
 
 ## The block for each repository
 

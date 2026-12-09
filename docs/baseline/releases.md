@@ -15,6 +15,7 @@ Each version of the [repository baseline](index.md) has a dated version number, 
 2. Run `python3 scripts/build_baseline.py`, then `python3 scripts/check.py`.
 3. Add the version to the list below with its changes, and merge through a pull request.
 4. The repository owner tags the merge commit `baseline-YYYY.MM` and creates a GitHub release from the tag.
+5. The weekly [baseline drift](../delivery/baseline-drift.md) job then opens an issue in each repository still pinned to an older commit.
 
 ## Versions
 

@@ -82,6 +82,7 @@ validation:
 
 nav:
   - Home: index.md
+  - Start here: start-here.md
   - Baseline:
       - baseline/index.md
       - Expert panel: baseline/expert-panel.md
@@ -125,6 +126,7 @@ nav:
       - delivery/starter-setup.md
       - delivery/standards-as-code.md
       - delivery/baseline-action.md
+      - delivery/baseline-drift.md
       - delivery/development-workflow.md
       - delivery/linked-issues.md
       - delivery/github-templates.md

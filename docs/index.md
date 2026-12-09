@@ -8,7 +8,7 @@ hide:
 
 A cross-discipline engineering standard for repositories that build software, cloud infrastructure and AI features. It gives every repository one short [baseline](baseline/index.md) of controls with stable IDs, guides for each discipline, and copyable templates, with public sources for each recommendation.
 
-[Read the baseline](baseline/index.md){ .md-button .md-button--primary } [Use the template](https://github.com/marmigrace/engineering-standards){ .md-button }
+[Start here](start-here.md){ .md-button .md-button--primary } [Read the baseline](baseline/index.md){ .md-button } [Use the template](https://github.com/marmigrace/engineering-standards){ .md-button }
 
 ## How it works
 

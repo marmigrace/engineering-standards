@@ -361,7 +361,7 @@ Each workload has a recovery tier with RPO and RTO; Terraform state and irreplac
 
 Success criteria and an evaluation set exist before prompts, models or tools change; results are recorded.
 
-**Check:** Review ([AI evaluation skill](https://github.com/marmigrace/engineering-standards/blob/main/.claude/skills/ai-evaluation/SKILL.md)) · **Tier:** AI
+**Check:** Review ([AI evaluation skill](https://github.com/marmigrace/engineering-standards/blob/main/plugins/ai/skills/ai-evaluation/SKILL.md)) · **Tier:** AI
 
 ### BL-41: Pinned model IDs
 

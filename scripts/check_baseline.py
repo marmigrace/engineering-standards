@@ -52,6 +52,8 @@ AGENT_FILES = re.compile(
 HIDDEN_CHARS = re.compile("[\u200b-\u200f\u2028-\u202e\u2060-\u2064\u2066-\u2069\ufeff\U000e0000-\U000e007f]")
 SKILL_ROOTS = ("skills/", ".claude/skills/", ".github/skills/", ".agents/skills/")
 SKILL_NAME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+PLUGIN_SKILL_ROOT = re.compile(r"^plugins/[^/]+/skills/")
+MARKETPLACE = ".claude-plugin/marketplace.json"
 
 # Infrastructure as code (Cloud tier); see docs/cloud/terraform-terragrunt-standard.md.
 IAC_STATE = re.compile(r"(^|/)[^/]*\.(tfstate(\.[^/]+)?|tfplan)$")
@@ -375,7 +377,8 @@ def check_skills(root, files):
     """BL-48: each skill has valid metadata, and a skill kept in two skill folders is the same in both."""
     skills = {}
     for name in files:
-        root_dir = next((r for r in SKILL_ROOTS if name.startswith(r)), None)
+        plugin_root = PLUGIN_SKILL_ROOT.match(name)
+        root_dir = plugin_root.group(0) if plugin_root else next((r for r in SKILL_ROOTS if name.startswith(r)), None)
         if not root_dir or not name.endswith("/SKILL.md"):
             continue
         folder = name[len(root_dir):-len("/SKILL.md")]
@@ -397,12 +400,42 @@ def check_skills(root, files):
             yield "BL-48", name, f"description is {len(description)} characters; keep it to 1024"
     for folder, roots in sorted(skills.items()):
         for other in roots[1:]:
+            if PLUGIN_SKILL_ROOT.match(roots[0]) and PLUGIN_SKILL_ROOT.match(other):
+                continue  # plugins are namespaced, so two plugins may ship different skills with one name
             first = sorted(f[len(roots[0] + folder):] for f in files if f.startswith(f"{roots[0]}{folder}/"))
             second = sorted(f[len(other + folder):] for f in files if f.startswith(f"{other}{folder}/"))
             same = first == second and all(
                 (root / f"{roots[0]}{folder}{f}").read_bytes() == (root / f"{other}{folder}{f}").read_bytes() for f in first)
             if not same:
                 yield "BL-48", f"{other}{folder}", f"differs from {roots[0]}{folder}; keep one copy and link the other"
+
+
+def check_marketplace(root, files):
+    """BL-48: each plugin a local Claude Code marketplace lists has a manifest with the same name and a version."""
+    if MARKETPLACE not in files:
+        return
+    try:
+        plugins = json.loads(read_text(root / MARKETPLACE)).get("plugins", [])
+    except (ValueError, AttributeError):
+        yield "BL-48", MARKETPLACE, "not a JSON object with a plugins list"
+        return
+    for plugin in plugins:
+        name, source = plugin.get("name", ""), plugin.get("source")
+        if not isinstance(source, str):
+            continue  # a git, GitHub or URL source is fetched, not checked here
+        manifest = f"{source.removeprefix('./').rstrip('/')}/.claude-plugin/plugin.json"
+        if manifest not in files:
+            yield "BL-48", MARKETPLACE, f"plugin {name!r} has no {manifest}"
+            continue
+        try:
+            fields = json.loads(read_text(root / manifest))
+        except ValueError:
+            yield "BL-48", manifest, "not valid JSON"
+            continue
+        if fields.get("name") != name:
+            yield "BL-48", manifest, f"name {fields.get('name')!r} does not match the marketplace entry {name!r}"
+        if not fields.get("version"):
+            yield "BL-48", manifest, "no version; without one, users never see an update"
 
 
 def check_iac(root, files):
@@ -551,7 +584,7 @@ def check_structure(root, files):
 
 
 CHECKS = (check_documents, check_gitignore, check_secrets, check_workflows, check_config,
-          check_mcp_pins, check_hidden_characters, check_skills, check_iac,
+          check_mcp_pins, check_hidden_characters, check_skills, check_marketplace, check_iac,
           check_data_files, check_alt_text, check_containers, check_readme, check_structure)
 
 

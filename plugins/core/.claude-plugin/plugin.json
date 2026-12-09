@@ -1,0 +1,10 @@
+{
+  "name": "core",
+  "version": "1.0.0",
+  "description": "Skills every repository uses: intake, work an issue, review panel and repository sweep.",
+  "author": {
+    "name": "marmigrace"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/marmigrace/engineering-standards"
+}

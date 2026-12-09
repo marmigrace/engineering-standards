@@ -1,4 +1,12 @@
 {
+  "extraKnownMarketplaces": {
+    "engineering-standards": {
+      "source": { "source": "github", "repo": "marmigrace/engineering-standards" }
+    }
+  },
+  "enabledPlugins": {
+    "core@engineering-standards": true
+  },
   "permissions": {
     "deny": [
       "Read(.env)",

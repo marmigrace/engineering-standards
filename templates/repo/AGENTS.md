@@ -11,6 +11,7 @@ Read [Start here](https://marmigrace.github.io/engineering-standards/start-here/
 3. **Names and code.** Follow [naming](https://marmigrace.github.io/engineering-standards/delivery/naming-and-versioning/) and the [language profiles](https://marmigrace.github.io/engineering-standards/delivery/language-profiles/) for <!-- languages -->.
 4. **Check before you push.** Run `python3 scripts/check.py`. CI runs the same command and the baseline check.
 5. **Pull request.** Draft PR into the default branch, fill in the template, one `Closes #n` line per issue. Never merge your own PR.
+6. **Skills.** The shared [skill groups](https://marmigrace.github.io/engineering-standards/ai/shared-skills/) for this repository's type are turned on in `.claude/settings.json`. Install them once per clone.
 
 ## Project facts
 

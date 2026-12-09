@@ -16,7 +16,7 @@ A passing check is evidence only of what the check inspects. See [standards as c
 
 | Version | Status | Controls | Machine-readable |
 | --- | --- | --- | --- |
-| 2026.12 | Draft | 38 | [controls.toml](controls.toml) |
+| 2026.12 | Draft | 39 | [controls.toml](controls.toml) |
 
 ## At a glance
 
@@ -24,7 +24,7 @@ A passing check is evidence only of what the check inspects. See [standards as c
 | --- | --- | --- | --- | --- | --- |
 | [Core](#core-every-repository) | Every repository | 15 | 12 | 5 | 2 |
 | [Code](#code-repositories-with-executable-code) | Repositories with executable code | 6 | 0 | 6 | 0 |
-| [Cloud](#cloud-repositories-that-deploy-infrastructure) | Repositories that deploy infrastructure | 5 | 0 | 4 | 2 |
+| [Cloud](#cloud-repositories-that-deploy-infrastructure) | Repositories that deploy infrastructure | 6 | 1 | 4 | 2 |
 | [AI](#ai-repositories-with-model-driven-features-or-agent-tooling) | Repositories with model-driven features or agent tooling | 9 | 3 | 5 | 1 |
 | [Operations](#operations-services-people-depend-on) | Services people depend on | 3 | 0 | 3 | 0 |
 
@@ -196,10 +196,11 @@ Released artefacts have provenance or signatures ([SLSA](https://slsa.dev/) Buil
 | [BL-32](#bl-32-budget-before-deployment) | Budget before deployment | Setting |
 | [BL-33](#bl-33-reviewed-plans-gated-applies) | Reviewed plans, gated applies | Review, Setting |
 | [BL-34](#bl-34-naming-and-tagging) | Naming and tagging | Review |
+| [BL-35](#bl-35-no-committed-state-and-pinned-module-sources) | No committed state and pinned module sources | Auto |
 
 ### BL-30: Infrastructure as code
 
-Infrastructure is code, with pinned providers and a committed lock file; see [Terraform on Azure](../cloud/terraform-azure.md).
+Infrastructure is code, with pinned providers and a committed lock file; see [Terraform on Azure](../cloud/terraform-azure.md) and the [Terraform and Terragrunt code standard](../cloud/terraform-terragrunt-standard.md).
 
 **Check:** Review · **Tier:** Cloud
 
@@ -226,6 +227,12 @@ Plans are reviewed before apply; production applies need approval through a prot
 Resources follow [naming and tagging](../cloud/azure-naming-and-tagging.md), including owner and cost tags.
 
 **Check:** Review · **Tier:** Cloud
+
+### BL-35: No committed state and pinned module sources
+
+No Terraform state or saved plan files are committed, and every Git module source in `.tf` and `.hcl` files is pinned with `?ref=` to a tag or commit, not a branch; see [module sources](../cloud/terraform-terragrunt-standard.md#versions-and-module-sources).
+
+**Check:** Auto (`*.tfstate`, `*.tfplan`; `source` in `.tf` and `.hcl`) · **Tier:** Cloud
 
 ## AI: repositories with model-driven features or agent tooling
 

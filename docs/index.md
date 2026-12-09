@@ -36,7 +36,7 @@ It fails when an automatically checked control is not met. Controls marked Revie
 
     ---
 
-    39 controls in five tiers, each with an ID, a check method and a [release history](baseline/releases.md).
+    56 controls in five tiers, each with an ID, a check method and a [release history](baseline/releases.md).
 
 -   :material-account-group-outline: **[Expert panel](baseline/expert-panel.md)**
 

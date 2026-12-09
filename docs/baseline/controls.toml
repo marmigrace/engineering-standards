@@ -146,6 +146,27 @@ requirement = "Every pull request into the default branch closes at least one op
 check = "Setting (required `linked-issue` check from the [workflow template](https://github.com/marmigrace/engineering-standards/blob/main/templates/linked-issue-workflow.yml))"
 
 [[control]]
+id = "BL-17"
+tier = "core"
+title = "No captures, dumps or build output"
+requirement = "No packet captures, recordings, database files or dumps, compiled output or files over 10 MB are committed; publish builds as release assets; see [sensitive data](../security/sensitive-data.md#keep-captures-dumps-and-build-output-out-of-git)"
+check = "Auto"
+
+[[control]]
+id = "BL-18"
+tier = "core"
+title = "Image alt text"
+requirement = "Markdown images and HTML `<img>` tags in Markdown have alternative text; see [generated documents and diagrams](../documentation/generated-documents.md#accessibility-wcag-22-aa-basics)"
+check = "Auto (Markdown files), Review (SVG titles, Office files, contrast)"
+
+[[control]]
+id = "BL-19"
+tier = "core"
+title = "Lifecycle state"
+requirement = "The README states the lifecycle state (Active, Maintained, Frozen or Archived), and Frozen or Archived repositories run no scheduled workflows; see [repository lifecycle](../delivery/repository-lifecycle.md)"
+check = "Review"
+
+[[control]]
 id = "BL-20"
 tier = "code"
 title = "Format, lint and test"
@@ -188,6 +209,34 @@ requirement = "Released artefacts have provenance or signatures ([SLSA](https://
 check = "Review"
 
 [[control]]
+id = "BL-26"
+tier = "code"
+title = "Threat model when the design changes"
+requirement = "A one-page threat model is created or updated when a change adds a trust boundary, an internet-facing endpoint, a higher data classification, an authentication change or a third-party integration; each mitigation links to evidence; see [threat modelling](../security/threat-modelling.md)"
+check = "Review"
+
+[[control]]
+id = "BL-27"
+tier = "code"
+title = "Container images"
+requirement = "Every Dockerfile base image names a version tag, never `latest`, and released images also pin a digest; the final stage runs as a non-root user; see [containers](../cloud/containers.md)"
+check = "Auto (tag and user), Review (digest, scan and SBOM)"
+
+[[control]]
+id = "BL-28"
+tier = "code"
+title = "Supported runtimes"
+requirement = "The language runtime is a supported release (long-term support where offered), pinned in the repository, with its end-of-life date checked; see [language profiles](../delivery/language-profiles.md)"
+check = "Review"
+
+[[control]]
+id = "BL-29"
+tier = "code"
+title = "Releases and changelogs"
+requirement = "Released code follows a stated version scheme with a changelog or generated release notes, and published tags are never moved; public repositories turn on immutable releases; see [releases and changelogs](../delivery/releases-and-changelogs.md)"
+check = "Review, Setting (immutable releases)"
+
+[[control]]
 id = "BL-30"
 tier = "cloud"
 title = "Infrastructure as code"
@@ -228,6 +277,20 @@ tier = "cloud"
 title = "No committed state and pinned module sources"
 requirement = "No Terraform state or saved plan files are committed, and every Git module source in `.tf` and `.hcl` files is pinned with `?ref=` to a tag or commit, not a branch; see [module sources](../cloud/terraform-terragrunt-standard.md#versions-and-module-sources)"
 check = "Auto (`*.tfstate`, `*.tfplan`; `source` in `.tf` and `.hcl`)"
+
+[[control]]
+id = "BL-36"
+tier = "cloud"
+title = "Workload security baseline"
+requirement = "Workloads use managed identities and Key Vault with Azure RBAC, disable shared keys and local authentication where supported, keep paid Defender plans off unless priced, and run an IaC security scanner in the BL-04 command; see [Azure workload security baseline](../cloud/azure-security-baseline.md)"
+check = "Review"
+
+[[control]]
+id = "BL-37"
+tier = "cloud"
+title = "Recoverable state and data"
+requirement = "Each workload has a recovery tier with RPO and RTO; Terraform state and irreplaceable data have versioned or soft-deleted backups; a restore has been tested within the last 12 months; see [resilience and recovery](../cloud/resilience-and-recovery.md)"
+check = "Review"
 
 [[control]]
 id = "BL-40"
@@ -293,6 +356,13 @@ requirement = "Each `SKILL.md` has a `name` that matches its folder and a descri
 check = "Auto"
 
 [[control]]
+id = "BL-49"
+tier = "ai"
+title = "System card"
+requirement = "`docs/system-card.md` records intended and out-of-scope uses, models, data provenance, limitations, guardrails, evaluation and the last review date; see [AI content, licensing and governance](../ai/ai-content-and-licensing.md#governance-in-proportion)"
+check = "Review"
+
+[[control]]
 id = "BL-50"
 tier = "ops"
 title = "Objectives and runbooks"
@@ -303,7 +373,7 @@ check = "Review"
 id = "BL-51"
 tier = "ops"
 title = "Observability"
-requirement = "Logs, metrics and traces through OpenTelemetry or the platform equivalent; no secrets or personal data in logs"
+requirement = "Logs, metrics and traces through OpenTelemetry or the platform equivalent; no secrets or personal data in logs; see [observability](../cloud/observability.md)"
 check = "Review"
 
 [[control]]
@@ -311,4 +381,46 @@ id = "BL-52"
 tier = "ops"
 title = "Rollback and incident review"
 requirement = "Rollback tested; blameless post-incident review after each incident"
+check = "Review"
+
+[[control]]
+id = "BL-53"
+tier = "core"
+title = "Synthetic examples and test data"
+requirement = "Examples, fixtures and documentation use synthetic data, documentation IP ranges and reserved domains; no real personal data, internal addresses or logs from live systems; see [sensitive data](../security/sensitive-data.md)"
+check = "Review"
+
+[[control]]
+id = "BL-54"
+tier = "core"
+title = "Licence and AI disclosure"
+requirement = "Public repositories have a `LICENSE` (MIT or Apache 2.0 for code, CC BY 4.0 for prose and media) or say all rights are reserved, and published AI-generated media says so; see [AI content, licensing and governance](../ai/ai-content-and-licensing.md)"
+check = "Review"
+
+[[control]]
+id = "BL-55"
+tier = "ai"
+title = "Retrieval access control"
+requirement = "Retrieval applies the caller's permissions as a filter before ranking, treats retrieved text as untrusted, and evaluates retrieval separately from generation; see [retrieval-augmented generation](../ai/rag.md)"
+check = "Review"
+
+[[control]]
+id = "BL-56"
+tier = "ai"
+title = "Gateway limits and prompt logging"
+requirement = "Model calls go through one gateway or client layer with per-caller limits; prompts and completions are not logged by default, and caches are partitioned by tenant; see [AI gateways and guardrails](../ai/ai-gateway-and-guardrails.md)"
+check = "Review"
+
+[[control]]
+id = "BL-57"
+tier = "ai"
+title = "Agent limits and approvals"
+requirement = "Each agent run has step, token, time and spend limits, and irreversible or external tool calls need a person's approval, which is logged; see [production agents](../ai/production-agents.md)"
+check = "Review"
+
+[[control]]
+id = "BL-58"
+tier = "code"
+title = "Versioned interface contracts"
+requirement = "Shared APIs, events and datasets have a machine-readable contract (OpenAPI, AsyncAPI or ODCS) in Git, linted in the BL-04 command, and a breaking change needs a new major version; see [events and API versioning](../architecture/events-and-apis.md) and [data contracts](../architecture/data-contracts.md)"
 check = "Review"

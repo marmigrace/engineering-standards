@@ -2,7 +2,7 @@
 
 Make significant decisions visible, versioned and backed by evidence, from system design to API contracts and diagrams.
 
-**Baseline controls:** [BL-15: Decision records](../baseline/index.md#bl-15-decision-records)
+**Baseline controls:** [BL-15: Decision records](../baseline/index.md#bl-15-decision-records) and [BL-58: Versioned interface contracts](../baseline/index.md#bl-58-versioned-interface-contracts)
 
 <div class="grid cards" markdown>
 
@@ -23,6 +23,18 @@ Make significant decisions visible, versioned and backed by evidence, from syste
     ---
 
     Contract-first APIs and reusable infrastructure.
+
+-   :material-transit-connection-variant: **[Events and API versioning](events-and-apis.md)**
+
+    ---
+
+    OpenAPI and AsyncAPI contracts, CloudEvents, at-least-once delivery and deprecation headers.
+
+-   :material-database-outline: **[Data contracts, lineage and quality](data-contracts.md)**
+
+    ---
+
+    ODCS contracts checked in CI, OpenLineage events and lightweight quality checks.
 
 -   :material-sitemap-outline: **[Diagrams and drawings](diagrams-and-drawings.md)**
 

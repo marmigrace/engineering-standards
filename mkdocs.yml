@@ -92,22 +92,34 @@ nav:
       - ai/ai-development.md
       - ai/skills-and-agents.md
       - ai/agent-harness.md
+      - ai/rag.md
+      - ai/ai-gateway-and-guardrails.md
+      - ai/production-agents.md
+      - ai/ai-content-and-licensing.md
       - ai/technology-and-ai-value.md
   - Architecture:
       - architecture/index.md
       - architecture/architecture-design.md
       - architecture/architecture-as-code.md
       - architecture/api-and-infrastructure.md
+      - architecture/events-and-apis.md
+      - architecture/data-contracts.md
       - architecture/diagrams-and-drawings.md
   - Cloud:
       - cloud/index.md
       - cloud/terraform-azure.md
       - cloud/terraform-terragrunt-standard.md
       - cloud/azure-naming-and-tagging.md
+      - cloud/azure-security-baseline.md
+      - cloud/containers.md
+      - cloud/observability.md
+      - cloud/resilience-and-recovery.md
       - cloud/finops.md
   - Security:
       - security/index.md
       - security/security-and-testing.md
+      - security/sensitive-data.md
+      - security/threat-modelling.md
   - Delivery:
       - delivery/index.md
       - delivery/starter-setup.md
@@ -116,6 +128,10 @@ nav:
       - delivery/development-workflow.md
       - delivery/linked-issues.md
       - delivery/github-templates.md
+      - delivery/repository-lifecycle.md
+      - delivery/language-profiles.md
+      - delivery/testing-strategy.md
+      - delivery/releases-and-changelogs.md
       - delivery/git-tools.md
       - delivery/naming-and-versioning.md
       - delivery/forward-deployed-engineering.md
@@ -123,4 +139,5 @@ nav:
       - documentation/index.md
       - documentation/writing-and-documentation.md
       - documentation/readme-standard.md
+      - documentation/generated-documents.md
   - Sources: sources.md

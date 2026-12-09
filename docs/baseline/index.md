@@ -16,16 +16,16 @@ A passing check is evidence only of what the check inspects. See [standards as c
 
 | Version | Status | Controls | Machine-readable |
 | --- | --- | --- | --- |
-| 2026.12 | Draft | 39 | [controls.toml](controls.toml) |
+| 2026.12 | Draft | 56 | [controls.toml](controls.toml) |
 
 ## At a glance
 
 | Tier | Applies to | Controls | Auto | Review | Setting |
 | --- | --- | --- | --- | --- | --- |
-| [Core](#core-every-repository) | Every repository | 16 | 12 | 5 | 3 |
-| [Code](#code-repositories-with-executable-code) | Repositories with executable code | 6 | 0 | 6 | 0 |
-| [Cloud](#cloud-repositories-that-deploy-infrastructure) | Repositories that deploy infrastructure | 6 | 1 | 4 | 2 |
-| [AI](#ai-repositories-with-model-driven-features-or-agent-tooling) | Repositories with model-driven features or agent tooling | 9 | 3 | 5 | 1 |
+| [Core](#core-every-repository) | Every repository | 21 | 14 | 9 | 3 |
+| [Code](#code-repositories-with-executable-code) | Repositories with executable code | 11 | 1 | 11 | 1 |
+| [Cloud](#cloud-repositories-that-deploy-infrastructure) | Repositories that deploy infrastructure | 8 | 1 | 6 | 2 |
+| [AI](#ai-repositories-with-model-driven-features-or-agent-tooling) | Repositories with model-driven features or agent tooling | 13 | 3 | 9 | 1 |
 | [Operations](#operations-services-people-depend-on) | Services people depend on | 3 | 0 | 3 | 0 |
 
 A control can be checked more than one way, so the method columns can add up to more than the total.
@@ -50,6 +50,11 @@ A control can be checked more than one way, so the method columns can add up to 
 | [BL-14](#bl-14-security-alerts-and-scanning) | Security alerts and scanning | Setting |
 | [BL-15](#bl-15-decision-records) | Decision records | Review |
 | [BL-16](#bl-16-linked-issues) | Linked issues | Setting |
+| [BL-17](#bl-17-no-captures-dumps-or-build-output) | No captures, dumps or build output | Auto |
+| [BL-18](#bl-18-image-alt-text) | Image alt text | Auto, Review |
+| [BL-19](#bl-19-lifecycle-state) | Lifecycle state | Review |
+| [BL-53](#bl-53-synthetic-examples-and-test-data) | Synthetic examples and test data | Review |
+| [BL-54](#bl-54-licence-and-ai-disclosure) | Licence and AI disclosure | Review |
 
 ### BL-01: Project README
 
@@ -147,6 +152,36 @@ Every pull request into the default branch closes at least one open issue in the
 
 **Check:** Setting (required `linked-issue` check from the [workflow template](https://github.com/marmigrace/engineering-standards/blob/main/templates/linked-issue-workflow.yml)) · **Tier:** Core
 
+### BL-17: No captures, dumps or build output
+
+No packet captures, recordings, database files or dumps, compiled output or files over 10 MB are committed; publish builds as release assets; see [sensitive data](../security/sensitive-data.md#keep-captures-dumps-and-build-output-out-of-git).
+
+**Check:** Auto · **Tier:** Core
+
+### BL-18: Image alt text
+
+Markdown images and HTML `<img>` tags in Markdown have alternative text; see [generated documents and diagrams](../documentation/generated-documents.md#accessibility-wcag-22-aa-basics).
+
+**Check:** Auto (Markdown files), Review (SVG titles, Office files, contrast) · **Tier:** Core
+
+### BL-19: Lifecycle state
+
+The README states the lifecycle state (Active, Maintained, Frozen or Archived), and Frozen or Archived repositories run no scheduled workflows; see [repository lifecycle](../delivery/repository-lifecycle.md).
+
+**Check:** Review · **Tier:** Core
+
+### BL-53: Synthetic examples and test data
+
+Examples, fixtures and documentation use synthetic data, documentation IP ranges and reserved domains; no real personal data, internal addresses or logs from live systems; see [sensitive data](../security/sensitive-data.md).
+
+**Check:** Review · **Tier:** Core
+
+### BL-54: Licence and AI disclosure
+
+Public repositories have a `LICENSE` (MIT or Apache 2.0 for code, CC BY 4.0 for prose and media) or say all rights are reserved, and published AI-generated media says so; see [AI content, licensing and governance](../ai/ai-content-and-licensing.md).
+
+**Check:** Review · **Tier:** Core
+
 ## Code: repositories with executable code
 
 | ID | Control | Check |
@@ -157,6 +192,11 @@ Every pull request into the default branch closes at least one open issue in the
 | [BL-23](#bl-23-local-secret-scanning) | Local secret scanning | Review |
 | [BL-24](#bl-24-web-security-level) | Web security level | Review |
 | [BL-25](#bl-25-build-provenance) | Build provenance | Review |
+| [BL-26](#bl-26-threat-model-when-the-design-changes) | Threat model when the design changes | Review |
+| [BL-27](#bl-27-container-images) | Container images | Auto, Review |
+| [BL-28](#bl-28-supported-runtimes) | Supported runtimes | Review |
+| [BL-29](#bl-29-releases-and-changelogs) | Releases and changelogs | Review, Setting |
+| [BL-58](#bl-58-versioned-interface-contracts) | Versioned interface contracts | Review |
 
 ### BL-20: Format, lint and test
 
@@ -194,6 +234,36 @@ Released artefacts have provenance or signatures ([SLSA](https://slsa.dev/) Buil
 
 **Check:** Review · **Tier:** Code
 
+### BL-26: Threat model when the design changes
+
+A one-page threat model is created or updated when a change adds a trust boundary, an internet-facing endpoint, a higher data classification, an authentication change or a third-party integration; each mitigation links to evidence; see [threat modelling](../security/threat-modelling.md).
+
+**Check:** Review · **Tier:** Code
+
+### BL-27: Container images
+
+Every Dockerfile base image names a version tag, never `latest`, and released images also pin a digest; the final stage runs as a non-root user; see [containers](../cloud/containers.md).
+
+**Check:** Auto (tag and user), Review (digest, scan and SBOM) · **Tier:** Code
+
+### BL-28: Supported runtimes
+
+The language runtime is a supported release (long-term support where offered), pinned in the repository, with its end-of-life date checked; see [language profiles](../delivery/language-profiles.md).
+
+**Check:** Review · **Tier:** Code
+
+### BL-29: Releases and changelogs
+
+Released code follows a stated version scheme with a changelog or generated release notes, and published tags are never moved; public repositories turn on immutable releases; see [releases and changelogs](../delivery/releases-and-changelogs.md).
+
+**Check:** Review, Setting (immutable releases) · **Tier:** Code
+
+### BL-58: Versioned interface contracts
+
+Shared APIs, events and datasets have a machine-readable contract (OpenAPI, AsyncAPI or ODCS) in Git, linted in the BL-04 command, and a breaking change needs a new major version; see [events and API versioning](../architecture/events-and-apis.md) and [data contracts](../architecture/data-contracts.md).
+
+**Check:** Review · **Tier:** Code
+
 ## Cloud: repositories that deploy infrastructure
 
 | ID | Control | Check |
@@ -204,6 +274,8 @@ Released artefacts have provenance or signatures ([SLSA](https://slsa.dev/) Buil
 | [BL-33](#bl-33-reviewed-plans-gated-applies) | Reviewed plans, gated applies | Review, Setting |
 | [BL-34](#bl-34-naming-and-tagging) | Naming and tagging | Review |
 | [BL-35](#bl-35-no-committed-state-and-pinned-module-sources) | No committed state and pinned module sources | Auto |
+| [BL-36](#bl-36-workload-security-baseline) | Workload security baseline | Review |
+| [BL-37](#bl-37-recoverable-state-and-data) | Recoverable state and data | Review |
 
 ### BL-30: Infrastructure as code
 
@@ -241,6 +313,18 @@ No Terraform state or saved plan files are committed, and every Git module sourc
 
 **Check:** Auto (`*.tfstate`, `*.tfplan`; `source` in `.tf` and `.hcl`) · **Tier:** Cloud
 
+### BL-36: Workload security baseline
+
+Workloads use managed identities and Key Vault with Azure RBAC, disable shared keys and local authentication where supported, keep paid Defender plans off unless priced, and run an IaC security scanner in the BL-04 command; see [Azure workload security baseline](../cloud/azure-security-baseline.md).
+
+**Check:** Review · **Tier:** Cloud
+
+### BL-37: Recoverable state and data
+
+Each workload has a recovery tier with RPO and RTO; Terraform state and irreplaceable data have versioned or soft-deleted backups; a restore has been tested within the last 12 months; see [resilience and recovery](../cloud/resilience-and-recovery.md).
+
+**Check:** Review · **Tier:** Cloud
+
 ## AI: repositories with model-driven features or agent tooling
 
 | ID | Control | Check |
@@ -254,6 +338,10 @@ No Terraform state or saved plan files are committed, and every Git module sourc
 | [BL-46](#bl-46-pinned-mcp-servers) | Pinned MCP servers | Auto |
 | [BL-47](#bl-47-no-hidden-characters-in-agent-instructions) | No hidden characters in agent instructions | Auto |
 | [BL-48](#bl-48-valid-single-source-skills) | Valid, single-source skills | Auto |
+| [BL-49](#bl-49-system-card) | System card | Review |
+| [BL-55](#bl-55-retrieval-access-control) | Retrieval access control | Review |
+| [BL-56](#bl-56-gateway-limits-and-prompt-logging) | Gateway limits and prompt logging | Review |
+| [BL-57](#bl-57-agent-limits-and-approvals) | Agent limits and approvals | Review |
 
 ### BL-40: Evaluate before changing
 
@@ -309,6 +397,30 @@ Each `SKILL.md` has a `name` that matches its folder and a description of at mos
 
 **Check:** Auto · **Tier:** AI
 
+### BL-49: System card
+
+`docs/system-card.md` records intended and out-of-scope uses, models, data provenance, limitations, guardrails, evaluation and the last review date; see [AI content, licensing and governance](../ai/ai-content-and-licensing.md#governance-in-proportion).
+
+**Check:** Review · **Tier:** AI
+
+### BL-55: Retrieval access control
+
+Retrieval applies the caller's permissions as a filter before ranking, treats retrieved text as untrusted, and evaluates retrieval separately from generation; see [retrieval-augmented generation](../ai/rag.md).
+
+**Check:** Review · **Tier:** AI
+
+### BL-56: Gateway limits and prompt logging
+
+Model calls go through one gateway or client layer with per-caller limits; prompts and completions are not logged by default, and caches are partitioned by tenant; see [AI gateways and guardrails](../ai/ai-gateway-and-guardrails.md).
+
+**Check:** Review · **Tier:** AI
+
+### BL-57: Agent limits and approvals
+
+Each agent run has step, token, time and spend limits, and irreversible or external tool calls need a person's approval, which is logged; see [production agents](../ai/production-agents.md).
+
+**Check:** Review · **Tier:** AI
+
 ## Operations: services people depend on
 
 | ID | Control | Check |
@@ -325,7 +437,7 @@ Service level objectives and alerts with a runbook per alert.
 
 ### BL-51: Observability
 
-Logs, metrics and traces through OpenTelemetry or the platform equivalent; no secrets or personal data in logs.
+Logs, metrics and traces through OpenTelemetry or the platform equivalent; no secrets or personal data in logs; see [observability](../cloud/observability.md).
 
 **Check:** Review · **Tier:** Operations
 

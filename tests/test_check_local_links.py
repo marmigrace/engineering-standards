@@ -13,7 +13,7 @@ class LocalLinkTests(unittest.TestCase):
     def test_existing_encoded_target_and_missing_image(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            (root / "a file.md").write_text("", encoding="utf-8")
+            (root / "a file.md").write_text("## Section\n", encoding="utf-8")
             source = root / "README.md"
             source.write_text(
                 "[Good](a%20file.md#section)\n![Missing](missing.png)\n",
@@ -21,11 +21,11 @@ class LocalLinkTests(unittest.TestCase):
             )
             self.assertEqual(list(missing_links(source)), [(2, "missing.png")])
 
-    def test_external_anchors_and_code_are_skipped(self):
+    def test_external_links_and_code_are_skipped(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "README.md"
             source.write_text(
-                "[External](https://example.com/a)\n[Section](#heading)\n"
+                "# Heading\n[External](https://example.com/a#x)\n[Section](#heading)\n"
                 "`[Inline](missing.md)`\n```md\n[Code](missing.md)\n```\n"
                 "    [Indented](missing.md)\n",
                 encoding="utf-8",
@@ -83,6 +83,37 @@ class LocalLinkTests(unittest.TestCase):
             (root / "missing.md").write_text("", encoding="utf-8")
             result = subprocess.run(command, cwd=root, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0)
+
+
+class AnchorTests(unittest.TestCase):
+    def check(self, target_text, links):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "guide.md").write_text(target_text, encoding="utf-8")
+            source = root / "README.md"
+            source.write_text(links, encoding="utf-8")
+            return list(missing_links(source))
+
+    def test_heading_slugs_repeats_and_ids(self):
+        text = ("# Guide\n## Settings for Marmi to apply\n## Repeat\n## Repeat\n"
+                "## `BL-04`: one check, (really)\n### Custom {#custom-id}\n<a id=\"html-id\"></a>\n"
+                "```md\n## Not a heading\n```\n")
+        links = ("[a](guide.md#settings-for-marmi-to-apply) [b](guide.md#repeat-1) "
+                 "[c](guide.md#bl-04-one-check-really) [d](guide.md#custom-id) [e](guide.md#html-id)\n")
+        self.assertEqual(self.check(text, links), [])
+
+    def test_missing_anchor_is_reported(self):
+        links = "[a](guide.md#gone)\n[b](#also-gone)\n[c](guide.md#not-a-heading)\n"
+        self.assertEqual(self.check("# Guide\n```\n## Not a heading\n```\n", links),
+                         [(1, "guide.md#gone"), (2, "#also-gone"), (3, "guide.md#not-a-heading")])
+
+    def test_anchor_on_non_markdown_file_is_not_checked(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "page.html").write_text("", encoding="utf-8")
+            source = root / "README.md"
+            source.write_text("[a](page.html#x)\n", encoding="utf-8")
+            self.assertEqual(list(missing_links(source)), [])
 
 
 if __name__ == "__main__":

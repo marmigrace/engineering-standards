@@ -59,6 +59,18 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(self.rules(remove=("scripts/check.py",)), ["BL-04"])
         self.assertEqual(self.rules(remove=(".github/PULL_REQUEST_TEMPLATE.md",)), ["BL-12"])
 
+    def test_stack_check_entry_points_satisfy_bl04(self):
+        no_script = ("scripts/check.py",)
+        for name, text in (("Makefile", "lint:\n\truff .\ncheck: lint\n"),
+                           ("justfile", "check:\n    pytest\n"),
+                           ("Taskfile.yml", "version: '3'\ntasks:\n  check:\n    cmds: [pytest]\n"),
+                           ("package.json", '{"scripts": {"check": "npm run lint && npm test"}}')):
+            with self.subTest(name=name):
+                self.assertEqual(self.rules(remove=no_script, changes={name: text}), [])
+        self.assertEqual(self.rules(remove=no_script, changes={"Makefile": "lint:\n\truff .\n"}), ["BL-04"])
+        self.assertEqual(self.rules(remove=no_script, changes={"package.json": '{"scripts": {"test": "x"}}'}), ["BL-04"])
+        self.assertEqual(self.rules(remove=no_script, changes={"package.json": "not json"}), ["BL-04"])
+
     def test_gitignore_must_hide_env_but_not_example(self):
         self.assertEqual(self.rules(changes={".gitignore": "*.pyc\n"}), ["BL-05"])
         self.assertEqual(self.rules(changes={".gitignore": GOOD[".gitignore"] + ".env.example\n"}), ["BL-05"])

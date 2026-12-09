@@ -145,4 +145,5 @@ nav:
       - documentation/writing-and-documentation.md
       - documentation/readme-standard.md
       - documentation/generated-documents.md
+      - documentation/docs-site-platform.md
   - Sources: sources.md

@@ -63,7 +63,7 @@ python3 scripts/check.py
 
 ## Contributing
 
-Work starts from an issue raised through intake; see [Start here](https://marmigrace.github.io/engineering-standards/start-here/). <Link CONTRIBUTING.md if there is one.> Report security issues privately as described in `SECURITY.md`.
+Work starts from an issue raised through intake. See [Start here](https://marmigrace.github.io/engineering-standards/start-here/). <Link CONTRIBUTING.md if there is one.> Report security issues privately as described in `SECURITY.md`.
 
 ## Licence
 

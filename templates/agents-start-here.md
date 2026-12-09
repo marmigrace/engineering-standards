@@ -1,7 +1,7 @@
 <!--
 Paste the block below into the repository's AGENTS.md, under the title.
 Replace <LANGUAGES> with the repository's languages, <REPOSITORY TYPE> with Code, Infrastructure as code,
-AI or agent, Documentation or notes, or Legacy (see docs/delivery/repository-structure.md), and <CHECK COMMAND>
+AI or agent, Documentation or notes or Legacy (see docs/delivery/repository-structure.md), and <CHECK COMMAND>
 with its one check command.
 In a repository that layers a private guide on top of this standard, add one line under item 5 that links to it and says to read
 this standard first, then the guide. A public repository links this standard only.

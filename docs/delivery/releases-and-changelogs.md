@@ -24,7 +24,7 @@ How to version, record and publish a release so consumers can trust what they in
 
 - Enable **immutable releases** in each public repository's settings. Once a release is published its assets cannot be changed or deleted and its tag cannot be moved. In the March 2026 Trivy compromise, attackers force-pushed almost every tag of a popular Action; the one release protected by immutable releases was untouched (see [containers](../cloud/containers.md#pin-everything-by-digest-or-sha)).
 - Never move or delete a published tag, with or without the setting. Publish a new version instead.
-- Release from the commit that was built and checked, and attach a build provenance attestation for binaries, wheels and images with `actions/attest-build-provenance` pinned to a commit SHA ([BL-25](../baseline/index.md#bl-25-build-provenance)). Consumers verify with `gh attestation verify`.
+- Release from the commit that was built and checked, and attach a build provenance attestation for binaries, wheels and images with GitHub's [`actions/attest`](https://github.com/actions/attest) action pinned to a commit SHA ([BL-25](../baseline/index.md#bl-25-build-provenance)). Consumers verify with `gh attestation verify`.
 
 ## Sign commits and tags
 
@@ -44,5 +44,5 @@ Add the same public key to GitHub as a **signing** key, and consider vigilant mo
 Read on 2026-12-09.
 
 - [Semantic Versioning 2.0.0](https://semver.org/), [CalVer](https://calver.org/), [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) and [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/).
-- GitHub: [immutable releases](https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/immutable-releases), [signing commits](https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits) and [artifact attestations](https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations/using-artifact-attestations-to-establish-provenance-for-builds).
+- GitHub: [immutable releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases), [signing commits](https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits) and [artifact attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations).
 - Trivy advisory [GHSA-69fq-xp46-6x23](https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23): the release protected by immutable releases was not altered.

@@ -108,6 +108,8 @@ nav:
       - architecture/events-and-apis.md
       - architecture/data-contracts.md
       - architecture/diagrams-and-drawings.md
+      - architecture/mermaid.md
+      - architecture/drawio.md
   - Cloud:
       - cloud/index.md
       - cloud/terraform-azure.md

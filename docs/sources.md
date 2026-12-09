@@ -5,6 +5,7 @@ This is an index of public material used to build these guides, not an assertion
 | Source | Useful material | How it is used here |
 | --- | --- | --- |
 | [C4 model](https://c4model.com/), [draw.io docs](https://www.drawio.com/doc/) and [WCAG 2.2](https://www.w3.org/TR/WCAG22/) | Diagram levels, editable sources and accessibility | [Diagrams and drawings](architecture/diagrams-and-drawings.md). |
+| [Mermaid docs](https://mermaid.js.org/), [GitHub: creating diagrams](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams) and [draw.io docs](https://www.drawio.com/docs/) | Theming, accessible titles, file formats, editor configuration and export | [Mermaid diagrams](architecture/mermaid.md) and [draw.io diagrams](architecture/drawio.md). |
 | [Australian Government Style Manual](https://www.stylemanual.gov.au/), [Google developer documentation style guide](https://developers.google.com/style) and [Diátaxis](https://diataxis.fr/) | Plain-language technical writing and documentation types | [Writing and documentation](documentation/writing-and-documentation.md). |
 | [FinOps Foundation](https://www.finops.org/framework/) | Cost, allocation and value practices | Adapted [FinOps guidance](cloud/finops.md). |
 | [awesome-git-addons](https://github.com/stevemao/awesome-git-addons) | Git extensions | Optional [Git tools](delivery/git-tools.md), selected for practical use. |

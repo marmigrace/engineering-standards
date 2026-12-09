@@ -317,7 +317,7 @@ Plans are reviewed before apply; production applies need approval through a prot
 
 ### BL-34: Naming and tagging
 
-Resources follow [naming and tagging](../cloud/azure-naming-and-tagging.md), including owner and cost tags.
+Resources follow the CAF-based [naming and tagging](../cloud/azure-naming-and-tagging.md) convention, including the required `app`, `env`, `opsteam`, `costcenter` and `repo` tags.
 
 **Check:** Review · **Tier:** Cloud
 

@@ -6,7 +6,7 @@ site_url: https://marmigrace.github.io/engineering-standards/
 repo_url: https://github.com/marmigrace/engineering-standards
 repo_name: marmigrace/engineering-standards
 edit_uri: edit/main/docs/
-copyright: Copyright (c) 2026 Marmi Richardson, released under the MIT Licence
+copyright: Copyright (c) 2026 Marmi Richardson. Documentation CC BY 4.0, code MIT; personal images all rights reserved.
 
 theme:
   name: material

@@ -49,7 +49,7 @@ To make the check required, add the job's name to the default branch's ruleset (
 | Input | Default | Meaning |
 | --- | --- | --- |
 | `tiers` | `core` | Comma-separated tiers: `core`, `code`, `cloud`, `ai`, `ops`, or `all`. Tier names such as `Operations` also work. Core is always included because it applies to every repository. |
-| `exceptions-file` | `.github/baseline-exceptions.txt` | Exceptions, relative to the repository root, one `BL-NN: reason` per line. An exception without a reason is itself a finding. |
+| `exceptions-file` | `.github/baseline-exceptions.txt` | Exceptions, relative to the repository root, one `BL-NN: reason` per line. An exception without a reason is itself a finding. A pull request that adds an exception changes nothing else, so the owner approves it on its own; the `linked-issue` check fails one that mixes them. |
 | `path` | `.` | A directory inside the checked-out repository. |
 | `fail-on-findings` | `true` | Set to `false` to report without failing, for example while a repository adopts the baseline. |
 

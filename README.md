@@ -106,7 +106,13 @@ Run the [local standards checks](docs/delivery/standards-as-code.md) before publ
 
 ## Licence
 
-Released under the [MIT Licence](LICENSE). Copy it, adapt it, and keep the credit.
+Two licences, split by what the file is, following this standard's own [AI content and licensing](docs/ai/ai-content-and-licensing.md) guidance:
+
+- **Code and templates** (`scripts/`, `tests/`, `actions/`, `action.yml`, `.github/`, `.claude/`, `templates/` and configuration files): [MIT Licence](LICENSE). Copy the templates into your repository without attribution.
+- **Documentation** (`docs/`, this README and other prose): [CC BY 4.0](LICENSE-DOCS). Copy and adapt it, and credit "Marmi Richardson, engineering-standards" with a link.
+- **Personal images** (`assets/readme/`, including the avatar, banners and social preview): all rights reserved. They are not covered by either licence; replace them in any copy.
+
+Versions published before 9 December 2026 were released under MIT in full and stay available under MIT.
 
 ---
 

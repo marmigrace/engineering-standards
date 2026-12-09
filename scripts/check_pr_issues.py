@@ -4,7 +4,8 @@ The rule is in docs/delivery/linked-issues.md. A pull request passes when its
 body has at least one closing keyword (Closes, Fixes or Resolves, in any
 GitHub form) followed by an issue in the same repository, and every linked
 issue exists, is open and is an issue rather than a pull request. Authors on
-the exemption list (bots) pass without a link.
+the exemption list (bots) pass without a link. A pull request that adds a
+baseline exception must change nothing else.
 
 Run it locally against a real pull request:
 
@@ -51,6 +52,11 @@ FENCE = re.compile(r"^(```|~~~).*?^\1", re.DOTALL | re.MULTILINE)
 INLINE_CODE = re.compile(r"`[^`\n]*`")
 
 API = "https://api.github.com"
+
+# Exceptions to the repository baseline. A pull request that adds to this file
+# changes nothing else, so the owner reviews the exception on its own and an
+# agent cannot excuse its own change (docs/delivery/baseline-action.md).
+EXCEPTIONS_FILE = ".github/baseline-exceptions.txt"
 
 
 def strip_ignored(body):
@@ -108,6 +114,25 @@ def evaluate(body, author, repo, get_issue, allow_authors=()):
     if problems:
         return False, problems
     return True, [f"Linked open issue{'s' if len(linked) > 1 else ''}: {', '.join(linked)}"]
+
+
+def exceptions_rule(files):
+    """Check that a pull request adding baseline exceptions changes nothing else.
+
+    files is the REST list of changed files (dicts with "filename" and
+    "additions"). Removing an exception alongside the fix is allowed.
+    Returns (passed, messages).
+    """
+    names = [item.get("filename") for item in files]
+    added = any(
+        item.get("filename") == EXCEPTIONS_FILE and item.get("additions", 0) > 0 for item in files
+    )
+    if added and len(names) > 1:
+        return False, [
+            f"This pull request adds to {EXCEPTIONS_FILE} and changes other files. "
+            "Raise the exception in its own pull request so the owner approves it separately."
+        ]
+    return True, []
 
 
 def token():
@@ -178,6 +203,17 @@ def main(argv=None):
         lambda number: api_get(f"/repos/{repo}/issues/{number}", auth),
         allow,
     )
+    number = pr.get("number")
+    if number:
+        files = []
+        for page in range(1, 31):
+            batch = api_get(f"/repos/{repo}/pulls/{number}/files?per_page=100&page={page}", auth) or []
+            files.extend(batch)
+            if len(batch) < 100:
+                break
+        rule_passed, rule_messages = exceptions_rule(files)
+        passed = passed and rule_passed
+        messages = messages + rule_messages
     in_actions = os.environ.get("GITHUB_ACTIONS") == "true"
     for message in messages:
         if not passed and in_actions:

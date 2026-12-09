@@ -268,7 +268,7 @@ check = "Setting, Review"
 id = "BL-34"
 tier = "cloud"
 title = "Naming and tagging"
-requirement = "Resources follow [naming and tagging](../cloud/azure-naming-and-tagging.md), including owner and cost tags"
+requirement = "Resources follow the CAF-based [naming and tagging](../cloud/azure-naming-and-tagging.md) convention, including the required `app`, `env`, `opsteam`, `costcenter` and `repo` tags"
 check = "Review"
 
 [[control]]

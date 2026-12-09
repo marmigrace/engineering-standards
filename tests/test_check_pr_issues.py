@@ -94,6 +94,40 @@ class EvaluateTests(unittest.TestCase):
         self.assertFalse(evaluate("", "someone-else[bot]", REPO, lookup)[0])
 
 
+class ExceptionsRuleTests(unittest.TestCase):
+    EXC = check_pr_issues.EXCEPTIONS_FILE
+
+    def test_adding_exception_with_other_changes_fails(self):
+        files = [{"filename": self.EXC, "additions": 1}, {"filename": "src/app.py", "additions": 5}]
+        self.assertFalse(check_pr_issues.exceptions_rule(files)[0])
+
+    def test_exception_alone_passes(self):
+        self.assertTrue(check_pr_issues.exceptions_rule([{"filename": self.EXC, "additions": 1}])[0])
+
+    def test_removing_exception_with_fix_passes(self):
+        files = [{"filename": self.EXC, "additions": 0, "deletions": 1}, {"filename": "src/app.py", "additions": 5}]
+        self.assertTrue(check_pr_issues.exceptions_rule(files)[0])
+
+    def test_no_exception_change_passes(self):
+        self.assertTrue(check_pr_issues.exceptions_rule([{"filename": "README.md", "additions": 2}])[0])
+
+    def test_main_fails_when_pr_adds_exception_and_code(self):
+        event = {"pull_request": {"number": 7, "body": "Closes #1", "user": {"login": "someone"}},
+                 "repository": {"full_name": REPO}}
+        files = [{"filename": self.EXC, "additions": 1}, {"filename": "a.py", "additions": 1}]
+
+        def fake(path, auth):
+            return files if "/files" in path else ISSUES.get(int(path.rsplit("/", 1)[1]))
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "event.json"
+            path.write_text(json.dumps(event), encoding="utf-8")
+            with mock.patch.object(check_pr_issues, "token", return_value=None), mock.patch.object(
+                check_pr_issues, "api_get", side_effect=fake
+            ), mock.patch.dict("os.environ", {"GITHUB_REPOSITORY": ""}), mock.patch("builtins.print"):
+                self.assertEqual(check_pr_issues.main(["--event", str(path)]), 1)
+
+
 class MainTests(unittest.TestCase):
     def run_event(self, body, author="someone", extra=()):
         event = {"pull_request": {"body": body, "user": {"login": author}}, "repository": {"full_name": REPO}}

@@ -48,6 +48,15 @@ Use the [agent outline](https://github.com/marmigrace/engineering-standards/blob
 - Record ownership and intended audience where assets may be shared across teams or repositories. Apply the relevant data-classification boundary before packaging or publishing.
 - Review assets periodically for stale sources, changed platform behaviour, overlap and evaluation gaps. Retire or merge assets deliberately and update the catalogue and routing guidance.
 
+## Share skills across repositories
+
+Give each skill one home and let other repositories load it from there, rather than copying it.
+
+- **Claude Code plugins.** Publish the skills as plugins in a marketplace repository, then turn them on in each repository's `.claude/settings.json` with `extraKnownMarketplaces` and `enabledPlugins`. Nothing is copied. A private marketplace is cloned with the user's own git credentials, for example after `gh auth login` and `gh auth setup-git`, and Claude Code reads these settings only in a trusted folder ([hosting a marketplace](https://code.claude.com/docs/en/plugins/host-marketplace)).
+- **Pinned copies for other agents.** Assistants that do not read plugins need the files in the repository. Copy them with a tool that records the source and version in a lock file, such as the [skills CLI](https://github.com/vercel-labs/skills) and its `skills-lock.json`, and never edit the copy: fix the skill at its home and update. Add an offline check that hashes the copied files against the lock file, so CI catches drift without needing access to the source repository.
+- **Layered standards.** Where a private layer adds skills on top of a public standard, keep generic skills in the public standard and only what cannot be shared in the private layer. Repositories read the public standard first, then the private layer.
+- Keep a register of every skill: its home, the plugin or package that ships it, and what happens to any old copies. Retire a duplicate by deleting it and pointing the register at the home.
+
 ## Sources
 
 - Anthropic: [Agent Skills in Claude Code](https://code.claude.com/docs/en/skills), [subagents](https://code.claude.com/docs/en/sub-agents), [Building effective agents](https://www.anthropic.com/research/building-effective-agents) and [example skills](https://github.com/anthropics/skills).

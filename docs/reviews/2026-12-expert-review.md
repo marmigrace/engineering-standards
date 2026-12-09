@@ -1,6 +1,6 @@
 # Expert review of this repository (December 2026)
 
-Each role on the [expert panel](../baseline/expert-panel.md) reviewed `engineering-standards` at commit `307d7b6` against what practitioners in that role set up. Findings cite the file inspected. **Done** means fixed in the pull request that added this review; **Proposed** needs a decision or later work; **Setting** is for Marmi to apply, because this repository never changes its own settings.
+Each role on the [expert panel](../baseline/expert-panel.md) reviewed `engineering-standards` at commit `307d7b6` (from before the December 2026 history rewrite, so it no longer resolves) against what practitioners in that role set up. Findings cite the file inspected. **Done** means fixed in the pull request that added this review; **Proposed** needs a decision or later work; **Setting** is for the owner to apply, because this repository never changes its own settings.
 
 ## Summary
 
@@ -69,10 +69,10 @@ Evidence for the "before" state: running the new `python3 scripts/check_baseline
 
 Marmi asked for the standard to carry nothing that ties it to a former or current employer. Changes:
 
-- Removed every link to private or personal repositories (`aac-ai-workspace`, `azure-aac`, `logikos`, `logikos-ai`) from 11 guides, the README and `sources.md`, and replaced them with public sources: Anthropic, OWASP, NIST, Microsoft Learn, AWS, the Australian Government Style Manual, Google's developer style guide, Diátaxis, the C4 model, WCAG and Keep a Changelog.
+- Removed every link to private or personal repositories from 11 guides, the README and `sources.md`, and replaced them with public sources: Anthropic, OWASP, NIST, Microsoft Learn, AWS, the Australian Government Style Manual, Google's developer style guide, Diátaxis, the C4 model, WCAG and Keep a Changelog.
 - Removed workspace-specific rules that had been carried over, such as a mandated diagram font and references to a superseded internal Azure standards history and architecture framework.
 - Kept the practices themselves, which are general: deterministic checks before model judgement, editable diagram sources, cost and value evidence, decision records.
-- Searched the working tree, all commits, commit messages, pull requests #1, #2 and #4, issue #3 and issue comments for "NGM": no matches. Older commits still contain the removed links, and the merged PR #1 description names the "AAC" and "Azure AAC" repositories. History was not rewritten; that would need a force-push to `main`, which is Marmi's decision.
+- Searched the working tree, all commits, commit messages, pull requests #1, #2 and #4, issue #3 and issue comments for "NGM": no matches. Older commits still contain the removed links, and the merged PR #1 description names private repositories. History was kept as it is, by the owner's choice.
 
 ## Kit tested in a scratch repository
 
@@ -88,7 +88,7 @@ Fixed as a result: the zizmor hook now runs `--offline` (its online mode needs G
 
 ## Settings for Marmi to apply
 
-These change repository settings, so they are proposals only. Each one is reversible.
+These change repository settings, so they were proposals only. All four were applied by the owner on 8 December 2026.
 
 1. **Ruleset on `main`** (Settings → Rules → Rulesets): require a pull request (0 approvals, since this is a solo repository), require the `documentation` status check, block force pushes and deletion. Covers BL-13 and Scorecard Branch-Protection.
 2. **Dependabot alerts and security updates** (Settings → Code security): enable both. Covers BL-14.

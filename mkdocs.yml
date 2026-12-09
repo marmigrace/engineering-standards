@@ -130,6 +130,7 @@ nav:
       - delivery/development-workflow.md
       - delivery/linked-issues.md
       - delivery/github-templates.md
+      - delivery/repository-structure.md
       - delivery/repository-lifecycle.md
       - delivery/language-profiles.md
       - delivery/testing-strategy.md

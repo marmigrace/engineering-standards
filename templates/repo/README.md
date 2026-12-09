@@ -1,6 +1,6 @@
 # Repository baseline kit
 
-Copy these files into a repository to meet the automated items of the [repository baseline](../../docs/baseline/index.md). Copy only what fits; record any exception in `.github/baseline-exceptions.txt` as `BL-NN: reason`.
+Copy these files into a repository to meet the automated items of the [repository baseline](../../docs/baseline/index.md). Lay the repository out by the [repository structure](../../docs/delivery/repository-structure.md) for its type, and start the README from the [README template](../readme-template.md). Copy only what fits; record any exception in `.github/baseline-exceptions.txt` as `BL-NN: reason`.
 
 | File | Copy to | Baseline items |
 | --- | --- | --- |

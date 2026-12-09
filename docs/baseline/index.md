@@ -16,13 +16,13 @@ A passing check is evidence only of what the check inspects. See [standards as c
 
 | Version | Status | Controls | Machine-readable |
 | --- | --- | --- | --- |
-| 2026.12 | Draft | 56 | [controls.toml](controls.toml) |
+| 2026.12 | Draft | 58 | [controls.toml](controls.toml) |
 
 ## At a glance
 
 | Tier | Applies to | Controls | Auto | Review | Setting |
 | --- | --- | --- | --- | --- | --- |
-| [Core](#core-every-repository) | Every repository | 21 | 14 | 9 | 3 |
+| [Core](#core-every-repository) | Every repository | 23 | 17 | 11 | 3 |
 | [Code](#code-repositories-with-executable-code) | Repositories with executable code | 11 | 1 | 11 | 1 |
 | [Cloud](#cloud-repositories-that-deploy-infrastructure) | Repositories that deploy infrastructure | 8 | 1 | 6 | 2 |
 | [AI](#ai-repositories-with-model-driven-features-or-agent-tooling) | Repositories with model-driven features or agent tooling | 13 | 3 | 9 | 1 |
@@ -52,13 +52,15 @@ A control can be checked more than one way, so the method columns can add up to 
 | [BL-16](#bl-16-linked-issues) | Linked issues | Setting |
 | [BL-17](#bl-17-no-captures-dumps-or-build-output) | No captures, dumps or build output | Auto |
 | [BL-18](#bl-18-image-alt-text) | Image alt text | Auto, Review |
-| [BL-19](#bl-19-lifecycle-state) | Lifecycle state | Review |
+| [BL-19](#bl-19-lifecycle-state) | Lifecycle state | Auto, Review |
 | [BL-53](#bl-53-synthetic-examples-and-test-data) | Synthetic examples and test data | Review |
 | [BL-54](#bl-54-licence-and-ai-disclosure) | Licence and AI disclosure | Review |
+| [BL-59](#bl-59-readme-structure) | README structure | Auto, Review |
+| [BL-60](#bl-60-standard-layout) | Standard layout | Auto, Review |
 
 ### BL-01: Project README
 
-`README.md` says what the project is, who owns it and how to run its checks.
+`README.md` says what the project is, who owns it and how to run its checks, following the [README standard](../documentation/readme-standard.md).
 
 **Check:** Auto (file exists), Review (content) · **Tier:** Core
 
@@ -142,7 +144,7 @@ Dependabot alerts enabled; secret scanning and push protection enabled where the
 
 ### BL-15: Decision records
 
-Significant decisions recorded with the [ADR template](https://github.com/marmigrace/engineering-standards/blob/main/templates/architecture-decision-record.md).
+Significant decisions recorded in `docs/adr/` with the [ADR template](https://github.com/marmigrace/engineering-standards/blob/main/templates/architecture-decision-record.md).
 
 **Check:** Review · **Tier:** Core
 
@@ -166,9 +168,9 @@ Markdown images and HTML `<img>` tags in Markdown have alternative text; see [ge
 
 ### BL-19: Lifecycle state
 
-The README states the lifecycle state (Active, Maintained, Frozen or Archived), and Frozen or Archived repositories run no scheduled workflows; see [repository lifecycle](../delivery/repository-lifecycle.md).
+The README states the lifecycle state in a `**Status:**` line (Active, Maintained, Frozen or Archived) within its first 60 lines, and Frozen or Archived repositories run no scheduled workflows; see [repository lifecycle](../delivery/repository-lifecycle.md).
 
-**Check:** Review · **Tier:** Core
+**Check:** Auto (status line), Review (no scheduled workflows) · **Tier:** Core
 
 ### BL-53: Synthetic examples and test data
 
@@ -181,6 +183,18 @@ Examples, fixtures and documentation use synthetic data, documentation IP ranges
 Public repositories have a `LICENSE` (MIT or Apache 2.0 for code, CC BY 4.0 for prose and media) or say all rights are reserved, and published AI-generated media says so; see [AI content, licensing and governance](../ai/ai-content-and-licensing.md).
 
 **Check:** Review · **Tier:** Core
+
+### BL-59: README structure
+
+The README follows the [README standard](../documentation/readme-standard.md): a title, a getting-started section, a contributing section and a licence section, in that order with the other sections it needs, and a table of contents when it is over 100 lines.
+
+**Check:** Auto (title, the three sections and contents), Review (order, content and hero) · **Tier:** Core
+
+### BL-60: Standard layout
+
+The repository follows the [repository structure](../delivery/repository-structure.md) for its type (Code, Infrastructure as code, AI or agent, Documentation or notes, Legacy), and keeps each document in one source format.
+
+**Check:** Auto (one format per document), Review (layout for the type) · **Tier:** Core
 
 ## Code: repositories with executable code
 

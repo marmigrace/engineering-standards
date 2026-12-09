@@ -21,12 +21,13 @@ Each version of the [repository baseline](index.md) has a dated version number, 
 
 ### 2026.12 (draft)
 
-The first versioned baseline: 56 controls in five tiers (Core 21, Code 11, Cloud 8, AI 13, Operations 3). It is distilled from the [expert panel](expert-panel.md) and checked against this repository in the [December 2026 expert review](../reviews/2026-12-expert-review.md).
+The first versioned baseline: 58 controls in five tiers (Core 23, Code 11, Cloud 8, AI 13, Operations 3). It is distilled from the [expert panel](expert-panel.md) and checked against this repository in the [December 2026 expert review](../reviews/2026-12-expert-review.md).
 
 - BL-01 to BL-12 are checked automatically by `scripts/check_baseline.py`, locally and through the [baseline GitHub Action](../delivery/baseline-action.md). BL-08 also covers actions called from `action.yml` files.
 - BL-46 to BL-48 add automated AI-tier checks for agent configuration: pinned MCP servers, no hidden characters in agent instructions, and valid, single-source skills. See [agent harness](../ai/agent-harness.md).
 - BL-35 adds an automated Cloud-tier check: no committed Terraform state or plan files, and Git module sources pinned with `?ref=`. See the [Terraform and Terragrunt code standard](../cloud/terraform-terragrunt-standard.md).
 - BL-17 to BL-19, BL-26 to BL-29, BL-36, BL-37, BL-49 and BL-53 to BL-58 come from the December 2026 gap research: sensitive data, threat modelling, Azure workload security, containers, repository lifecycle, runtimes, releases, recovery, RAG, AI gateways, production agents, licensing and AI disclosure, and interface contracts. BL-17 (captures, dumps and build output), BL-18 (image alt text) and BL-27 (container base images and non-root user) are checked automatically. The Core and AI tiers had no free IDs left in their ranges, so later controls take the next free number (BL-53 onwards) whatever their tier; the page still groups them by tier.
+- BL-59 and BL-60 add the [README standard](../documentation/readme-standard.md) and the [repository structure](../delivery/repository-structure.md) by repository type. BL-19 gains an Auto part (a `**Status:**` line near the top of the README), BL-59 checks the README's title, getting-started, contributing and licence sections and its contents, and BL-60 checks that no document is kept in two formats. BL-15 now names `docs/adr/` as the home for decision records.
 - Each control now has a short title and its own anchor (for example [BL-08](index.md#bl-08-actions-pinned-to-shas)), and the list is kept as data in `controls.toml`.
 
 The version scheme and the stable, never-reused IDs follow the approach of the [OpenSSF Open Source Project Security Baseline](https://baseline.openssf.org/), which publishes dated versions of its controls.

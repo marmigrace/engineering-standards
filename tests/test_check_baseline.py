@@ -11,7 +11,10 @@ spec.loader.exec_module(baseline)
 
 SHA = "a" * 40
 GOOD = {
-    "README.md": "# Demo\n",
+    "README.md": (
+        "# Demo\n\n**Status:** Active. Early development.\n\n## Quick start\n\nRun it.\n\n"
+        "## Contributing\n\nSee Start here.\n\n## Licence\n\nMIT.\n"
+    ),
     "SECURITY.md": "Report privately.\n",
     "AGENTS.md": "# Agents\n",
     "CLAUDE.md": "Read AGENTS.md.\n",
@@ -272,6 +275,65 @@ class BaselineTests(unittest.TestCase):
             "COPY --from=build /wheels /wheels\nUSER 65532:65532\n"
         )
         self.assertEqual(self.rules(changes={"app/Dockerfile.prod": text}), [])
+
+
+class ReadmeAndStructureTests(unittest.TestCase):
+    README = GOOD["README.md"]
+    run_checks = BaselineTests.run_checks
+    rules = BaselineTests.rules
+
+    def test_readme_needs_lifecycle_status_near_the_top(self):
+        missing = self.README.replace("**Status:** Active. Early development.", "Early development.")
+        self.assertEqual(self.rules(changes={"README.md": missing}), ["BL-19"])
+        late = "# Demo\n" + "\n" * 70 + "**Status:** Active\n" + self.README.split("\n", 3)[3]
+        self.assertEqual(self.rules(changes={"README.md": late}), ["BL-19"])
+        proposal = self.README.replace("Active. Early", "proposal, early")
+        self.assertEqual(self.rules(changes={"README.md": proposal}), ["BL-19"])
+
+    def test_lifecycle_status_forms_that_pass(self):
+        for line in ("> **Status:** Maintained (security fixes only)", "**Status: Frozen** since 2026-12",
+                     "**Status**: archived", "[![Project Status: Active](https://www.repostatus.org/badges/latest/active.svg)](x)"):
+            text = self.README.replace("**Status:** Active. Early development.", line)
+            self.assertEqual(self.rules(changes={"README.md": text}), [], line)
+
+    def test_status_inside_code_or_comment_does_not_count(self):
+        fenced = self.README.replace("**Status:** Active. Early development.", "```\n**Status:** Active\n```")
+        self.assertEqual(self.rules(changes={"README.md": fenced}), ["BL-19"])
+        comment = self.README.replace("**Status:** Active. Early development.", "<!--\n**Status:** Active\n-->")
+        self.assertEqual(self.rules(changes={"README.md": comment}), ["BL-19"])
+
+    def test_readme_needs_title_and_sections(self):
+        found = self.run_checks(changes={"README.md": "**Status:** Active\n\nText only.\n"})
+        messages = sorted(m for rule, _, m in found if rule == "BL-59")
+        self.assertEqual(len(messages), 4)
+        self.assertTrue(any("title" in m for m in messages))
+        self.assertTrue(any("getting-started" in m for m in messages))
+        self.assertTrue(any("contributing" in m for m in messages))
+        self.assertTrue(any("licence" in m for m in messages))
+
+    def test_html_title_and_heading_aliases_pass(self):
+        text = ('<h1 align="center">Demo</h1>\n\n**Status:** Active\n\n## Start reading\n\n'
+                "### Working here\n\n## License\n")
+        self.assertEqual(self.rules(changes={"README.md": text}), [])
+
+    def test_long_readme_needs_a_table_of_contents(self):
+        long = self.README + "\n".join(f"Line {i}" for i in range(120)) + "\n"
+        self.assertEqual(self.rules(changes={"README.md": long}), ["BL-59"])
+        nav = long.replace("**Status:**", "[Why](#why) · [How](#how) · [Licence](#licence)\n\n**Status:**")
+        self.assertEqual(self.rules(changes={"README.md": nav}), [])
+        heading = long.replace("## Quick start", "## Contents\n\n- Quick start\n\n## Quick start")
+        self.assertEqual(self.rules(changes={"README.md": heading}), [])
+
+    def test_document_in_two_formats(self):
+        found = self.run_checks(changes={"docs/status.md": "x\n", "docs/status.rst": "x\n"})
+        self.assertEqual([(r, w) for r, w, _ in found], [("BL-60", "docs/status.md, docs/status.rst")])
+        self.assertEqual(self.rules(changes={"docs/status.md": "x\n", "docs/other.rst": "x\n"}), [])
+
+    def test_readme_and_structure_exceptions(self):
+        changes = {"README.md": "Plain text\n", "a.md": "x\n", "a.txt": "x\n",
+                   ".github/baseline-exceptions.txt": "BL-19: legacy\nBL-59: legacy\nBL-60: generated copies\n"}
+        self.assertEqual(self.run_checks(changes=changes), [])
+
 
 if __name__ == "__main__":
     unittest.main()

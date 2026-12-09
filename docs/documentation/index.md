@@ -2,7 +2,7 @@
 
 Write for the reader's task, and give every project a clear front door.
 
-**Baseline controls:** [BL-01: Project README](../baseline/index.md#bl-01-project-readme) and [BL-18: Image alt text](../baseline/index.md#bl-18-image-alt-text)
+**Baseline controls:** [BL-01: Project README](../baseline/index.md#bl-01-project-readme), [BL-18: Image alt text](../baseline/index.md#bl-18-image-alt-text), [BL-19: Lifecycle state](../baseline/index.md#bl-19-lifecycle-state) and [BL-59: README structure](../baseline/index.md#bl-59-readme-structure)
 
 <div class="grid cards" markdown>
 
@@ -16,7 +16,7 @@ Write for the reader's task, and give every project a clear front door.
 
     ---
 
-    The project front door and an adaptable starter.
+    The project front door: required sections, order, hero and badges.
 
 -   :material-file-document-edit-outline: **[Generated documents and diagrams](generated-documents.md)**
 

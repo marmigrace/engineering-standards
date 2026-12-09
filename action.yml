@@ -14,7 +14,7 @@ inputs:
     required: false
     default: core
   exceptions-file:
-    description: Exceptions file, relative to the repository root, with one "BL-NN: reason" per line.
+    description: "Exceptions file, relative to the repository root, with one 'BL-NN: reason' per line."
     required: false
     default: .github/baseline-exceptions.txt
   path:

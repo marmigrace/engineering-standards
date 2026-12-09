@@ -1,6 +1,14 @@
 ## Summary
 
-<!-- What changed and why? Link the issue if there is one. -->
+<!-- What changed and why. -->
+
+## Issues
+
+<!-- Every pull request into main closes at least one open issue in this repository: one keyword per issue. Raise missing issues through intake first. See docs/delivery/linked-issues.md. -->
+
+Closes #
+
+**Why these issues share one PR:** <!-- One sentence: the shared files, resource or verification. Write "single issue" if there is only one. -->
 
 ## Validation
 
@@ -8,6 +16,7 @@
 
 ## Checklist
 
+- [ ] Closes at least one open issue in this repository, raised through intake
 - [ ] Checks run locally before pushing
 - [ ] Docs updated where behaviour or setup changed
 - [ ] Actions cost: no new workflow, trigger, schedule or matrix job, or the extra minutes are explained below

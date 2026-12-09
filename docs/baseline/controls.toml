@@ -139,6 +139,13 @@ requirement = "Significant decisions recorded with the [ADR template](https://gi
 check = "Review"
 
 [[control]]
+id = "BL-16"
+tier = "core"
+title = "Linked issues"
+requirement = "Every pull request into the default branch closes at least one open issue in the repository, raised through intake; Dependabot is the only exemption ([rule](../delivery/linked-issues.md))"
+check = "Setting (required `linked-issue` check from the [workflow template](https://github.com/marmigrace/engineering-standards/blob/main/templates/linked-issue-workflow.yml))"
+
+[[control]]
 id = "BL-20"
 tier = "code"
 title = "Format, lint and test"

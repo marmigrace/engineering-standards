@@ -1,0 +1,27 @@
+# Copy to .github/workflows/linked-issue.yml in the repository to enforce
+# docs/delivery/linked-issues.md. It runs only for pull requests into main,
+# needs no checkout and finishes in seconds (one billed minute per run on a
+# private repository). Replace <SHA> with the engineering-standards commit to use.
+name: Linked issue
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: linked-issue-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  linked-issue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: marmigrace/engineering-standards/actions/linked-issue@<SHA> # baseline-2026.12
+        with:
+          allow-authors: ""

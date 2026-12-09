@@ -1,0 +1,23 @@
+name: Linked issue check
+description: Fail a pull request whose body does not close at least one open issue in its own repository.
+author: marmigrace
+
+inputs:
+  allow-authors:
+    description: Extra logins that may skip the check, separated by commas. Bots in the script's own list are always allowed.
+    required: false
+    default: ""
+  token:
+    description: Token used to read the linked issues. The job needs `issues read` permission.
+    required: false
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+  steps:
+    - name: Check the pull request links an open issue
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
+        ALLOW_AUTHORS: ${{ inputs.allow-authors }}
+      run: python3 "$GITHUB_ACTION_PATH/../../scripts/check_pr_issues.py" --event "$GITHUB_EVENT_PATH" --allow-author "$ALLOW_AUTHORS"

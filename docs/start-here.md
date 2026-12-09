@@ -50,7 +50,7 @@ The [baseline GitHub Action](delivery/baseline-action.md) also reports the repos
 - [Repository baseline](baseline/index.md): every control, with an ID, tier and check method.
 - [Development workflow](delivery/development-workflow.md), [GitHub templates](delivery/github-templates.md) and [testing strategy](delivery/testing-strategy.md).
 - [Security](security/index.md), [Cloud](cloud/index.md), [Architecture](architecture/index.md) and [AI](ai/index.md) guides.
-- A repository may layer a private guide on top of this public one. The private guide can add or tighten rules, never loosen them; where it exists, the repository's `AGENTS.md` links to it.
+- A repository may layer a private guide on top of this public one. Read them in that order: this standard first, then the private guide. The private guide can add or tighten rules, never loosen them, and holds only what cannot be shared; anything shareable belongs here. Where a private guide exists, the repository's `AGENTS.md` links to it; a public repository links this standard only.
 
 ## The block for each repository
 
@@ -61,8 +61,8 @@ Copy this into the repository's `AGENTS.md`, near the top, and fill in the three
 
 Read [Start here](https://marmigrace.github.io/engineering-standards/start-here/) before you change anything. In short:
 
-1. **Intake first.** No work starts without an open issue raised through intake (the `intake` skill, or the [intake steps](https://marmigrace.github.io/engineering-standards/delivery/linked-issues/#raising-issues-through-intake)). Related issues share a `bundle:<name>` label.
-2. **One ready issue at a time.** Take a `status:ready` issue with the `work-an-issue` skill, or claim it by hand, and branch from the default branch.
+1. **Intake first.** No work starts without an open issue raised through intake (the [intake steps](https://marmigrace.github.io/engineering-standards/delivery/linked-issues/#raising-issues-through-intake), or the `intake` skill where it is available). Related issues share a `bundle:<name>` label.
+2. **One ready issue at a time.** Take a `status:ready` issue and claim it by hand, or with the `work-an-issue` skill where it is available, and branch from the default branch.
 3. **Names, code and folders.** Follow [naming](https://marmigrace.github.io/engineering-standards/delivery/naming-and-versioning/), the [language profiles](https://marmigrace.github.io/engineering-standards/delivery/language-profiles/) for <LANGUAGES>, and the [repository structure](https://marmigrace.github.io/engineering-standards/delivery/repository-structure/) for a <REPOSITORY TYPE> repository.
 4. **Check before you push.** Run `<CHECK COMMAND>`. CI runs the same command and the baseline check.
 5. **Pull request.** Draft PR into the default branch, fill in the template, one `Closes #n` line per issue. Never merge your own PR.

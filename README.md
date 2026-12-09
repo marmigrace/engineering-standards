@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/check-python3%20scripts%2Fcheck.py-4B5961?style=flat-square" alt="Check command: python3 scripts/check.py">
 </p>
 
-**Status:** Active. Baseline 2026.12 is a draft, open for change on `main`.
+**Status:** Active. Baseline 2026.12 is released (tag `baseline-2026.12`); changes on `main` go into the next version.
 
 <p align="center">
   <a href="#start-here">Start here</a> ·

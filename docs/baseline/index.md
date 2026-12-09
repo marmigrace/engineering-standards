@@ -22,7 +22,7 @@ A passing check is evidence only of what the check inspects. See [standards as c
 
 | Tier | Applies to | Controls | Auto | Review | Setting |
 | --- | --- | --- | --- | --- | --- |
-| [Core](#core-every-repository) | Every repository | 15 | 12 | 5 | 2 |
+| [Core](#core-every-repository) | Every repository | 16 | 12 | 5 | 3 |
 | [Code](#code-repositories-with-executable-code) | Repositories with executable code | 6 | 0 | 6 | 0 |
 | [Cloud](#cloud-repositories-that-deploy-infrastructure) | Repositories that deploy infrastructure | 6 | 1 | 4 | 2 |
 | [AI](#ai-repositories-with-model-driven-features-or-agent-tooling) | Repositories with model-driven features or agent tooling | 9 | 3 | 5 | 1 |
@@ -49,6 +49,7 @@ A control can be checked more than one way, so the method columns can add up to 
 | [BL-13](#bl-13-protected-default-branch) | Protected default branch | Setting |
 | [BL-14](#bl-14-security-alerts-and-scanning) | Security alerts and scanning | Setting |
 | [BL-15](#bl-15-decision-records) | Decision records | Review |
+| [BL-16](#bl-16-linked-issues) | Linked issues | Setting |
 
 ### BL-01: Project README
 
@@ -139,6 +140,12 @@ Dependabot alerts enabled; secret scanning and push protection enabled where the
 Significant decisions recorded with the [ADR template](https://github.com/marmigrace/engineering-standards/blob/main/templates/architecture-decision-record.md).
 
 **Check:** Review · **Tier:** Core
+
+### BL-16: Linked issues
+
+Every pull request into the default branch closes at least one open issue in the repository, raised through intake; Dependabot is the only exemption ([rule](../delivery/linked-issues.md)).
+
+**Check:** Setting (required `linked-issue` check from the [workflow template](https://github.com/marmigrace/engineering-standards/blob/main/templates/linked-issue-workflow.yml)) · **Tier:** Core
 
 ## Code: repositories with executable code
 

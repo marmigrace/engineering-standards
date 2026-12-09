@@ -13,6 +13,7 @@ These are shared defaults for assistants working in this repository. Follow high
 - Use the project's existing tools and patterns. Do not introduce a dependency or install tooling without a need and a clear reason.
 - Add focused tests for changed behaviour and run the smallest relevant checks. Report failures, checks not run and limitations honestly; never claim an unrun check passed.
 - Update directly affected documentation. Do not invent facts, approvals, sources or outcomes. Keep secrets and sensitive data out of code, prompts, logs and examples.
+- Every pull request into `main` closes at least one open issue in this repository, and new issues are raised through intake. Group related issues into one pull request. See [linked issues and bundles](docs/delivery/linked-issues.md).
 - For consequential external actions, publication or destructive changes, obtain the appropriate approval. Explain material risks and unresolved decisions.
 - Write plainly and lead with the outcome. Use Australian English unless a project chooses otherwise.
 

@@ -6,7 +6,7 @@ These are recommended defaults based on established GitHub and Google engineerin
 
 - Search for related issues before opening a new one; link relevant context instead of duplicating it.
 - Use a descriptive title and explain the problem, impact, and desired outcome. For bugs, include expected and actual behavior, a minimal reproduction, and relevant environment details when available. For proposals, describe alternatives and open questions when useful.
-- Make larger work actionable by recording scope and acceptance criteria; split independent work where helpful. Not every small change needs an issue.
+- Make larger work actionable by recording scope and acceptance criteria; split independent work where helpful. Every pull request into `main` closes at least one issue, so raise one through intake even for a small change; see [linked issues and bundles](linked-issues.md).
 - Keep sensitive information out of public issues. Report vulnerabilities through the project's documented private channel, and remove credentials and personal information from logs and screenshots.
 - Use the [starter forms](github-templates.md) as a starting point, not a substitute for context.
 
@@ -19,7 +19,7 @@ These are recommended defaults based on established GitHub and Google engineerin
 
 ## Pull requests: make review and validation easy
 
-- Open a pull request with a clear title, the problem and change, and links to relevant issues. Use a draft for early feedback; use a closing keyword only if the issue should close when the PR merges.
+- Open a pull request with a clear title, the problem and change, and a closing keyword (`Closes #12`) for each issue it completes; one pull request may close several related issues. Use a draft for early feedback.
 - Describe how the change was validated, including any checks not run and why. Include screenshots for relevant UI changes and call out risks, migrations, rollout or rollback considerations when applicable.
 - Request review from someone with relevant context when available. Reviewers should focus on correctness, security, maintainability, and meaningful risks; be respectful, explain the reason for feedback, and distinguish required changes from suggestions.
 - Prefer an improvement that meets the project's requirements over delaying it for optional polish. Reply to feedback with the outcome and relevant change; explain disagreements or risks when needed.

@@ -1,0 +1,31 @@
+name: Linked issue
+
+# Enforces docs/delivery/linked-issues.md. Runs only for pull requests into
+# main, with no checkout; other repositories copy
+# templates/linked-issue-workflow.yml, which calls the same action by SHA.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: linked-issue-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  linked-issue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            actions/linked-issue
+            scripts/check_pr_issues.py
+          sparse-checkout-cone-mode: false
+      - uses: ./actions/linked-issue

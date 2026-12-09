@@ -1,5 +1,9 @@
 """Check local targets of inline Markdown links, including the outer link of an image link.
 
+A `#fragment` on a link to a Markdown file, or on an in-page link, must match a
+heading in that file (GitHub-style slug, with -1, -2 for repeats), an explicit
+`{#id}` attribute or an HTML `id` or `name` attribute.
+
 Not checked: reference-style definitions and HTML href attributes.
 
 Links to this repository's own files on GitHub (blob or tree URLs on the
@@ -20,6 +24,53 @@ OUTER_LINK = re.compile(r"\)\]\(\s*(?:<([^>\n]+)>|([^\s)]+))")
 LIST_ITEM = re.compile(r"^\s*(?:[-*+]|\d{1,9}[.)])\s")
 INLINE_CODE = re.compile(r"(`+).*?\1")
 FENCE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
+
+
+HEADING = re.compile(r"^\s{0,3}#{1,6}\s+(.*?)\s*#*\s*$")
+ATTR_ID = re.compile(r"\{[^}]*#([\w-]+)[^}]*\}")
+HTML_ID = re.compile(r"<[a-zA-Z][^>]*\s(?:id|name)=[\"']([^\"']+)[\"']")
+
+
+def slug(text):
+    """GitHub-style heading slug: lower case, punctuation dropped, spaces to hyphens."""
+    text = ATTR_ID.sub("", text)
+    text = re.sub(r"<[^>]+>", "", text)
+    text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", text)
+    text = text.replace("`", "").strip().lower()
+    text = re.sub(r"[^\w\- ]", "", text)
+    return text.replace(" ", "-")
+
+
+_ANCHORS = {}
+
+
+def anchors(file: Path):
+    """Every fragment that a link may use for file."""
+    key = file.resolve()
+    if key in _ANCHORS:
+        return _ANCHORS[key]
+    found, seen, fence = set(), {}, None
+    for line in file.read_text(encoding="utf-8", errors="replace").splitlines():
+        match = FENCE.match(line)
+        if match:
+            marker = match.group(1)
+            if fence is None:
+                fence = marker
+            elif marker[0] == fence[0] and len(marker) >= len(fence):
+                fence = None
+            continue
+        if fence is not None:
+            continue
+        found.update(HTML_ID.findall(line))
+        heading = HEADING.match(line)
+        if heading:
+            found.update(ATTR_ID.findall(heading.group(1)))
+            base = slug(heading.group(1))
+            count = seen.get(base, 0)
+            seen[base] = count + 1
+            found.add(base if count == 0 else f"{base}-{count}")
+    _ANCHORS[key] = found
+    return found
 
 
 SELF_REMOTE = re.compile(r"github\.com[/:]([^/\s]+)/([^/\s]+?)(?:\.git)?/?$")
@@ -64,9 +115,17 @@ def missing_links(file: Path, root: Path = None, self_url=None):
                     yield number, target
                 continue
             parsed = urlsplit(target)
-            if parsed.scheme or parsed.netloc or not parsed.path or parsed.path.startswith("/"):
+            if parsed.scheme or parsed.netloc or parsed.path.startswith("/"):
                 continue
-            if not (file.parent / unquote(parsed.path)).exists():
+            if not parsed.path:
+                if parsed.fragment and unquote(parsed.fragment) not in anchors(file):
+                    yield number, target
+                continue
+            linked = file.parent / unquote(parsed.path)
+            if not linked.exists():
+                yield number, target
+            elif parsed.fragment and linked.suffix.lower() == ".md" and linked.is_file() \
+                    and unquote(parsed.fragment) not in anchors(linked):
                 yield number, target
 
 

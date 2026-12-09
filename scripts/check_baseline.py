@@ -173,6 +173,33 @@ def first_existing(root, *candidates):
     return next((c for c in candidates if (root / c).is_file()), None)
 
 
+CHECK_TARGET = re.compile(r"^check\s*:", re.MULTILINE)
+TASKFILE_CHECK = re.compile(r"^\s+check\s*:", re.MULTILINE)
+
+
+def has_check_command(root):
+    """BL-04: scripts/check.py, or the stack's own single entry point named `check`."""
+    if (root / "scripts/check.py").is_file():
+        return True
+    for name in ("Makefile", "makefile", "GNUmakefile", "justfile", "Justfile"):
+        path = root / name
+        if path.is_file() and CHECK_TARGET.search(path.read_text(encoding="utf-8", errors="replace")):
+            return True
+    for name in ("Taskfile.yml", "Taskfile.yaml"):
+        path = root / name
+        if path.is_file() and TASKFILE_CHECK.search(path.read_text(encoding="utf-8", errors="replace")):
+            return True
+    package = root / "package.json"
+    if package.is_file():
+        try:
+            scripts = json.loads(package.read_text(encoding="utf-8")).get("scripts", {})
+        except (ValueError, AttributeError):
+            scripts = {}
+        if isinstance(scripts, dict) and "check" in scripts:
+            return True
+    return False
+
+
 def check_documents(root, files):
     if not first_existing(root, "README.md", "README", "readme.md"):
         yield "BL-01", "README.md", "missing README"
@@ -191,8 +218,10 @@ def check_documents(root, files):
             yield "BL-03", pointer, "missing agent entry point"
         elif "AGENTS.md" not in path.read_text(encoding="utf-8", errors="replace"):
             yield "BL-03", pointer, "does not point to AGENTS.md"
-    if not (root / "scripts/check.py").is_file():
-        yield "BL-04", "scripts/check.py", "missing one-command check"
+    if not has_check_command(root):
+        yield "BL-04", "scripts/check.py", ("missing one-command check: add scripts/check.py, or a `check` "
+                                            "target in Makefile or justfile, a `check` task in Taskfile.yml "
+                                            "or a `check` script in package.json")
     if not first_existing(root, ".github/PULL_REQUEST_TEMPLATE.md", ".github/pull_request_template.md",
                           "PULL_REQUEST_TEMPLATE.md", "docs/pull_request_template.md"):
         yield "BL-12", ".github/PULL_REQUEST_TEMPLATE.md", "missing pull request template"

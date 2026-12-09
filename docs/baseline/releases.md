@@ -19,6 +19,10 @@ Each version of the [repository baseline](index.md) has a dated version number, 
 
 ## Versions
 
+### Unreleased
+
+- BL-04 now accepts the stack's own entry point named `check` (a Makefile or justfile target, a Taskfile task or a `package.json` script) as well as `scripts/check.py`. This accepts more repositories than before, so it needs no new version.
+
 ### 2026.12 (released 10 December 2026)
 
 The first versioned baseline: 58 controls in five tiers (Core 23, Code 11, Cloud 8, AI 13, Operations 3). It is distilled from the [expert panel](expert-panel.md) and checked against this repository in the [December 2026 expert review](../reviews/2026-12-expert-review.md).

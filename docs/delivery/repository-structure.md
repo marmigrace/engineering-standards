@@ -41,7 +41,7 @@ Every repository at level 1 or above answers the same three questions, whatever 
 | **Check** | Everything CI runs: format, lint, type check, tests, scanners and the baseline | `python3 scripts/check.py` ([BL-04](../baseline/index.md#bl-04-one-check-command)) |
 | **Test** | The fast test suite alone, for the edit-test loop | `pytest -q`, `npm test`, `mvn -q test`. The check command runs it too |
 
-A `Makefile` with `setup`, `check` and `test` targets is a fine wrapper where `make` is available, but it is not required. `scripts/check.py` already runs the same way on Linux, macOS and Windows. CI calls the same command. Agents run the check command before they push and say what it showed.
+A `Makefile` with `setup`, `check` and `test` targets is a fine wrapper where `make` is available, but it is not required. `scripts/check.py` already runs the same way on Linux, macOS and Windows. A stack that already has its own entry point can use it instead, as long as it is named `check`: a Makefile or justfile target, a Taskfile task or a `package.json` script. CI calls the same command. Agents run the check command before they push and say what it showed.
 
 ## The common core: every repository
 

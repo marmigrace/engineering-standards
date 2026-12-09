@@ -78,9 +78,9 @@ A control can be checked more than one way, so the method columns can add up to 
 
 ### BL-04: One check command
 
-One command runs all local checks (`python3 scripts/check.py` or the stack's equivalent) and CI runs the same command.
+One command runs all local checks (`python3 scripts/check.py`, or the stack's own entry point named `check`: a Makefile or justfile target, a Taskfile task or a package.json script) and CI runs the same command.
 
-**Check:** Auto (file exists), Review (CI uses it) · **Tier:** Core
+**Check:** Auto (command exists), Review (CI uses it and it runs every check) · **Tier:** Core
 
 ### BL-05: Ignore local secrets
 

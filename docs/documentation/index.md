@@ -24,4 +24,10 @@ Write for the reader's task, and give every project a clear front door.
 
     Sources as the truth, the right diagram format, and accessibility checks.
 
+-   :material-file-document-edit-outline: **[Docs site platform and exit plan](docs-site-platform.md)**
+
+    ---
+
+    Material for MkDocs is in maintenance mode. How this site moves to Zensical before May 2027.
+
 </div>

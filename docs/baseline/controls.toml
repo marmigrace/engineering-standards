@@ -58,8 +58,8 @@ check = "Auto (files, pointers and length), Review (commands and do-not-touch li
 id = "BL-04"
 tier = "core"
 title = "One check command"
-requirement = "One command runs all local checks (`python3 scripts/check.py` or the stack's equivalent) and CI runs the same command"
-check = "Auto (file exists), Review (CI uses it)"
+requirement = "One command runs all local checks (`python3 scripts/check.py`, or the stack's own entry point named `check`: a Makefile or justfile target, a Taskfile task or a package.json script) and CI runs the same command"
+check = "Auto (command exists), Review (CI uses it and it runs every check)"
 
 [[control]]
 id = "BL-05"

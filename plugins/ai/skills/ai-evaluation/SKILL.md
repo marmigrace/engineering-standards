@@ -12,4 +12,4 @@ description: Plan or review an evaluation of AI prompts, agents or model-driven 
 5. Record the model and version, surface, relevant configuration, cases, outcomes and limitations.
 6. Report failures and unrun cases honestly. A model judge or evaluation score alone is not independent approval.
 
-See [agent harness](../../../docs/ai/agent-harness.md#measure-reliability-not-one-lucky-run) for pass^k.
+See [agent harness](https://marmigrace.github.io/engineering-standards/ai/agent-harness/#measure-reliability-not-one-lucky-run) for pass^k.

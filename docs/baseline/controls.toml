@@ -297,7 +297,7 @@ id = "BL-40"
 tier = "ai"
 title = "Evaluate before changing"
 requirement = "Success criteria and an evaluation set exist before prompts, models or tools change; results are recorded"
-check = "Review ([AI evaluation skill](https://github.com/marmigrace/engineering-standards/blob/main/.claude/skills/ai-evaluation/SKILL.md))"
+check = "Review ([AI evaluation skill](https://github.com/marmigrace/engineering-standards/blob/main/plugins/ai/skills/ai-evaluation/SKILL.md))"
 
 [[control]]
 id = "BL-41"

@@ -50,7 +50,7 @@ Use the [agent outline](https://github.com/marmigrace/engineering-standards/blob
 
 ## Share skills across repositories
 
-Give each skill one home and let other repositories load it from there, rather than copying it.
+Give each skill one home and let other repositories load it from there, rather than copying it. [Shared skills](shared-skills.md) applies this to repositories that follow this standard: the skill groups for each repository type, and how to turn them on, update them and check for drift.
 
 - **Claude Code plugins.** Publish the skills as plugins in a marketplace repository, then turn them on in each repository's `.claude/settings.json` with `extraKnownMarketplaces` and `enabledPlugins`. Nothing is copied. A private marketplace is cloned with the user's own git credentials, for example after `gh auth login` and `gh auth setup-git`, and Claude Code reads these settings only in a trusted folder ([hosting a marketplace](https://code.claude.com/docs/en/plugins/host-marketplace)).
 - **Pinned copies for other agents.** Assistants that do not read plugins need the files in the repository. Copy them with a tool that records the source and version in a lock file, such as the [skills CLI](https://github.com/vercel-labs/skills) and its `skills-lock.json`, and never edit the copy: fix the skill at its home and update. Add an offline check that hashes the copied files against the lock file, so CI catches drift without needing access to the source repository.

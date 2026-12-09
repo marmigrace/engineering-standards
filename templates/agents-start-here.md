@@ -17,3 +17,4 @@ Read [Start here](https://marmigrace.github.io/engineering-standards/start-here/
 4. **Check before you push.** Run `<CHECK COMMAND>`. CI runs the same command and the baseline check.
 5. **Pull request.** Draft PR into the default branch, fill in the template, one `Closes #n` line per issue. Never merge your own PR.
 6. **Reviews.** Review with the [review personas](https://marmigrace.github.io/engineering-standards/baseline/personas/), one independent reviewer per persona.
+7. **Skills.** The shared [skill groups](https://marmigrace.github.io/engineering-standards/ai/shared-skills/) for this repository's type are turned on in `.claude/settings.json`. Install them once per clone.

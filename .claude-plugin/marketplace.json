@@ -1,0 +1,21 @@
+{
+  "name": "engineering-standards",
+  "owner": {
+    "name": "marmigrace"
+  },
+  "metadata": {
+    "description": "Public skills for repositories that follow marmigrace/engineering-standards. Groups by repository type: docs/ai/shared-skills.md."
+  },
+  "plugins": [
+    {
+      "name": "core",
+      "source": "./plugins/core",
+      "description": "Every repository: intake, work-an-issue, review-panel and repo-sweep."
+    },
+    {
+      "name": "ai",
+      "source": "./plugins/ai",
+      "description": "AI and agent repositories: ai-evaluation and research-and-sourcing."
+    }
+  ]
+}

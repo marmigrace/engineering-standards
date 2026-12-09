@@ -16,13 +16,13 @@ A passing check is evidence only of what the check inspects. See [standards as c
 
 | Version | Status | Controls | Machine-readable |
 | --- | --- | --- | --- |
-| 2026.12 | Released | 58 | [controls.toml](controls.toml) |
+| 2026.12 | Released | 59 | [controls.toml](controls.toml) |
 
 ## At a glance
 
 | Tier | Applies to | Controls | Auto | Review | Setting |
 | --- | --- | --- | --- | --- | --- |
-| [Core](#core-every-repository) | Every repository | 23 | 17 | 12 | 3 |
+| [Core](#core-every-repository) | Every repository | 24 | 17 | 12 | 4 |
 | [Code](#code-repositories-with-executable-code) | Repositories with executable code | 11 | 1 | 11 | 1 |
 | [Cloud](#cloud-repositories-that-deploy-infrastructure) | Repositories that deploy infrastructure | 8 | 1 | 6 | 2 |
 | [AI](#ai-repositories-with-model-driven-features-or-agent-tooling) | Repositories with model-driven features or agent tooling | 13 | 3 | 9 | 1 |
@@ -57,6 +57,7 @@ A control can be checked more than one way, so the method columns can add up to 
 | [BL-54](#bl-54-licence-and-ai-disclosure) | Licence and AI disclosure | Review |
 | [BL-59](#bl-59-readme-structure) | README structure | Auto, Review |
 | [BL-60](#bl-60-standard-layout) | Standard layout | Auto, Review |
+| [BL-61](#bl-61-merged-branches-deleted) | Merged branches deleted | Setting |
 
 ### BL-01: Project README
 
@@ -195,6 +196,12 @@ The README follows the [README standard](../documentation/readme-standard.md): a
 The repository follows the [repository structure](../delivery/repository-structure.md) for its type (Code, Infrastructure as code, AI or agent, Documentation or notes, Legacy), and keeps each document in one source format.
 
 **Check:** Auto (one format per document), Review (layout for the type) · **Tier:** Core
+
+### BL-61: Merged branches deleted
+
+"Automatically delete head branches" is on, so a branch is deleted when its pull request merges; a branch with no open pull request and no commits beyond the default branch is deleted, and the branch name and tip SHA are recorded first so it can be restored.
+
+**Check:** Setting ([proposal](../reviews/2026-12-expert-review.md#settings-for-marmi-to-apply)) · **Tier:** Core
 
 ## Code: repositories with executable code
 

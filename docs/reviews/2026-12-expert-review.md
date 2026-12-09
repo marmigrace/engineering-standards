@@ -88,9 +88,10 @@ Fixed as a result: the zizmor hook now runs `--offline` (its online mode needs G
 
 ## Settings for Marmi to apply
 
-These change repository settings, so they were proposals only. All four were applied by the owner on 8 December 2026.
+These change repository settings, so they were proposals only. Items 1 to 4 were applied by the owner on 8 December 2026; item 5 is proposed.
 
 1. **Ruleset on `main`** (Settings → Rules → Rulesets): require a pull request (0 approvals, since this is a solo repository), require the `documentation` status check, block force pushes and deletion. Covers BL-13 and Scorecard Branch-Protection.
 2. **Dependabot alerts and security updates** (Settings → Code security): enable both. Covers BL-14.
 3. **Actions workflow permissions** (Settings → Actions → General): set the default `GITHUB_TOKEN` to read-only. If the allowed-actions policy offers "require actions to be pinned to a full-length commit SHA", enable it.
 4. **Template repository** (Settings → General): enable it if not already, as [starter setup](../delivery/starter-setup.md) describes.
+5. **Automatically delete head branches** (Settings → General → Pull Requests): tick it. Covers BL-61. Proposed on 9 December 2026, after a sweep found it off in 30 of 36 repositories.

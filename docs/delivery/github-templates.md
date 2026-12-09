@@ -6,7 +6,7 @@ These optional starters are inspired by [github-issue-templates](https://github.
 
 - [Bug report](https://github.com/marmigrace/engineering-standards/blob/main/.github/ISSUE_TEMPLATE/bug-report.yml): the behavior, reproduction steps, and relevant environment.
 - [Feature request](https://github.com/marmigrace/engineering-standards/blob/main/.github/ISSUE_TEMPLATE/feature-request.yml): the problem, desired outcome, and alternatives.
-- [Pull request](https://github.com/marmigrace/engineering-standards/blob/main/.github/PULL_REQUEST_TEMPLATE.md): a concise change summary, validation, and review context.
+- [Pull request](https://github.com/marmigrace/engineering-standards/blob/main/.github/PULL_REQUEST_TEMPLATE.md): a change summary, local validation, a short checklist (local checks, docs, Actions minutes, SHA-pinned actions, no secrets or employer names) and review notes.
 
 ## Use in another repository
 

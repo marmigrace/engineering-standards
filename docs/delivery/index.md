@@ -2,7 +2,7 @@
 
 Start projects well, collaborate through issues and pull requests, check standards automatically and deliver in customer environments.
 
-**Baseline controls:** [Core tier](../baseline/index.md#core-every-repository): BL-01 to BL-15
+**Baseline controls:** [Core tier](../baseline/index.md#core-every-repository): BL-01 to BL-19; [Code tier](../baseline/index.md#code-repositories-with-executable-code): BL-20, BL-21, BL-28 and BL-29
 
 <div class="grid cards" markdown>
 
@@ -35,6 +35,30 @@ Start projects well, collaborate through issues and pull requests, check standar
     ---
 
     Reusable starters and how to adapt them.
+
+-   :material-archive-outline: **[Repository lifecycle and legacy code](repository-lifecycle.md)**
+
+    ---
+
+    Active, Maintained, Frozen and Archived; triage before reviving; archive or delete.
+
+-   :material-code-tags: **[Language and runtime profiles](language-profiles.md)**
+
+    ---
+
+    Supported runtimes and one check command for TypeScript, Java, C++, shell, PowerShell and KQL.
+
+-   :material-test-tube: **[Testing strategy](testing-strategy.md)**
+
+    ---
+
+    Proportionate tests by repository type, diff coverage and flake-free end-to-end tests.
+
+-   :material-tag-outline: **[Releases and changelogs](releases-and-changelogs.md)**
+
+    ---
+
+    SemVer or CalVer, Keep a Changelog, immutable releases and signed tags.
 
 -   :material-rocket-launch-outline: **[Git tools and practices](git-tools.md)**
 

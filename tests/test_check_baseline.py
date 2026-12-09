@@ -226,5 +226,52 @@ class BaselineTests(unittest.TestCase):
         extra = {**same, "skills/demo/references/notes.md": "More\n"}
         self.assertEqual(self.rules(changes=extra), ["BL-48"])
 
+    def test_captures_dumps_and_build_output(self):
+        for name in ("logs/session.pcap", "fixtures/prod.sqlite", "media/clip.MP4", "app/__pycache__/m.pyc",
+                     "build/App.class", "bin/tool.exe"):
+            with self.subTest(name=name):
+                self.assertEqual(self.rules(changes={name: "x\n"}), ["BL-17"])
+
+    def test_large_files(self):
+        self.assertEqual(self.rules(changes={"data/big.csv": "x" * (10 * 1024 * 1024 + 1)}), ["BL-17"])
+        self.assertEqual(self.rules(changes={"data/small.csv": "a,b\n1,2\n"}), [])
+
+    def test_images_need_alt_text(self):
+        for line in ("![](hero.png)", "[![ ](badge.svg)](https://example.com)", '<img src="a.png" width="80">'):
+            with self.subTest(line=line):
+                self.assertEqual(self.rules(changes={"docs/page.md": f"# Page\n\n{line}\n"}), ["BL-18"])
+
+    def test_images_with_alt_text_or_in_code_pass(self):
+        text = (
+            "# Page\n\n![Architecture overview](arch.svg)\n"
+            '<img src="a.png" alt="">\n<img alt="Logo" src="b.png">\n'
+            "Use `![](x.png)` inline.\n\n```md\n![](example.png)\n```\n"
+        )
+        self.assertEqual(self.rules(changes={"docs/page.md": text}), [])
+
+    def test_container_base_images_and_user(self):
+        cases = {
+            "untagged": "FROM python\nUSER app\n",
+            "latest": "FROM registry.example.com:5000/team/app:latest\nUSER app\n",
+            "no user": "FROM python:3.13-slim\nRUN pip install .\n",
+            "root user": "FROM python:3.13-slim\nUSER root\n",
+            "user only in build stage": "FROM python:3.13 AS build\nUSER app\nFROM python:3.13-slim\nCOPY --from=build /a /a\n",
+        }
+        for label, text in cases.items():
+            with self.subTest(label=label):
+                self.assertEqual(self.rules(changes={"Dockerfile": text}), ["BL-27"])
+
+    def test_good_container_passes(self):
+        text = (
+            "# syntax=docker/dockerfile:1\n"
+            "ARG BASE=python:3.13-slim\n"
+            "FROM --platform=linux/amd64 python:3.13-slim@sha256:" + "b" * 64 + " AS build\n"
+            "RUN pip wheel . \\\n    -w /wheels\n"
+            "FROM ${BASE}\nFROM build AS test\n"
+            "FROM gcr.io/distroless/python3-debian12:nonroot\n"
+            "COPY --from=build /wheels /wheels\nUSER 65532:65532\n"
+        )
+        self.assertEqual(self.rules(changes={"app/Dockerfile.prod": text}), [])
+
 if __name__ == "__main__":
     unittest.main()

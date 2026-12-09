@@ -21,6 +21,7 @@ This is an index of public material used to build these guides, not an assertion
 | [GitHub Policy as Code](https://github.com/advanced-security/policy-as-code) | Policy checks over GitHub security findings | Optional security guidance; requires appropriate features and permissions. |
 | [AutoRest](https://github.com/Azure/autorest) | OpenAPI client generation | Deprecated; see its replacement guidance before selecting tooling or planning migration. |
 | [FINOS architecture as code](https://github.com/finos/architecture-as-code) and [The Open Group TOGAF](https://www.opengroup.org/togaf) | Machine-readable architecture and an enterprise architecture framework | [Architecture guidance](architecture/architecture-as-code.md); tools and formal framework adoption remain project choices. |
+| Gemini research report on 17 standards gaps (December 2026, not published) and the primary sources each guide lists | Starting points for sensitive data, lifecycle, threat modelling, Azure security, language profiles, testing, RAG, AI gateways, agents, licensing, containers, observability, data contracts, events, recovery, releases and generated documents | Research input, not authority: claims were checked against primary sources on 2026-12-09 and each guide cites those sources. Unverified figures (prices, quotas, dates) were dropped or replaced with a pointer to the provider's current page. |
 
 For source-specific references, see the linked guides. Recheck external facts and product capabilities when making a decision; links and platform behaviour can change.
 

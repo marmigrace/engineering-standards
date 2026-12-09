@@ -2,7 +2,7 @@
 
 Build model-driven features and agent tooling that are grounded, permissioned and evaluated before they change.
 
-**Baseline controls:** [AI tier](../baseline/index.md#ai-repositories-with-model-driven-features-or-agent-tooling): BL-40 to BL-48
+**Baseline controls:** [AI tier](../baseline/index.md#ai-repositories-with-model-driven-features-or-agent-tooling): BL-40 to BL-49 and BL-55 to BL-57
 
 <div class="grid cards" markdown>
 
@@ -23,6 +23,30 @@ Build model-driven features and agent tooling that are grounded, permissioned an
     ---
 
     Verify before a pull request, measure reliability with pass^k and check agent configuration.
+
+-   :material-robot-outline: **[Retrieval-augmented generation](rag.md)**
+
+    ---
+
+    Hybrid retrieval, permission filters before ranking, poisoning defences and separate evaluation.
+
+-   :material-robot-outline: **[AI gateways and guardrails](ai-gateway-and-guardrails.md)**
+
+    ---
+
+    One controlled path to models, layered guardrails, prompt logging and spend caps.
+
+-   :material-robot-outline: **[Production agents](production-agents.md)**
+
+    ---
+
+    Simplest pattern first, bounded runs, idempotent tools and human approval for irreversible actions.
+
+-   :material-robot-outline: **[AI content, licensing and governance](ai-content-and-licensing.md)**
+
+    ---
+
+    Licences, AI disclosure, Australian fair dealing and a one-page system card.
 
 -   :material-robot-outline: **[Technology value and AI value](technology-and-ai-value.md)**
 

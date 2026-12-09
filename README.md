@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/engineering-standards-dark.svg">
-  <img src="assets/readme/engineering-standards.svg" width="100%" alt="Engineering Standards: practical guidance for software, AI, architecture and delivery. Read the relevant guide, adapt it to project context, and verify what the evidence supports.">
+  <img src="assets/readme/engineering-standards.svg" width="100%" alt="Engineering Standards: practical, cited guidance for software, AI, architecture and delivery. Copy the baseline kit into a repository, adapt it, and run python3 scripts/check.py, which checks sources, secrets, decisions and plain writing before a person reviews.">
 </picture>
 
 <h1 align="center">Engineering Standards</h1>
@@ -88,3 +88,11 @@ Write guidance so someone can act on it: state the expectation, explain importan
 Guides live in `docs/<discipline>/` and appear on the site through the `nav` in [mkdocs.yml](mkdocs.yml). To change a baseline control, edit [controls.toml](docs/baseline/controls.toml), run `python3 scripts/build_baseline.py` and record the change in [baseline releases](docs/baseline/releases.md).
 
 Run the [local standards checks](docs/delivery/standards-as-code.md) before publishing changes to this repository. To preview the site, run `pip install --require-hashes -r requirements-docs.txt`, then `mkdocs serve`.
+
+## Licence
+
+Released under the [MIT Licence](LICENSE). Copy it, adapt it, and keep the credit.
+
+---
+
+<p align="center"><a href="https://github.com/marmigrace"><img src="assets/readme/avatar.png" width="64" height="64" alt="Marmi's avatar"></a><br><sub>Built by <a href="https://github.com/marmigrace">Marmi</a>.</sub></p>

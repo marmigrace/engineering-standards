@@ -21,7 +21,7 @@ This template provides shared guidance, issue and pull request templates, README
 
 ## Agent entry points
 
-`AGENTS.md` holds shared working instructions. `CLAUDE.md` points Claude to them, and `.github/copilot-instructions.md` does the same for supported Copilot surfaces. Use [Skills and agents](../ai/skills-and-agents.md) and its [skill](https://github.com/marmigrace/engineering-standards/blob/main/templates/skill-template.md) and [agent](https://github.com/marmigrace/engineering-standards/blob/main/templates/agent-template.md) outlines when adding reusable guidance. The `.claude/skills/` directory contains optional, task-specific skills for Claude Code and compatible Copilot surfaces. Availability and loading vary by tool and configuration, so verify them in the target environment.
+`AGENTS.md` holds shared working instructions. `CLAUDE.md` points Claude to them, and `.github/copilot-instructions.md` does the same for supported Copilot surfaces. Use [Skills and agents](../ai/skills-and-agents.md) and its [skill](https://github.com/marmigrace/engineering-standards/blob/main/templates/skill-template.md) and [agent](https://github.com/marmigrace/engineering-standards/blob/main/templates/agent-template.md) outlines when adding reusable guidance. Shared skills load as Claude Code plugins; [shared skills](../ai/shared-skills.md) lists the groups for each repository type. Availability and loading vary by tool and configuration, so verify them in the target environment.
 
 ## Keeping projects current
 

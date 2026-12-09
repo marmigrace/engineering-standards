@@ -1,0 +1,10 @@
+{
+  "name": "ai",
+  "version": "1.0.0",
+  "description": "Skills for AI and agent repositories: AI evaluation, and research with verifiable sources.",
+  "author": {
+    "name": "marmigrace"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/marmigrace/engineering-standards"
+}

@@ -30,6 +30,7 @@ Work from the board, one issue at a time.
 - **Code:** use the profile for each language in the repository: Python in [starter setup](delivery/starter-setup.md), and TypeScript, JavaScript, Java, C++, Bash, PowerShell and KQL in [language and runtime profiles](delivery/language-profiles.md).
 - **Infrastructure:** Terraform and Terragrunt follow the [Terraform and Terragrunt code standard](cloud/terraform-terragrunt-standard.md).
 - **AI, agents and skills:** [AI development](ai/ai-development.md), [skills and agents](ai/skills-and-agents.md) and [agent harness](ai/agent-harness.md).
+- **Shared skills:** turn on the [skill groups](ai/shared-skills.md) for the repository's type in `.claude/settings.json`. The `intake`, `work-an-issue`, `review-panel` and `repo-sweep` skills named on this page come from the core group.
 - **Folders and README:** put files where the [repository structure](delivery/repository-structure.md) for the repository's type says, and keep the README to the [README standard](documentation/readme-standard.md).
 - **Writing:** [writing and documentation](documentation/writing-and-documentation.md). Australian English unless the project chooses otherwise.
 
@@ -67,4 +68,6 @@ Read [Start here](https://marmigrace.github.io/engineering-standards/start-here/
 3. **Names, code and folders.** Follow [naming](https://marmigrace.github.io/engineering-standards/delivery/naming-and-versioning/), the [language profiles](https://marmigrace.github.io/engineering-standards/delivery/language-profiles/) for <LANGUAGES>, and the [repository structure](https://marmigrace.github.io/engineering-standards/delivery/repository-structure/) for a <REPOSITORY TYPE> repository.
 4. **Check before you push.** Run `<CHECK COMMAND>`. CI runs the same command and the baseline check.
 5. **Pull request.** Draft PR into the default branch, fill in the template, one `Closes #n` line per issue. Never merge your own PR.
+6. **Reviews.** Review with the [review personas](https://marmigrace.github.io/engineering-standards/baseline/personas/), one independent reviewer per persona.
+7. **Skills.** The shared [skill groups](https://marmigrace.github.io/engineering-standards/ai/shared-skills/) for this repository's type are turned on in `.claude/settings.json`. Install them once per clone.
 ```

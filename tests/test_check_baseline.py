@@ -247,6 +247,34 @@ class BaselineTests(unittest.TestCase):
         extra = {**same, "skills/demo/references/notes.md": "More\n"}
         self.assertEqual(self.rules(changes=extra), ["BL-48"])
 
+    def test_plugin_skills(self):
+        skill = "---\nname: demo\ndescription: Demo skill.\n---\n"
+        market = '{"name": "m", "plugins": [{"name": "core", "source": "./plugins/core"}]}'
+        manifest = '{"name": "core", "version": "1.0.0"}'
+        good = {".claude-plugin/marketplace.json": market, "plugins/core/.claude-plugin/plugin.json": manifest,
+                "plugins/core/skills/demo/SKILL.md": skill}
+        self.assertEqual(self.rules(changes=good), [])
+        self.assertEqual(self.rules(changes={**good, "plugins/core/skills/demo/SKILL.md": "# Demo\n"}), ["BL-48"])
+        other = {**good, "plugins/extra/skills/demo/SKILL.md": skill + "Different.\n"}
+        self.assertEqual(self.rules(changes=other), [])  # two plugins may each ship a skill called demo
+        copy = {**good, ".claude/skills/demo/SKILL.md": skill + "Old step.\n"}
+        self.assertEqual(self.rules(changes=copy), ["BL-48"])
+
+    def test_marketplace_plugins_need_a_versioned_manifest(self):
+        market = '{"name": "m", "plugins": [{"name": "core", "source": "./plugins/core"}, ' \
+                 '{"name": "far", "source": {"source": "github", "repo": "o/r"}}]}'
+        base = {".claude-plugin/marketplace.json": market}
+        cases = {
+            "missing manifest": {},
+            "no version": {"plugins/core/.claude-plugin/plugin.json": '{"name": "core"}'},
+            "wrong name": {"plugins/core/.claude-plugin/plugin.json": '{"name": "other", "version": "1"}'},
+            "bad json": {"plugins/core/.claude-plugin/plugin.json": "{"},
+        }
+        for label, extra in cases.items():
+            with self.subTest(label=label):
+                self.assertEqual(self.rules(changes={**base, **extra}), ["BL-48"])
+        self.assertEqual(self.rules(changes={".claude-plugin/marketplace.json": "[]"}), ["BL-48"])
+
     def test_captures_dumps_and_build_output(self):
         for name in ("logs/session.pcap", "fixtures/prod.sqlite", "media/clip.MP4", "app/__pycache__/m.pyc",
                      "build/App.class", "bin/tool.exe"):

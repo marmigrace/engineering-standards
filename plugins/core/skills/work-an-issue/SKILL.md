@@ -30,12 +30,12 @@ There is an open issue to deliver: one you were given, or the next one labelled 
 5. Stay inside **Touches** and **Not in scope**. Note anything else you find as a new intake request, not as an extra change.
 6. Follow the [naming](https://marmigrace.github.io/engineering-standards/delivery/naming-and-versioning/) and [language profiles](https://marmigrace.github.io/engineering-standards/delivery/language-profiles/), and put files where the [repository structure](https://marmigrace.github.io/engineering-standards/delivery/repository-structure/) says.
 7. Run the check command named in `AGENTS.md`, usually `python3 scripts/check.py`. Fix what fails and run it again.
-8. Open a draft pull request into the default branch. Fill in the template, put one `Closes #n` line per issue, and say what you ran and what it showed.
+8. Open a draft pull request into the default branch. Fill in the template and put one `Closes #n` line per issue. Say what you ran and what it showed.
 9. Mark it ready when the checks pass. A person reviews and merges.
 
 ## Output
 
-A draft pull request link, the commands you ran with their results, and any intake requests you noted.
+A draft pull request link, the commands you ran with their results and any intake requests you noted.
 
 ## Checks and stop conditions
 

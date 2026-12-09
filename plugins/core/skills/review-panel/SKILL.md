@@ -14,7 +14,7 @@ Someone asks for a review of a pull request, a document, a design, a standard or
 ## Do not use when
 
 - The job is to make the change. Use `work-an-issue`.
-- The material holds secrets you would have to repeat to review it. Report where they are, not what they are, and stop.
+- The material holds secrets you would have to repeat to review it. Report where they are, not what they are. Then stop.
 
 ## Inputs
 
@@ -24,10 +24,10 @@ Someone asks for a review of a pull request, a document, a design, a standard or
 
 ## Procedure
 
-1. Pick the personas that fit. The fact-checker (`FACT`) and consistency auditor (`CON`) fit almost everything; add security, cloud, AI, reliability, writing or licensing personas where the material touches them.
+1. Pick the personas that fit. The fact-checker (`FACT`) and consistency auditor (`CON`) fit almost everything. Add security, cloud, AI, reliability, writing or licensing personas where the material touches them.
 2. Fill in the [review panel brief](https://github.com/marmigrace/engineering-standards/blob/main/templates/review-panel-brief.md) once per persona. Do not add what you expect them to find.
 3. Run each persona in a fresh context, read only, where your tool allows it. Otherwise review one persona at a time and finish each before starting the next.
-4. Merge the findings. Drop duplicates, keep the best-evidenced version, and sort by severity.
+4. Merge the findings. Drop duplicates, keep the best-evidenced version and sort by severity.
 5. Check each Error-type finding yourself before you report it, and mark anything you could not confirm.
 
 ## Output

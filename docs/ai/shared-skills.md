@@ -1,6 +1,6 @@
 # Shared skills
 
-Each skill has one home. Repositories load skills from that home as Claude Code plugins rather than keeping copies. This page says which skill groups a repository turns on for its type, how to turn them on, and how to keep them current. The reasoning is in [skills and agents](skills-and-agents.md#share-skills-across-repositories).
+Each skill has one home. Repositories load skills from that home as Claude Code plugins rather than keeping copies. This page says which skill groups a repository turns on for its type, how to turn them on and how to keep them current. The reasoning is in [skills and agents](skills-and-agents.md#share-skills-across-repositories).
 
 ## Where the skills live
 
@@ -21,12 +21,12 @@ Every repository that is still worked on turns on the core group. Optional group
 | --- | --- | --- |
 | Every type, level 1 or higher | Core | `core@engineering-standards` |
 | AI or agent | Core, AI | `core@engineering-standards`, `ai@engineering-standards` |
-| Infrastructure as code | Core, IaC | `core@engineering-standards`; IaC skills come from the private layer |
-| Documentation or notes | Core, Docs | `core@engineering-standards`; writing skills come from the private layer |
+| Infrastructure as code | Core, IaC | `core@engineering-standards`. IaC skills come from the private layer |
+| Documentation or notes | Core, Docs | `core@engineering-standards`. Writing skills come from the private layer |
 | Code | Core | `core@engineering-standards` |
 | Legacy, Frozen or Archived (level 0) | None | Nothing. Add the core group when the repository is revived |
 
-The core group also covers writing. Where a private layer exists, its core group adds the writing skills, and every repository with prose turns them on.
+The core group also covers writing. Where a private layer exists, its core group adds the writing skills. Every repository with prose turns them on.
 
 A public repository names only this marketplace in its settings. People who also use a private layer turn its plugins on for themselves at user scope.
 

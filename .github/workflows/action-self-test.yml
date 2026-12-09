@@ -1,0 +1,82 @@
+name: Action self-test
+
+on:
+  push:
+    paths:
+      - action.yml
+      - scripts/check_baseline.py
+      - scripts/baseline_report.py
+      - docs/baseline/controls.toml
+      - .github/workflows/action-self-test.yml
+  pull_request:
+    paths:
+      - action.yml
+      - scripts/check_baseline.py
+      - scripts/baseline_report.py
+      - docs/baseline/controls.toml
+      - .github/workflows/action-self-test.yml
+
+permissions:
+  contents: read
+
+jobs:
+  self-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: This repository meets the baseline
+        id: good
+        uses: ./
+        with:
+          tiers: all
+
+      - name: Make a repository that breaks the baseline
+        shell: bash
+        run: |
+          bad="$RUNNER_TEMP/bad-repo"
+          mkdir -p "$bad/.github/workflows"
+          git init -q "$bad"
+          printf '# Bad\n' > "$bad/README.md"
+          printf 'on: push\njobs:\n  t:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n' \
+            > "$bad/.github/workflows/ci.yml"
+          echo "BAD_REPO=$bad" >> "$GITHUB_ENV"
+
+      - name: Report only
+        id: report
+        uses: ./
+        with:
+          path: ${{ env.BAD_REPO }}
+          fail-on-findings: "false"
+
+      - name: Fail on findings
+        id: strict
+        continue-on-error: true
+        uses: ./
+        with:
+          path: ${{ env.BAD_REPO }}
+
+      - name: Check the outputs
+        shell: bash
+        env:
+          GOOD_RESULT: ${{ steps.good.outputs.result }}
+          GOOD_TIERS: ${{ steps.good.outputs.tiers }}
+          BAD_RESULT: ${{ steps.report.outputs.result }}
+          BAD_FINDINGS: ${{ steps.report.outputs.findings }}
+          STRICT_OUTCOME: ${{ steps.strict.outcome }}
+          STRICT_RESULT: ${{ steps.strict.outputs.result }}
+        run: |
+          set -x
+          test "$GOOD_RESULT" = pass
+          test "$GOOD_TIERS" = core,code,cloud,ai,ops
+          test "$BAD_RESULT" = fail
+          test "$BAD_FINDINGS" -ge 5
+          test "$STRICT_OUTCOME" = failure
+          test "$STRICT_RESULT" = fail

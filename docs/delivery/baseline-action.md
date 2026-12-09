@@ -1,0 +1,104 @@
+# Baseline GitHub Action
+
+Check any repository against the [repository baseline](../baseline/index.md) in its own CI, with one step. The action runs the same deterministic checker as `python3 scripts/check.py` in this repository, so a local run and a CI run give the same answer.
+
+It reports:
+
+- **Error annotations** on the file and line of each finding, shown on the pull request.
+- **A job summary** with a table of findings and a checklist of the Review and Setting controls a person still needs to confirm for the tiers you chose.
+- **Step outputs** (`result`, `findings`, `exceptions`, `tiers`) for later steps.
+
+It needs only Git and the runner. It sets up its own Python with a pinned `actions/setup-python` and leaves the caller's Python untouched. It makes no network calls, needs no token beyond read access to the checked-out code and sends nothing anywhere.
+
+## Use it
+
+Add a workflow such as `.github/workflows/baseline.yml` to the repository you want to check:
+
+```yaml
+name: Baseline
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: marmigrace/engineering-standards@<full-commit-sha> # baseline-2026.12
+        with:
+          tiers: core,code
+```
+
+Replace `<full-commit-sha>` with the commit of the release you adopt. The baseline itself requires every action to be pinned to a full commit SHA ([BL-08](../baseline/index.md#bl-08-actions-pinned-to-shas)), so a tag or branch reference would fail its own check. Dependabot's `github-actions` updates ([BL-10](../baseline/index.md#bl-10-automated-dependency-updates)) then propose new SHAs for you.
+
+To make the check required, add the job's name to the default branch's ruleset ([BL-13](../baseline/index.md#bl-13-protected-default-branch)).
+
+## Inputs
+
+| Input | Default | Meaning |
+| --- | --- | --- |
+| `tiers` | `core` | Comma-separated tiers: `core`, `code`, `cloud`, `ai`, `ops`, or `all`. Tier names such as `Operations` also work. Core is always included because it applies to every repository. |
+| `exceptions-file` | `.github/baseline-exceptions.txt` | Exceptions, relative to the repository root, one `BL-NN: reason` per line. An exception without a reason is itself a finding. |
+| `path` | `.` | A directory inside the checked-out repository. |
+| `fail-on-findings` | `true` | Set to `false` to report without failing, for example while a repository adopts the baseline. |
+
+## Outputs
+
+| Output | Value |
+| --- | --- |
+| `result` | `pass` or `fail` |
+| `findings` | Number of findings |
+| `exceptions` | Comma-separated IDs of documented exceptions |
+| `tiers` | Tiers that were checked, for example `core,code` |
+
+## What it checks
+
+The automated controls today are all in the Core tier, BL-01 to BL-12. Choosing more tiers adds their Review and Setting controls to the job summary as a checklist; it does not pretend to check them. A passing run is evidence only of what the [baseline check](standards-as-code.md) covers.
+
+The supply-chain controls among them:
+
+| Control | Check |
+| --- | --- |
+| [BL-07](../baseline/index.md#bl-07-read-only-workflow-token) | Every workflow has a top-level `permissions` block that grants no write access. |
+| [BL-08](../baseline/index.md#bl-08-actions-pinned-to-shas) | Every `uses:` in workflows and in `action.yml` files is pinned to a full commit SHA, and containers to a digest. |
+| [BL-09](../baseline/index.md#bl-09-no-risky-workflow-triggers) | No `pull_request_target` or `workflow_run` trigger without a documented exception. |
+| [BL-10](../baseline/index.md#bl-10-automated-dependency-updates) | Dependabot or Renovate is configured, and Dependabot updates `github-actions`. |
+
+## Go further on supply chain
+
+These are optional. They add depth the baseline check does not try to cover, and each one is free for public repositories.
+
+- **Workflow linting with [zizmor](https://docs.zizmor.sh/).** It finds template injection, credential persistence, excessive permissions and other workflow risks ([BL-22](../baseline/index.md#bl-22-static-analysis)). Run it locally with `pipx run zizmor .github/workflows/`, or in CI with [`zizmorcore/zizmor-action`](https://github.com/zizmorcore/zizmor-action) (v0.9.2 is commit `1b4550e929643b8b26a62303c6bd64814271a4f1`).
+- **[OpenSSF Scorecard](https://github.com/ossf/scorecard).** It scores branch protection, pinning, token permissions and more, and can publish a badge. Use [`ossf/scorecard-action`](https://github.com/ossf/scorecard-action) (v2.6.0 is commit `23f22cd43608bae7a1f1fa2603d7314dee9538a5`) in its own workflow, which needs `id-token: write` and `security-events: write` at job level only.
+- **Artifact attestations.** If the repository releases build outputs, [`actions/attest-build-provenance`](https://github.com/actions/attest-build-provenance) records where they were built ([BL-25](../baseline/index.md#bl-25-build-provenance)).
+- **Cooldown for updates.** Dependabot's `cooldown` setting waits before adopting a new release, as this repository's [dependabot.yml](https://github.com/marmigrace/engineering-standards/blob/main/.github/dependabot.yml) does.
+
+Resolve a tag to its commit before you pin it: `git ls-remote https://github.com/OWNER/REPO 'refs/tags/TAG*'` shows the tag, and for an annotated tag the `^{}` line is the commit.
+
+## Run it locally
+
+The action's entry point runs anywhere with Python 3.11 or later and Git:
+
+```sh
+python3 scripts/baseline_report.py --path ../other-repo --tiers core,code
+```
+
+Outside GitHub Actions it prints plain lines instead of annotations and writes no summary. `--no-fail` reports without failing.
+
+## How it is tested
+
+- Unit tests in `tests/test_baseline_report.py` and `tests/test_check_baseline.py` cover tier selection, annotations, the summary, outputs, exceptions and bad input, with a failing case for each rule.
+- The [self-test workflow](https://github.com/marmigrace/engineering-standards/blob/main/.github/workflows/action-self-test.yml) runs the action from this repository on Linux, macOS and Windows: once on this repository (must pass on every tier) and twice on a deliberately broken repository (must report findings, and must fail when `fail-on-findings` is on).
+
+## Releases and the Marketplace
+
+The action is versioned with the baseline: a release tag `baseline-YYYY.MM` ([baseline releases](../baseline/releases.md)) is also the action version. The repository owner creates tags and releases, and decides whether to list the action in the GitHub Marketplace. Marketplace listing needs a public repository with one `action.yml` at its root and a unique action name, and the owner must accept the Marketplace developer agreement ([GitHub Docs](https://docs.github.com/en/actions/how-tos/create-and-publish-actions/publish-in-github-marketplace)).

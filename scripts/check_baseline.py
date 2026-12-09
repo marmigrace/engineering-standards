@@ -4,15 +4,16 @@ The baseline: https://github.com/marmigrace/engineering-standards/blob/main/docs
 
 Dependency-free (Python 3.9+ and Git). Run from anywhere inside the repository:
 
-    python3 scripts/check_baseline.py
+    python3 scripts/check_baseline.py [PATH] [--exceptions FILE]
 
-Exceptions: list them in .github/baseline-exceptions.txt, one per line, as
-"BL-NN: reason". A line without a reason is itself an error.
+Exceptions: list them in .github/baseline-exceptions.txt (or FILE, relative to
+the repository root), one per line, as "BL-NN: reason". A line without a reason
+is itself an error.
 """
 
+import argparse
 import re
 import subprocess
-import sys
 from pathlib import Path
 
 MAX_SCAN_BYTES = 1_000_000
@@ -56,6 +57,26 @@ def strip_comment(line):
 
 def workflows(root, files):
     return [f for f in files if re.match(r"^\.github/workflows/[^/]+\.ya?ml$", f)]
+
+
+def action_metadata(root, files):
+    """action.yml files of actions defined in the repository (their steps can call other actions)."""
+    return [f for f in files if re.search(r"(^|/)action\.ya?ml$", f)]
+
+
+def unpinned_uses(name, lines):
+    for number, line in enumerate(lines, 1):
+        match = USES.match(line)
+        if not match:
+            continue
+        ref = match.group(1)
+        if ref.startswith("./"):
+            continue
+        if ref.startswith("docker://"):
+            if "@sha256:" not in ref:
+                yield "BL-08", f"{name}:{number}", f"container not pinned to a digest: {ref}"
+        elif not SHA_PIN.search(ref):
+            yield "BL-08", f"{name}:{number}", f"action not pinned to a full commit SHA: {ref}"
 
 
 def first_existing(root, *candidates):
@@ -124,20 +145,13 @@ def check_workflows(root, files):
                 block.append(strip_comment(line))
             if any(re.search(r"(^|:\s*)write(-all)?\s*$", item.strip()) for item in block):
                 yield "BL-07", f"{name}:{start + 1}", "top-level permissions grant write; grant it per job instead"
+        yield from unpinned_uses(name, lines)
         for number, line in enumerate(lines, 1):
-            match = USES.match(line)
-            if match:
-                ref = match.group(1)
-                if ref.startswith("./"):
-                    continue
-                if ref.startswith("docker://"):
-                    if "@sha256:" not in ref:
-                        yield "BL-08", f"{name}:{number}", f"container not pinned to a digest: {ref}"
-                elif not SHA_PIN.search(ref):
-                    yield "BL-08", f"{name}:{number}", f"action not pinned to a full commit SHA: {ref}"
             trigger = RISKY_TRIGGER.search(strip_comment(line))
             if trigger:
                 yield "BL-09", f"{name}:{number}", f"uses {trigger.group(1)}; document an exception if it is needed"
+    for name in action_metadata(root, files):
+        yield from unpinned_uses(name, (root / name).read_text(encoding="utf-8").splitlines())
 
 
 def check_config(root, files):
@@ -161,8 +175,8 @@ def check_config(root, files):
 CHECKS = (check_documents, check_gitignore, check_secrets, check_workflows, check_config)
 
 
-def load_exceptions(root):
-    path = root / EXCEPTIONS_FILE
+def load_exceptions(root, exceptions_file=EXCEPTIONS_FILE):
+    path = root / exceptions_file
     exceptions, errors = set(), []
     if path.is_file():
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -171,25 +185,32 @@ def load_exceptions(root):
                 continue
             match = EXCEPTION_LINE.match(line)
             if not match or not match.group(2).strip():
-                errors.append(("BL-00", f"{EXCEPTIONS_FILE}:{number}", "exception needs the form 'BL-NN: reason'"))
+                errors.append(("BL-00", f"{exceptions_file}:{number}", "exception needs the form 'BL-NN: reason'"))
             else:
                 exceptions.add(match.group(1))
     return exceptions, errors
 
 
-def findings(root):
+def findings(root, exceptions_file=EXCEPTIONS_FILE):
     files = repo_files(root)
-    exceptions, results = load_exceptions(root)
+    exceptions, results = load_exceptions(root, exceptions_file)
     for check in CHECKS:
         results.extend(f for f in check(root, files) if f[0] not in exceptions)
     return results, exceptions
 
 
+def repository_root(start):
+    top = git(start, "rev-parse", "--show-toplevel").stdout.strip()
+    return Path(top) if top else start.resolve()
+
+
 def main(argv=None):
-    argv = sys.argv[1:] if argv is None else argv
-    start = Path(argv[0]) if argv else Path.cwd()
-    root = Path(git(start, "rev-parse", "--show-toplevel").stdout.strip() or start)
-    results, exceptions = findings(root)
+    parser = argparse.ArgumentParser(description="Check a repository against the automated baseline items.")
+    parser.add_argument("path", nargs="?", default=".", help="any directory inside the repository")
+    parser.add_argument("--exceptions", default=EXCEPTIONS_FILE, help="exceptions file, relative to the root")
+    args = parser.parse_args(argv)
+    root = repository_root(Path(args.path))
+    results, exceptions = findings(root, args.exceptions)
     for rule, where, message in results:
         print(f"{rule} {where}: {message}")
     if exceptions:

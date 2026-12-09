@@ -110,6 +110,7 @@ nav:
       - delivery/index.md
       - delivery/starter-setup.md
       - delivery/standards-as-code.md
+      - delivery/baseline-action.md
       - delivery/development-workflow.md
       - delivery/github-templates.md
       - delivery/git-tools.md

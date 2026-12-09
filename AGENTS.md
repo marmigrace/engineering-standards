@@ -21,6 +21,14 @@ Read [Start here](docs/start-here.md) first: intake, one ready issue at a time, 
 
 For AI features, follow [AI development and agents](docs/ai/ai-development.md). For new projects, complete [starter setup](docs/delivery/starter-setup.md) and document verified project commands.
 
+## Commands
+
+- Setup: `pip install --require-hashes -r requirements-docs.txt` (only to preview the site; the checks need Python 3.11+ and Git)
+- Check: `python3 scripts/check.py`
+- Test: `python3 -m unittest discover -s tests`
+
+Do not change a released baseline version, the IDs in `docs/baseline/controls.toml` or `action.yml` inputs without the owner's approval.
+
 ## Checks
 
 Run `python3 scripts/check.py` before pushing. It runs the Markdown link check, the [repository baseline](docs/baseline/index.md) check, the baseline page freshness check and the unit tests; CI runs the same command. Guides live in `docs/<discipline>/` and must be added to the `nav` in `mkdocs.yml`; the baseline page is generated from `docs/baseline/controls.toml` by `python3 scripts/build_baseline.py`. Projects generated from this template add their own verified build, test and lint commands to `scripts/check.py`.

@@ -6,7 +6,7 @@ Every repository has the same core layout, plus a small set of folders for its t
 
 ## Pick the repository type
 
-Each repository is one of five types. State the type in the `AGENTS.md` Start here block (`Repository type: Code`), and use the matching tiers in the [baseline Action](baseline-action.md).
+Each repository is one of five types. State the type and [conformance level](#conformance-levels) under Project facts in `AGENTS.md` (`Repository type: Code, level 1`), and use the matching tiers in the [baseline Action](baseline-action.md).
 
 | Type | What it holds | Baseline tiers |
 | --- | --- | --- |
@@ -17,6 +17,31 @@ Each repository is one of five types. State the type in the `AGENTS.md` Start he
 | **Legacy** | Code kept for reference: lifecycle Frozen or Archived | Core |
 
 A repository that is two types, such as an AI service with its own infrastructure, uses both layouts side by side: `src/`, `evals/` and `infra/` can sit together.
+
+## Conformance levels
+
+The layouts below are the target. How far a repository must go depends on its lifecycle state, so a legacy repository gets the same outer shell at once and modernises only when someone works on it.
+
+| Level | Applies to | Must have | Typical effort |
+| --- | --- | --- | --- |
+| **0: Retired** | Frozen or Archived | The [legacy minimum](#legacy-frozen-or-archived): status line with date, `SECURITY.md`, `AGENTS.md`, `.gitignore`, the check command, and no build output, secrets, real data or scheduled workflows. Archived repositories also use GitHub's archive setting. | Under an hour |
+| **1: Standard shell** | Every Active or Maintained repository, old or new | The [common core](#the-common-core-every-repository), the [entry-point contract](#entry-point-contract), `AGENTS.md` with its do-not-touch list, a clean Core baseline report, and a README that passes BL-19 and BL-59. | Two to four hours |
+| **2: Modernising** | A legacy repository revived for new work | Level 1, plus characterisation tests around the entry points before any change to behaviour, a reproducible build (dev container or container), [diff coverage](testing-strategy.md) of at least 75% on changed lines, upgrades in their own pull requests, and new capability built beside the old code ([Strangler Fig](repository-lifecycle.md#modernise-in-small-reversible-steps)). | Ongoing, per issue |
+| **3: Golden path** | New repositories | The full layout for the type from the first commit, created from this [template repository](starter-setup.md), with contracts (BL-58), a threat model (BL-26) and, for AI, a system card (BL-49) before anyone else relies on it. | Built in |
+
+A repository records its level beside its type in `AGENTS.md`. Moving up a level is ordinary issue work; moving down (Active to Frozen) is a lifecycle change and follows [repository lifecycle](repository-lifecycle.md).
+
+## Entry-point contract
+
+Every repository at level 1 or above answers the same three questions, whatever its language or age. `AGENTS.md` lists the commands under **Commands** and the README shows them under Getting started and Checks.
+
+| Command | What it does | Default |
+| --- | --- | --- |
+| **Setup** | Installs dependencies and local hooks on a clean machine | The stack's own command (`uv sync`, `npm ci`, `mvn -q verify -DskipTests`) or `scripts/setup.sh`; say "none" for a documentation repository |
+| **Check** | Everything CI runs: format, lint, type check, tests, scanners and the baseline | `python3 scripts/check.py` ([BL-04](../baseline/index.md#bl-04-one-check-command)) |
+| **Test** | The fast test suite alone, for the edit-test loop | `pytest -q`, `npm test`, `mvn -q test`; the check command runs it too |
+
+A `Makefile` with `setup`, `check` and `test` targets is a fine wrapper where `make` is available, but it is not required: `scripts/check.py` already runs the same way on Linux, macOS and Windows, and CI calls the same command. Agents run the check command before they push and say what it showed.
 
 ## The common core: every repository
 
@@ -57,6 +82,8 @@ Rules for the core:
 - **One source per document.** Keep each document in one format. `docs/status.md` beside `docs/status.rst` or `docs/status.txt` drifts within weeks; keep the Markdown and generate other formats in CI or at release. Checked automatically by BL-60.
 - **Names are lowercase kebab-case** for folders and documents (`docs/runbooks/restore-database.md`), except the conventional upper-case root files above. See [naming and versioning](naming-and-versioning.md).
 - **The root stays short.** Root holds the files above, the package manifest and lock file, and tool configuration that must live there. Scripts go in `scripts/`, images in `assets/`, notes in `docs/`. If the root lists more than about 25 entries, something belongs in a folder.
+- **Agent instructions stay short.** `AGENTS.md` is under 150 lines (BL-03 checks this) and holds the Start here block, the commands, the do-not-touch list and project facts. Rules for one part of the code go next to it: a nested `AGENTS.md` in that folder, or `.github/instructions/<name>.instructions.md` with an `applyTo` pattern for Copilot. `CLAUDE.md` and `.github/copilot-instructions.md` only point to `AGENTS.md`.
+- **Do not touch without approval.** `AGENTS.md` lists the paths an agent must not change without a person's explicit approval: authentication and authorisation, cryptography, database migrations, billing, identity and network policy, generated or vendored code. Where the tool supports it, enforce the list with deny rules or hooks ([BL-44](../baseline/index.md#bl-44-enforced-agent-rules)). Agents add no new third-party dependency without approval.
 - **Nothing generated or private is committed:** no `node_modules/`, `target/`, `dist/`, `.next/`, `__pycache__/`, IDE folders such as `.idea/`, logs, captures or `.env` files (BL-05, BL-17).
 
 ## Code: library, service or app
@@ -141,6 +168,18 @@ Do not restructure a legacy repository for the sake of the layout: moving files 
 - **Must not have:** committed build output, captures, logs or real data (BL-17, BL-53), credentials or internal addresses in configuration, or scheduled workflows.
 - Remove sensitive material before anything else, following [sensitive data](../security/sensitive-data.md); that may mean a history rewrite, which needs the owner's approval.
 
+## On a personal GitHub account
+
+Some advice for organisations does not apply to a personal account, and some has a direct equivalent.
+
+| Organisation feature | Personal-account equivalent here |
+| --- | --- |
+| Organisation rulesets | A "Protect main" ruleset per repository ([BL-13](../baseline/index.md#bl-13-protected-default-branch)), applied when the repository is created or revived. |
+| Reusable workflows in `<org>/.github` | The [baseline GitHub Action](baseline-action.md), pinned by SHA in each repository's existing CI job, and the check command; one change here reaches every repository at its next repin. |
+| Organisation template repositories | This repository is a template repository; per-stack templates can be added when there are enough new repositories of one stack to justify them. |
+| Default community health files | A public `<user>/.github` repository can supply them, but agents, forks and the baseline check read files in the repository itself, so each repository keeps its own `SECURITY.md` and pull request template. |
+| Required approving review and `CODEOWNERS` review | Not used while one person owns the repository: GitHub does not let an author approve their own pull request, so the rule would block all work. Use a deliberate self-review and required checks instead ([development workflow](development-workflow.md#pull-requests-make-review-and-validation-easy)). Add `CODEOWNERS` and a required review when a second maintainer joins. |
+
 ## Checking the layout
 
 `scripts/check_baseline.py` checks the parts of this standard that a script can check reliably: the files in the common core (BL-01 to BL-05, BL-10 to BL-12), no build output (BL-17), no document in two formats (BL-60), and the README (BL-19, BL-59). The rest is checked in review against the tree for the repository's type. Record a deliberate difference in `.github/baseline-exceptions.txt` as `BL-60: reason`.
@@ -152,4 +191,7 @@ Do not restructure a legacy repository for the sake of the layout: moving files 
 - HashiCorp, [standard module structure](https://developer.hashicorp.com/terraform/language/modules/develop/structure).
 - GitHub Docs, [creating a default community health file](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file) (where GitHub looks for `SECURITY.md`, `CONTRIBUTING.md` and templates).
 - Daniele Procida, [Diátaxis](https://diataxis.fr/) (four kinds of documentation).
+- GitHub Docs, [adding repository custom instructions](https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions) (`AGENTS.md`, `.github/copilot-instructions.md` and path-specific `.github/instructions/*.instructions.md`).
+- Martin Fowler, [Strangler Fig application](https://martinfowler.com/bliki/StranglerFigApplication.html), and Michael Feathers, *Working Effectively with Legacy Code* (characterisation tests), for levels 1 and 2.
+- The conformance levels and entry-point contract adapt a December 2026 operating-model research brief; its organisation-plan advice was not adopted (see [on a personal GitHub account](#on-a-personal-github-account)).
 - Michael Nygard, [Documenting architecture decisions](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions), and [adr-tools](https://github.com/npryce/adr-tools), which keep numbered decision records in a `doc/adr` folder; [MADR](https://adr.github.io/madr/) uses `docs/decisions`. This standard keeps one name, `docs/adr/`, because most repositories that follow it already use it.

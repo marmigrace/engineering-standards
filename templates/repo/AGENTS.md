@@ -15,8 +15,24 @@ Read [Start here](https://marmigrace.github.io/engineering-standards/start-here/
 ## Project facts
 
 - Purpose and owner: <!-- one line each -->
-- Production or customer-facing systems: <!-- what must never be touched without approval -->
-- Generated or vendored paths not to edit: <!-- paths -->
+- Repository type and level: <!-- for example "Code, level 1"; see https://marmigrace.github.io/engineering-standards/delivery/repository-structure/ -->
+
+## Commands
+
+- Setup: <!-- for example `uv sync`, `npm ci`, or "none" -->
+- Check: `python3 scripts/check.py` (everything CI runs)
+- Test: <!-- the fast test suite, for example `pytest -q` -->
+
+## Do not touch without approval
+
+Ask a person before changing these, even when the issue seems to need it:
+
+- <!-- authentication, authorisation and cryptography code -->
+- <!-- database migrations, billing, identity or network policy -->
+- <!-- generated or vendored paths -->
+- <!-- production or customer-facing configuration -->
+
+Add no new third-party dependency without approval. Keep this file under 150 lines; put rules for one folder in a nested `AGENTS.md` or `.github/instructions/<name>.instructions.md`.
 
 ## Working rules
 

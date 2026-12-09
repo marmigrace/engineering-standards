@@ -51,8 +51,8 @@ check = "Auto (file exists), Review (route works)"
 id = "BL-03"
 tier = "core"
 title = "Shared agent instructions"
-requirement = "`AGENTS.md` holds shared agent instructions; `CLAUDE.md` and `.github/copilot-instructions.md` point to it"
-check = "Auto"
+requirement = "`AGENTS.md` holds shared agent instructions in at most 150 lines, with the commands and a do-not-touch list; `CLAUDE.md` and `.github/copilot-instructions.md` point to it"
+check = "Auto (files, pointers and length), Review (commands and do-not-touch list)"
 
 [[control]]
 id = "BL-04"

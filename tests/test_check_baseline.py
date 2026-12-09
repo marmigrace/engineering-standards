@@ -329,6 +329,13 @@ class ReadmeAndStructureTests(unittest.TestCase):
         self.assertEqual([(r, w) for r, w, _ in found], [("BL-60", "docs/status.md, docs/status.rst")])
         self.assertEqual(self.rules(changes={"docs/status.md": "x\n", "docs/other.rst": "x\n"}), [])
 
+    def test_agents_file_size_limit(self):
+        at_limit = "# Agents\n" + "line\n" * 149
+        self.assertEqual(self.rules(changes={"AGENTS.md": at_limit}), [])
+        found = self.run_checks(changes={"AGENTS.md": at_limit + "one too many\n"})
+        self.assertEqual([(r, w) for r, w, _ in found], [("BL-03", "AGENTS.md")])
+        self.assertIn("151 lines", found[0][2])
+
     def test_readme_and_structure_exceptions(self):
         changes = {"README.md": "Plain text\n", "a.md": "x\n", "a.txt": "x\n",
                    ".github/baseline-exceptions.txt": "BL-19: legacy\nBL-59: legacy\nBL-60: generated copies\n"}

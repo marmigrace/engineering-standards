@@ -148,5 +148,61 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(self.rules(changes={".github/baseline-exceptions.txt": "BL-11:\n"}), ["BL-00"])
 
 
+    def mcp(self, command, args):
+        import json
+        return {".mcp.json": json.dumps({"mcpServers": {"demo": {"command": command, "args": args}}})}
+
+    def test_mcp_servers_must_pin_packages(self):
+        unpinned = [("npx", ["-y", "@scope/server"]), ("npx", ["server@latest"]), ("npx", ["server@^1.2.0"]),
+                    ("uvx", ["mcp-server"]), ("uvx", ["--from", "mcp-server>=1", "run"]),
+                    ("docker", ["run", "-i", "--rm", "ghcr.io/org/server:1"]), ("npx", ["{not json"])]
+        for command, args in unpinned:
+            with self.subTest(command=command, args=args):
+                changes = self.mcp(command, args) if args != ["{not json"] else {".mcp.json": "{not json"}
+                self.assertEqual(self.rules(changes=changes), ["BL-46"])
+
+    def test_pinned_and_remote_mcp_servers_pass(self):
+        pinned = [("npx", ["-y", "@scope/server@1.2.3"]), ("/usr/bin/npx", ["server@0.4.0-beta.1"]),
+                  ("uvx", ["mcp-server==1.0.2"]), ("uvx", ["--from", "mcp-server==1.0.2", "mcp-server"]),
+                  ("docker", ["run", "-i", "ghcr.io/org/server@sha256:" + "b" * 64]), ("node", ["dist/index.js"])]
+        for command, args in pinned:
+            with self.subTest(command=command, args=args):
+                self.assertEqual(self.rules(changes=self.mcp(command, args)), [])
+        remote = {".vscode/mcp.json": '{"servers": {"docs": {"type": "http", "url": "https://example.com/mcp"}}}'}
+        self.assertEqual(self.rules(changes=remote), [])
+
+    def test_hidden_characters_in_agent_instructions(self):
+        for name in ("AGENTS.md", ".claude/agents/reviewer.md", "skills/demo/SKILL.md", ".github/prompts/x.prompt.md"):
+            for char in ("\u200b", "\u202e", "\U000e0041"):
+                with self.subTest(name=name, char=repr(char)):
+                    text = "---\nname: demo\ndescription: Demo\n---\nOK" + char + "\n"
+                    self.assertEqual(self.rules(changes={name: text}), ["BL-47"])
+
+    def test_hidden_characters_elsewhere_or_leading_bom_pass(self):
+        self.assertEqual(self.rules(changes={"docs/emoji.md": "family \u200d\n", "AGENTS.md": "\ufeff# Agents\n"}), [])
+
+    def test_skill_metadata(self):
+        good = "---\nname: review-pr\ndescription: Use when reviewing a pull request.\n---\n# Review\n"
+        self.assertEqual(self.rules(changes={"skills/review-pr/SKILL.md": good}), [])
+        bad = {
+            "no front matter": "# Review\n",
+            "bad name": good.replace("review-pr", "Review_PR"),
+            "wrong folder": good.replace("name: review-pr", "name: other"),
+            "no description": good.replace("description: Use when reviewing a pull request.", "description:"),
+            "long description": good.replace("Use when reviewing a pull request.", "x" * 1025),
+        }
+        for label, text in bad.items():
+            with self.subTest(label=label):
+                self.assertEqual(self.rules(changes={"skills/review-pr/SKILL.md": text}), ["BL-48"])
+
+    def test_skill_copies_must_match(self):
+        skill = "---\nname: demo\ndescription: Demo skill.\n---\n"
+        same = {"skills/demo/SKILL.md": skill, ".claude/skills/demo/SKILL.md": skill}
+        self.assertEqual(self.rules(changes=same), [])
+        drift = {**same, ".claude/skills/demo/SKILL.md": skill + "Old step.\n"}
+        self.assertEqual(self.rules(changes=drift), ["BL-48"])
+        extra = {**same, "skills/demo/references/notes.md": "More\n"}
+        self.assertEqual(self.rules(changes=extra), ["BL-48"])
+
 if __name__ == "__main__":
     unittest.main()

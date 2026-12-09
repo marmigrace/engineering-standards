@@ -59,6 +59,27 @@ IAC_SOURCE = re.compile(r"^\s*source\s*=\s*\"([^\"]+)\"")
 GIT_SOURCE = re.compile(r"^(git::|hg::|git@|github\.com/|bitbucket\.org/)|\.git(//|\?|$)")
 PINNED_REF = re.compile(r"[?&]ref=(?!(main|master|develop|trunk|HEAD)(&|$))[^&\s]+")
 
+# Data and build outputs (Core tier); see docs/security/sensitive-data.md.
+# Captures, recordings, database dumps and compiled output do not belong in Git.
+DATA_DUMPS = re.compile(
+    r"\.(pcap|pcapng|cap|har|mp4|mov|avi|mkv|wmv|sqlite|sqlite3|db|mdf|ldf|bak|dump|"
+    r"pyc|pyo|class|o|obj|exe|dll|so|dylib)$",
+    re.IGNORECASE,
+)
+MAX_FILE_BYTES = 10 * 1024 * 1024
+
+# Accessible images (Core tier); see docs/documentation/generated-documents.md.
+MARKDOWN_IMAGE = re.compile(r"!\[([^\]]*)\]\(")
+HTML_IMG = re.compile(r"<img\b[^>]*>", re.IGNORECASE)
+HTML_ALT = re.compile(r"\balt\s*=", re.IGNORECASE)
+FENCE = re.compile(r"^\s*(```|~~~)")
+
+# Containers (Code tier); see docs/cloud/containers.md.
+DOCKERFILE = re.compile(r"(^|/)(Dockerfile|Containerfile)(\.[^/]+)?$|(^|/)[^/]+\.(dockerfile|Dockerfile)$")
+FROM_LINE = re.compile(r"^FROM\s+(?:--\S+\s+)*(\S+)(?:\s+AS\s+(\S+))?", re.IGNORECASE)
+USER_LINE = re.compile(r"^USER\s+(\S+)", re.IGNORECASE)
+ROOT_USERS = {"root", "0", "0:0", "root:root"}
+
 
 def git(root, *args):
     return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
@@ -69,6 +90,12 @@ def repo_files(root):
         ["git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"]
     )
     return sorted({p.decode("utf-8") for p in output.split(b"\0") if p and (root / p.decode("utf-8")).is_file()})
+
+
+def read_text(path):
+    """Text of a file up to MAX_SCAN_BYTES, decoding errors replaced."""
+    with open(path, "rb") as handle:
+        return handle.read(MAX_SCAN_BYTES).decode("utf-8", errors="replace")
 
 
 def strip_comment(line):
@@ -311,8 +338,82 @@ def check_iac(root, files):
                     yield "BL-35", f"{name}:{number}", f"Git source not pinned to a tag or commit: {match.group(1)}"
 
 
+def check_data_files(root, files):
+    """BL-17: no captures, recordings, database dumps, compiled output or very large files."""
+    for name in files:
+        if DATA_DUMPS.search(name):
+            yield "BL-17", name, "capture, dump or build output; remove it from Git and publish builds as release assets"
+        elif (root / name).stat().st_size > MAX_FILE_BYTES:
+            yield "BL-17", name, f"larger than {MAX_FILE_BYTES // (1024 * 1024)} MB; keep large files out of Git"
+
+
+def check_alt_text(root, files):
+    """BL-18: Markdown images and HTML <img> tags in Markdown have alternative text."""
+    for name in files:
+        if not name.endswith(".md"):
+            continue
+        in_fence = False
+        for number, line in enumerate(read_text(root / name).splitlines(), 1):
+            if FENCE.match(line):
+                in_fence = not in_fence
+                continue
+            if in_fence:
+                continue
+            line = re.sub(r"`[^`]*`", "", line)
+            if any(not alt.strip() for alt in MARKDOWN_IMAGE.findall(line)):
+                yield "BL-18", f"{name}:{number}", "image has no alt text"
+            if any(not HTML_ALT.search(tag) for tag in HTML_IMG.findall(line)):
+                yield "BL-18", f"{name}:{number}", "<img> has no alt attribute"
+
+
+def dockerfile_lines(text):
+    """Instructions with continuation lines joined and comments dropped."""
+    joined, current = [], ""
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not current and (not stripped or stripped.startswith("#")):
+            continue
+        if stripped.endswith("\\"):
+            current += stripped[:-1] + " "
+            continue
+        joined.append(current + stripped)
+        current = ""
+    if current:
+        joined.append(current)
+    return joined
+
+
+def check_containers(root, files):
+    """BL-27: base images name a tag other than latest (or a digest), and the final stage is not root."""
+    for name in files:
+        if not DOCKERFILE.search(name) or name.endswith((".md", ".txt", ".dockerignore")):
+            continue
+        stages, user = set(), None
+        for line in dockerfile_lines(read_text(root / name)):
+            source = FROM_LINE.match(line)
+            if source:
+                image, alias = source.group(1), source.group(2)
+                user = None
+                if alias:
+                    stages.add(alias.lower())
+                if image.lower() in stages or image == "scratch" or "$" in image:
+                    continue
+                if "@sha256:" in image:
+                    continue
+                tag = image.rsplit("/", 1)[-1].partition(":")[2]
+                if not tag or tag == "latest":
+                    yield "BL-27", name, f"base image {image} has no version tag; pin a tag and digest"
+                continue
+            run_as = USER_LINE.match(line)
+            if run_as:
+                user = run_as.group(1)
+        if user is None or user.lower() in ROOT_USERS:
+            yield "BL-27", name, "final stage runs as root; add a USER instruction for a non-root user"
+
+
 CHECKS = (check_documents, check_gitignore, check_secrets, check_workflows, check_config,
-          check_mcp_pins, check_hidden_characters, check_skills, check_iac)
+          check_mcp_pins, check_hidden_characters, check_skills, check_iac,
+          check_data_files, check_alt_text, check_containers)
 
 
 def load_exceptions(root, exceptions_file=EXCEPTIONS_FILE):

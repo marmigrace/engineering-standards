@@ -80,6 +80,29 @@ FROM_LINE = re.compile(r"^FROM\s+(?:--\S+\s+)*(\S+)(?:\s+AS\s+(\S+))?", re.IGNOR
 USER_LINE = re.compile(r"^USER\s+(\S+)", re.IGNORECASE)
 ROOT_USERS = {"root", "0", "0:0", "root:root"}
 
+# README structure (Core tier); see docs/documentation/readme-standard.md.
+README_TOP_LINES = 60
+README_TOC_THRESHOLD = 100
+LIFECYCLE = re.compile(
+    r"^\s*(?:>\s*)?\*\*Status:?\s*(?:\*\*)?:?\s*\**\s*(Active|Maintained|Frozen|Archived)\b"
+    r"|repostatus\.org/badges/",
+    re.IGNORECASE,
+)
+MD_HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
+HTML_H1 = re.compile(r"<h1\b", re.IGNORECASE)
+README_SECTIONS = {
+    "getting-started heading (Getting started, Quick start, Install, Usage or Start here)":
+        re.compile(r"getting started|quick ?start|install|usage|run it|start here|start reading|how to use", re.I),
+    "contributing heading (Contributing, Working here or Support)":
+        re.compile(r"contribut|working here|working on this|support|talk to me", re.I),
+    "licence heading (Licence or License)": re.compile(r"licen[cs]e", re.I),
+}
+TOC_HEADING = re.compile(r"contents", re.I)
+IN_PAGE_LINK = re.compile(r"\]\(#|href=[\"']#", re.I)
+
+# Repository structure (Core tier); see docs/delivery/repository-structure.md.
+DOC_FORMATS = (".md", ".rst", ".txt", ".adoc")
+
 
 def git(root, *args):
     return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
@@ -411,9 +434,68 @@ def check_containers(root, files):
             yield "BL-27", name, "final stage runs as root; add a USER instruction for a non-root user"
 
 
+def markdown_lines(text):
+    """Lines outside fenced code blocks and HTML comments, with their line numbers."""
+    in_fence = in_comment = False
+    for number, line in enumerate(text.splitlines(), 1):
+        if FENCE.match(line):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        if in_comment:
+            if "-->" in line:
+                in_comment = False
+            continue
+        if "<!--" in line and "-->" not in line.split("<!--", 1)[1]:
+            in_comment = True
+            continue
+        yield number, line
+
+
+def check_readme(root, files):
+    """BL-19 and BL-59: the README states its lifecycle near the top and has the required sections."""
+    name = first_existing(root, "README.md")
+    if not name:
+        return
+    lines = list(markdown_lines(read_text(root / name)))
+    top = [line for number, line in lines if number <= README_TOP_LINES]
+    if not any(LIFECYCLE.search(line) for line in top):
+        yield "BL-19", name, (f"no '**Status:** Active|Maintained|Frozen|Archived' line in the first "
+                              f"{README_TOP_LINES} lines")
+    headings = [(len(m.group(1)), m.group(2)) for _, line in lines if (m := MD_HEADING.match(line))]
+    if not any(level == 1 for level, _ in headings) and not any(HTML_H1.search(line) for _, line in lines):
+        yield "BL-59", name, "no title (a level-1 heading or <h1>)"
+    sections = [text for level, text in headings if level in (2, 3)]
+    for label, pattern in README_SECTIONS.items():
+        if not any(pattern.search(text) for text in sections):
+            yield "BL-59", name, f"no {label}"
+    total = len(read_text(root / name).splitlines())
+    if total > README_TOC_THRESHOLD:
+        first_section = next((n for n, line in lines if (m := MD_HEADING.match(line)) and len(m.group(1)) == 2), None)
+        before = [line for n, line in lines if first_section is None or n < first_section]
+        has_toc = any(TOC_HEADING.search(text) for _, text in headings) or \
+            sum(len(IN_PAGE_LINK.findall(line)) for line in before) >= 3
+        if not has_toc:
+            yield "BL-59", name, (f"{total} lines but no table of contents (a Contents heading or three "
+                                  "in-page links before the first section)")
+
+
+def check_structure(root, files):
+    """BL-60: each document has one source format, not X.md beside X.rst, X.txt or X.adoc."""
+    seen = {}
+    for name in files:
+        stem, dot, ext = name.rpartition(".")
+        if dot and f".{ext.lower()}" in DOC_FORMATS:
+            seen.setdefault(stem.lower(), []).append(name)
+    for stem, names in sorted(seen.items()):
+        if len(names) > 1:
+            yield "BL-60", ", ".join(sorted(names)), "the same document in more than one format; keep one source"
+
+
 CHECKS = (check_documents, check_gitignore, check_secrets, check_workflows, check_config,
           check_mcp_pins, check_hidden_characters, check_skills, check_iac,
-          check_data_files, check_alt_text, check_containers)
+          check_data_files, check_alt_text, check_containers, check_readme, check_structure)
 
 
 def load_exceptions(root, exceptions_file=EXCEPTIONS_FILE):

@@ -12,6 +12,17 @@
   <img src="https://img.shields.io/badge/check-python3%20scripts%2Fcheck.py-4B5961?style=flat-square" alt="Check command: python3 scripts/check.py">
 </p>
 
+**Status:** Active. Baseline 2026.12 is a draft, open for change on `main`.
+
+<p align="center">
+  <a href="#start-here">Start here</a> ·
+  <a href="#the-repository-baseline">Baseline</a> ·
+  <a href="#start-a-new-project">New project</a> ·
+  <a href="#guides">Guides</a> ·
+  <a href="#contributing-adding-or-changing-a-standard">Contributing</a> ·
+  <a href="#licence">Licence</a>
+</p>
+
 ```mermaid
 flowchart LR
     A["Copy the<br/>baseline kit"] --> B["Adapt to the<br/>project"]
@@ -80,12 +91,12 @@ The guides are grouped by discipline, as on the [docs site](https://marmigrace.g
 | [Architecture](docs/architecture/index.md) | [Architecture and design](docs/architecture/architecture-design.md) · [Architecture as code and TOGAF](docs/architecture/architecture-as-code.md) · [API and infrastructure design](docs/architecture/api-and-infrastructure.md) · [Diagrams and drawings](docs/architecture/diagrams-and-drawings.md) |
 | [Cloud](docs/cloud/index.md) | [Terraform and Terragrunt on Azure](docs/cloud/terraform-azure.md) · [Azure naming and tagging](docs/cloud/azure-naming-and-tagging.md) · [FinOps and value](docs/cloud/finops.md) |
 | [Security](docs/security/index.md) | [Security and testing](docs/security/security-and-testing.md) · [Security policy](SECURITY.md) |
-| [Delivery](docs/delivery/index.md) | [Starter setup](docs/delivery/starter-setup.md) · [Standards as code](docs/delivery/standards-as-code.md) · [Baseline GitHub Action](docs/delivery/baseline-action.md) · [Git workflow, issues and pull requests](docs/delivery/development-workflow.md) · [Issue and PR templates](docs/delivery/github-templates.md) · [Git tools](docs/delivery/git-tools.md) · [Naming and versioning](docs/delivery/naming-and-versioning.md) · [Forward-deployed engineering](docs/delivery/forward-deployed-engineering.md) |
+| [Delivery](docs/delivery/index.md) | [Starter setup](docs/delivery/starter-setup.md) · [Repository structure](docs/delivery/repository-structure.md) · [Standards as code](docs/delivery/standards-as-code.md) · [Baseline GitHub Action](docs/delivery/baseline-action.md) · [Git workflow, issues and pull requests](docs/delivery/development-workflow.md) · [Issue and PR templates](docs/delivery/github-templates.md) · [Git tools](docs/delivery/git-tools.md) · [Naming and versioning](docs/delivery/naming-and-versioning.md) · [Forward-deployed engineering](docs/delivery/forward-deployed-engineering.md) |
 | [Documentation](docs/documentation/index.md) | [Writing and documentation](docs/documentation/writing-and-documentation.md) · [README standard](docs/documentation/readme-standard.md) |
 
 [Sources](docs/sources.md) lists where these practices came from and further material to review.
 
-## Adding or changing a standard
+## Contributing: adding or changing a standard
 
 Write guidance so someone can act on it: state the expectation, explain important exceptions and include examples only when they clarify the rule. Keep changes focused, distinguish recommendations from established preferences, and update links when documents move.
 

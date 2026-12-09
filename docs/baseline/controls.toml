@@ -37,7 +37,7 @@ applies = "Services people depend on"
 id = "BL-01"
 tier = "core"
 title = "Project README"
-requirement = "`README.md` says what the project is, who owns it and how to run its checks"
+requirement = "`README.md` says what the project is, who owns it and how to run its checks, following the [README standard](../documentation/readme-standard.md)"
 check = "Auto (file exists), Review (content)"
 
 [[control]]
@@ -135,7 +135,7 @@ check = "Setting"
 id = "BL-15"
 tier = "core"
 title = "Decision records"
-requirement = "Significant decisions recorded with the [ADR template](https://github.com/marmigrace/engineering-standards/blob/main/templates/architecture-decision-record.md)"
+requirement = "Significant decisions recorded in `docs/adr/` with the [ADR template](https://github.com/marmigrace/engineering-standards/blob/main/templates/architecture-decision-record.md)"
 check = "Review"
 
 [[control]]
@@ -163,8 +163,8 @@ check = "Auto (Markdown files), Review (SVG titles, Office files, contrast)"
 id = "BL-19"
 tier = "core"
 title = "Lifecycle state"
-requirement = "The README states the lifecycle state (Active, Maintained, Frozen or Archived), and Frozen or Archived repositories run no scheduled workflows; see [repository lifecycle](../delivery/repository-lifecycle.md)"
-check = "Review"
+requirement = "The README states the lifecycle state in a `**Status:**` line (Active, Maintained, Frozen or Archived) within its first 60 lines, and Frozen or Archived repositories run no scheduled workflows; see [repository lifecycle](../delivery/repository-lifecycle.md)"
+check = "Auto (status line), Review (no scheduled workflows)"
 
 [[control]]
 id = "BL-20"
@@ -424,3 +424,17 @@ tier = "code"
 title = "Versioned interface contracts"
 requirement = "Shared APIs, events and datasets have a machine-readable contract (OpenAPI, AsyncAPI or ODCS) in Git, linted in the BL-04 command, and a breaking change needs a new major version; see [events and API versioning](../architecture/events-and-apis.md) and [data contracts](../architecture/data-contracts.md)"
 check = "Review"
+
+[[control]]
+id = "BL-59"
+tier = "core"
+title = "README structure"
+requirement = "The README follows the [README standard](../documentation/readme-standard.md): a title, a getting-started section, a contributing section and a licence section, in that order with the other sections it needs, and a table of contents when it is over 100 lines"
+check = "Auto (title, the three sections and contents), Review (order, content and hero)"
+
+[[control]]
+id = "BL-60"
+tier = "core"
+title = "Standard layout"
+requirement = "The repository follows the [repository structure](../delivery/repository-structure.md) for its type (Code, Infrastructure as code, AI or agent, Documentation or notes, Legacy), and keeps each document in one source format"
+check = "Auto (one format per document), Review (layout for the type)"

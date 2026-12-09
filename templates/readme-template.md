@@ -1,25 +1,70 @@
-# Project name
+<!--
+README template. Follow docs/documentation/readme-standard.md: keep the section order,
+rename headings to suit the project, delete optional sections that do not apply, and
+resolve every placeholder before you publish. Sections marked (Auto) are checked by
+scripts/check_baseline.py (BL-19, BL-59).
+-->
 
-<!-- In one concise sentence, explain what it does and who it is for. Keep this aligned with the GitHub or package description where relevant. -->
+<!-- 1. Hero (optional): light and dark banners in assets/readme/, with alt text that says what the banner says. -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-dark.svg">
+  <img src="assets/readme/hero-light.svg" width="100%" alt="<Project name>: <one sentence describing the banner>">
+</picture>
 
-<!-- For longer READMEs, add a table of contents here. -->
+<!-- 2. Title (Auto) -->
+# <Project name>
 
-## Status
+<!-- 3. Badges (optional): at most five, live where possible, each with alt text. -->
 
-<!-- State what works today, what is planned and any important limitations. -->
+<!-- 4. Short description: one bold sentence, the same as the GitHub About text. -->
+**<What it does, for whom.>**
+
+<!-- 5. Status line (Auto): Active, Maintained, Frozen or Archived, then what works today. -->
+**Status:** Active. <What works today, and what is planned.>
+
+<!-- 6. Contents (Auto when the README is over 100 lines): a Contents list or a line of in-page links. -->
+[Why](#why-this-exists) · [How it works](#how-it-works) · [Getting started](#getting-started) · [Checks](#checks) · [Contributing](#contributing) · [Licence](#licence)
+
+## Why this exists
+
+<!-- The problem, who it is for, and what it is not. -->
+
+## How it works
+
+<!-- One diagram and a few sentences. Link docs/architecture/ and docs/adr/ for detail. -->
 
 ## Getting started
 
-<!-- Document prerequisites and verified steps for a useful first result. For documentation-only projects, link to the starting guide instead. -->
+<!-- Prerequisites, then the shortest verified path to a first result as copyable commands.
+     A documentation repository says where to start reading instead. -->
 
-## Using this repository
+```sh
+<install command>
+<run command>
+```
 
-<!-- Link to relevant guides, examples and key directories. Describe required access and configuration. -->
+## Repository map
 
-## Contributing and support
+<!-- The main folders, matching docs/delivery/repository-structure.md for this repository's type. -->
 
-<!-- Explain how to contribute or report an issue. Link to a private security reporting policy if one exists. -->
+| Path | What it holds |
+| --- | --- |
+| `src/` | <...> |
+| `tests/` | <...> |
+| `docs/` | Guides, architecture and decision records (`docs/adr/`) |
 
-## Ownership and licence
+## Checks
 
-<!-- Add the responsible owner and licence only when established. -->
+```sh
+python3 scripts/check.py
+```
+
+<!-- What it runs. CI runs the same command. -->
+
+## Contributing
+
+Work starts from an issue raised through intake; see [Start here](https://marmigrace.github.io/engineering-standards/start-here/). <Link CONTRIBUTING.md if there is one.> Report security issues privately as described in `SECURITY.md`.
+
+## Licence
+
+<Released under the MIT Licence: see `LICENSE`.> <!-- Or: "All rights reserved." Never invent a licence. -->

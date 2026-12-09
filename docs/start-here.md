@@ -30,6 +30,7 @@ Work from the board, one issue at a time.
 - **Code:** use the profile for each language in the repository: Python in [starter setup](delivery/starter-setup.md), and TypeScript, JavaScript, Java, C++, Bash, PowerShell and KQL in [language and runtime profiles](delivery/language-profiles.md).
 - **Infrastructure:** Terraform and Terragrunt follow the [Terraform and Terragrunt code standard](cloud/terraform-terragrunt-standard.md).
 - **AI, agents and skills:** [AI development](ai/ai-development.md), [skills and agents](ai/skills-and-agents.md) and [agent harness](ai/agent-harness.md).
+- **Folders and README:** put files where the [repository structure](delivery/repository-structure.md) for the repository's type says, and keep the README to the [README standard](documentation/readme-standard.md).
 - **Writing:** [writing and documentation](documentation/writing-and-documentation.md). Australian English unless the project chooses otherwise.
 
 ## 4. Run the check command before you push
@@ -53,7 +54,7 @@ The [baseline GitHub Action](delivery/baseline-action.md) also reports the repos
 
 ## The block for each repository
 
-Copy this into the repository's `AGENTS.md`, near the top, and fill in the two placeholders. The same text is in [`templates/agents-start-here.md`](https://github.com/marmigrace/engineering-standards/blob/main/templates/agents-start-here.md).
+Copy this into the repository's `AGENTS.md`, near the top, and fill in the three placeholders. The same text is in [`templates/agents-start-here.md`](https://github.com/marmigrace/engineering-standards/blob/main/templates/agents-start-here.md).
 
 ```markdown
 ## Start here
@@ -62,7 +63,7 @@ Read [Start here](https://marmigrace.github.io/engineering-standards/start-here/
 
 1. **Intake first.** No work starts without an open issue raised through intake (the `intake` skill, or the [intake steps](https://marmigrace.github.io/engineering-standards/delivery/linked-issues/#raising-issues-through-intake)). Related issues share a `bundle:<name>` label.
 2. **One ready issue at a time.** Take a `status:ready` issue with the `work-an-issue` skill, or claim it by hand, and branch from the default branch.
-3. **Names and code.** Follow [naming](https://marmigrace.github.io/engineering-standards/delivery/naming-and-versioning/) and the [language profiles](https://marmigrace.github.io/engineering-standards/delivery/language-profiles/) for <LANGUAGES>.
+3. **Names, code and folders.** Follow [naming](https://marmigrace.github.io/engineering-standards/delivery/naming-and-versioning/), the [language profiles](https://marmigrace.github.io/engineering-standards/delivery/language-profiles/) for <LANGUAGES>, and the [repository structure](https://marmigrace.github.io/engineering-standards/delivery/repository-structure/) for a <REPOSITORY TYPE> repository.
 4. **Check before you push.** Run `<CHECK COMMAND>`. CI runs the same command and the baseline check.
 5. **Pull request.** Draft PR into the default branch, fill in the template, one `Closes #n` line per issue. Never merge your own PR.
 ```

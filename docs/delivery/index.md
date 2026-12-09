@@ -2,7 +2,7 @@
 
 Start projects well, collaborate through issues and pull requests, check standards automatically and deliver in customer environments.
 
-**Baseline controls:** [Core tier](../baseline/index.md#core-every-repository): BL-01 to BL-19; [Code tier](../baseline/index.md#code-repositories-with-executable-code): BL-20, BL-21, BL-28 and BL-29
+**Baseline controls:** [Core tier](../baseline/index.md#core-every-repository): BL-01 to BL-19 and BL-60; [Code tier](../baseline/index.md#code-repositories-with-executable-code): BL-20, BL-21, BL-28 and BL-29
 
 <div class="grid cards" markdown>
 
@@ -17,6 +17,12 @@ Start projects well, collaborate through issues and pull requests, check standar
     ---
 
     The one check command and what each check covers.
+
+-   :material-rocket-launch-outline: **[Repository structure](repository-structure.md)**
+
+    ---
+
+    The must-have folders for every repository, and for each repository type.
 
 -   :material-rocket-launch-outline: **[Baseline GitHub Action](baseline-action.md)**
 

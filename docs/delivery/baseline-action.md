@@ -38,9 +38,11 @@ jobs:
           tiers: core,code
 ```
 
+To keep Actions minutes flat on a private repository, add the two steps to a job that already runs on pull requests (for example the `linked-issue` job) instead of a new job: GitHub bills each job rounded up to a whole minute, so a second job adds a minute to every run, while two more steps in an existing job usually add a few seconds. Set `fail-on-findings: "false"` while the repository adopts the baseline, so a finding reports without failing that job.
+
 Replace `<full-commit-sha>` with the commit of the release you adopt. The baseline itself requires every action to be pinned to a full commit SHA ([BL-08](../baseline/index.md#bl-08-actions-pinned-to-shas)), so a tag or branch reference would fail its own check. Dependabot's `github-actions` updates ([BL-10](../baseline/index.md#bl-10-automated-dependency-updates)) then propose new SHAs for you.
 
-To make the check required, add the job's name to the default branch's ruleset ([BL-13](../baseline/index.md#bl-13-protected-default-branch)).
+To make the check required, add the job's name to the default branch's ruleset ([BL-13](../baseline/index.md#bl-13-protected-default-branch)). The weekly [baseline drift](baseline-drift.md) job raises an issue when a repository is still pinned to an older release.
 
 ## Inputs
 

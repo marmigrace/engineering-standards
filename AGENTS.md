@@ -2,6 +2,8 @@
 
 These are shared defaults for assistants working in this repository. Follow higher-priority instructions and the user's request; raise material conflicts or unclear decisions instead of guessing. Apply the relevant guides in this repository and respect documented project-specific exceptions.
 
+Read [Start here](docs/start-here.md) first: intake, one ready issue at a time, naming and language profiles, the check command and pull request rules.
+
 ## Before changing anything
 
 - Read the relevant code, documentation and tests. Confirm the task, existing conventions and any changes already in the worktree.

@@ -26,7 +26,11 @@ flowchart LR
 
 A shared home for engineering standards, project conventions and working preferences that can carry across repositories, including AI development and architecture.
 
-## Start here: the repository baseline
+## Start here
+
+New to a repository that follows this standard, as a person or an agent? Read [Start here](docs/start-here.md): raise work through intake, take one ready issue, follow the naming and language profiles, run the check command and open a pull request that closes the issue.
+
+## The repository baseline
 
 Every repository should meet the [repository baseline](docs/baseline/index.md): a short list of requirements with IDs, drawn from what forward-deployed, AI, cloud, security, platform and reliability engineers set up (see the [expert panel](docs/baseline/expert-panel.md) and its sources). Copy the [baseline kit](templates/repo/README.md) into a repository and run:
 

@@ -1,0 +1,38 @@
+name: Baseline drift
+
+# Weekly: find repositories that pin this standard to a commit other than the
+# latest baseline-YYYY.MM release, and open one intake issue in each.
+# Guide: docs/delivery/baseline-drift.md
+# This repository is public, so its Actions minutes are free. The job reads other
+# repositories only with the BASELINE_DRIFT_TOKEN secret (a fine-grained token:
+# Metadata read, Contents read, Issues write). Without the secret it skips.
+on:
+  schedule:
+    - cron: "0 21 * * 1"  # Monday 21:00 UTC: Tuesday 07:00 or 08:00 in Sydney
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: baseline-drift
+  cancel-in-progress: false
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Report drift and open issues
+        env:
+          GH_TOKEN: ${{ secrets.BASELINE_DRIFT_TOKEN }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice title=Baseline drift::BASELINE_DRIFT_TOKEN is not set; skipping."
+            exit 0
+          fi
+          python3 scripts/baseline_drift.py --owner "$OWNER" --open-issues

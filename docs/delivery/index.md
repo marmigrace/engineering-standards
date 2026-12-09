@@ -24,6 +24,12 @@ Start projects well, collaborate through issues and pull requests, check standar
 
     Check any repository against the baseline in CI with one pinned step.
 
+-   :material-rocket-launch-outline: **[Baseline drift](baseline-drift.md)**
+
+    ---
+
+    A weekly job that raises an issue in each repository pinned to an older release.
+
 -   :material-rocket-launch-outline: **[Git workflow, issues and pull requests](development-workflow.md)**
 
     ---

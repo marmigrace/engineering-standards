@@ -14,11 +14,11 @@ A security baseline for small Azure workloads, such as personal labs, demos and 
 ## Secrets that remain
 
 - Keep them in Key Vault with the Azure RBAC permission model (`rbac_authorization_enabled`, formerly `enable_rbac_authorization`, in `azurerm`), not access policies. Grant `Key Vault Secrets User` to the identity that reads a secret.
-- Soft delete is always on. Enable purge protection for vaults that hold anything you cannot recreate; leave it off on throwaway labs, where it blocks reuse of the name for the retention period.
+- Soft delete is always on. Enable purge protection for vaults that hold anything you cannot recreate; it cannot be disabled by anyone once on, and it blocks reuse of the vault name until the retention period ends ([Key Vault recovery](https://learn.microsoft.com/azure/key-vault/general/key-vault-recovery)). Leave it off on throwaway labs. With it off, the `azurerm` provider purges a destroyed vault by default (`purge_soft_delete_on_destroy` in the `key_vault` block of `features`, see the [features block guide](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/guides/features-block)), so the name can be reused; otherwise add a unique suffix to the name.
 
 ## Network on a small budget
 
-Private endpoints, NAT gateways and Azure Firewall are billed by the hour whether or not traffic flows. A private endpoint costs a few US dollars a month each plus a private DNS zone; a NAT gateway or firewall can exceed a whole small budget in days. So:
+Private endpoints, NAT gateways and Azure Firewall are billed by the hour whether or not traffic flows. A private endpoint costs about US$0.01 an hour, roughly US$7.30 a month each, before data processing and a private DNS zone ([Private Link pricing](https://azure.microsoft.com/pricing/details/private-link/), checked 2026-12-09), so one endpoint can use more than half of a small monthly budget; price it in your own currency first. A NAT gateway or firewall can exceed a whole small budget within days to weeks. So:
 
 - Default to Entra ID authentication plus the service firewall (IP allow-list or service endpoints).
 - Use private endpoints for short-lived demonstrations that are destroyed with the rest of the stack, or when the workload genuinely needs them, and price them first.
@@ -32,7 +32,7 @@ Private endpoints, NAT gateways and Azure Firewall are billed by the hour whethe
 ## Logging within the free allowances
 
 - The Activity log is kept for 90 days at no cost; send it to a workspace only if you need longer.
-- Log Analytics includes a free monthly ingestion allowance per billing account and 31 days of interactive retention at no extra cost. Set a daily cap on lab workspaces and see [observability](observability.md#keep-telemetry-within-budget) for sampling.
+- Log Analytics includes a free monthly ingestion allowance per billing account, and 31 days of Analytics retention is included in the ingestion price ([retention](https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure)). Set a daily cap on lab workspaces; it does not cover Auxiliary tables ([daily cap](https://learn.microsoft.com/azure/azure-monitor/logs/daily-cap)). See [observability](observability.md#keep-telemetry-within-budget) for sampling.
 
 ## Scan infrastructure code before apply
 
@@ -48,7 +48,7 @@ Pin the scanner: a pip version for Checkov, or a release binary checked against 
 
 ## Australian frameworks, proportionately
 
-The ASD Essential Eight targets Windows endpoints in organisations; ASD has not published a mapping for cloud-only personal workloads, so the mapping below is engineering judgement, not an ASD position.
+ASD designed the Essential Eight to protect organisations' internet-connected information technology networks, and says its principles may be applied to other environments ([maturity model FAQ](https://www.cyber.gov.au/publication/essential-eight-maturity-model-faq)). We found no ASD mapping for cloud-only personal workloads (checked 2026-12-09), so the mapping below is engineering judgement, not an ASD position.
 
 | Essential Eight strategy | For a cloud-only workload |
 | --- | --- |

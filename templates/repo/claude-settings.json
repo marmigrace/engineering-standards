@@ -9,6 +9,10 @@
       "Read(*.tfstate)",
       "Bash(git push --force *)",
       "Bash(git push -f *)",
+      "Bash(git push --force*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)",
+      "Bash(gh pr merge *)",
       "Bash(terraform apply *)",
       "Bash(terraform destroy *)"
     ]
@@ -17,7 +21,7 @@
     "Stop": [
       {
         "hooks": [
-          { "type": "command", "command": "python3 scripts/check.py 1>&2 || exit 2" }
+          { "type": "command", "command": "python3 -c 'import json,sys; sys.exit(0 if json.load(sys.stdin).get(\"stop_hook_active\") else 1)' && exit 0; python3 \"$CLAUDE_PROJECT_DIR/scripts/check.py\" 1>&2 || exit 2" }
         ]
       }
     ]

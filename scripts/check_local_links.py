@@ -1,4 +1,6 @@
-"""Check local targets of inline Markdown links.
+"""Check local targets of inline Markdown links, including the outer link of an image link.
+
+Not checked: reference-style definitions and HTML href attributes.
 
 Links to this repository's own files on GitHub (blob or tree URLs on the
 default branch, for example from the docs site to scripts/ or templates/) are
@@ -13,6 +15,9 @@ from urllib.parse import unquote, urlsplit
 
 
 LINK = re.compile(r"!?\[[^\]\n]*\]\(\s*(?:<([^>\n]+)>|([^\s)]+))")
+# The outer link of an image link: [![alt](img.png)](target.md)
+OUTER_LINK = re.compile(r"\)\]\(\s*(?:<([^>\n]+)>|([^\s)]+))")
+LIST_ITEM = re.compile(r"^\s*(?:[-*+]|\d{1,9}[.)])\s")
 INLINE_CODE = re.compile(r"(`+).*?\1")
 FENCE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
 
@@ -31,6 +36,7 @@ def self_url_pattern(remote_url):
 
 def missing_links(file: Path, root: Path = None, self_url=None):
     fence = None
+    in_list = False
     for number, line in enumerate(file.read_text(encoding="utf-8").splitlines(), 1):
         match = FENCE.match(line)
         if match:
@@ -40,10 +46,17 @@ def missing_links(file: Path, root: Path = None, self_url=None):
             elif marker[0] == fence[0] and len(marker) >= len(fence):
                 fence = None
             continue
-        if fence is not None or line.startswith(("    ", "\t")):
+        if fence is not None:
+            continue
+        # Indented lines are code, except as continuations of a list item.
+        if LIST_ITEM.match(line):
+            in_list = True
+        elif line.strip() and not line.startswith((" ", "\t")):
+            in_list = False
+        elif line.startswith(("    ", "\t")) and line.strip() and not in_list:
             continue
         line = INLINE_CODE.sub("", line)
-        for match in LINK.finditer(line):
+        for match in [*LINK.finditer(line), *OUTER_LINK.finditer(line)]:
             target = match.group(1) or match.group(2)
             own = self_url.match(target) if self_url and root else None
             if own:

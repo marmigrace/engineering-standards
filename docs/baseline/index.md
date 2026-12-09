@@ -244,7 +244,7 @@ Web applications state their target [OWASP ASVS 5.0](https://owasp.org/www-proje
 
 ### BL-25: Build provenance
 
-Released artefacts have provenance or signatures ([SLSA](https://slsa.dev/) Build L1 or better).
+Released artefacts have build provenance ([SLSA](https://slsa.dev/spec/v1.0/levels) Build L1); provenance signed by a hosted builder is Build L2. A signature on the artefact alone is not provenance. GitHub artifact attestations work in public repositories on any plan; private repositories need GitHub Enterprise Cloud ([attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations)), so record an exception where they are unavailable.
 
 **Check:** Review · **Tier:** Code
 
@@ -347,7 +347,7 @@ Each workload has a recovery tier with RPO and RTO; Terraform state and irreplac
 | [BL-41](#bl-41-pinned-model-ids) | Pinned model IDs | Review |
 | [BL-42](#bl-42-deterministic-gates) | Deterministic gates | Review |
 | [BL-43](#bl-43-ai-threat-review) | AI threat review | Review |
-| [BL-44](#bl-44-enforced-agent-rules) | Enforced agent rules | Review |
+| [BL-44](#bl-44-agent-rules-in-configuration) | Agent rules in configuration | Review |
 | [BL-45](#bl-45-ai-spend-limits) | AI spend limits | Setting |
 | [BL-46](#bl-46-pinned-mcp-servers) | Pinned MCP servers | Auto |
 | [BL-47](#bl-47-no-hidden-characters-in-agent-instructions) | No hidden characters in agent instructions | Auto |
@@ -381,9 +381,9 @@ Threats reviewed against the OWASP LLM and Agentic Top 10; untrusted content can
 
 **Check:** Review · **Tier:** AI
 
-### BL-44: Enforced agent rules
+### BL-44: Agent rules in configuration
 
-Hard agent rules are enforced with deny rules or hooks (see [the Claude settings template](https://github.com/marmigrace/engineering-standards/blob/main/templates/repo/claude-settings.json)).
+Hard agent rules are applied with deny rules or hooks (see [the Claude settings template](https://github.com/marmigrace/engineering-standards/blob/main/templates/repo/claude-settings.json)); these are guardrails, not a security boundary, so use [sandboxing](https://code.claude.com/docs/en/sandboxing) and server-side rules where the rule must hold ([permissions](https://code.claude.com/docs/en/permissions)).
 
 **Check:** Review · **Tier:** AI
 
@@ -395,7 +395,7 @@ AI spend has a quota or alert; see [FinOps](../cloud/finops.md#ai-workloads).
 
 ### BL-46: Pinned MCP servers
 
-MCP servers started through `npx`, `uvx` or a container name an exact version or digest, so a new release cannot run unreviewed; see [agent harness](../ai/agent-harness.md#check-agent-configuration).
+MCP servers started through `npx`, `bunx`, `pnpx`, `uvx`, `pipx` or a container name an exact version or digest, so a new release cannot run unreviewed; see [agent harness](../ai/agent-harness.md#check-agent-configuration).
 
 **Check:** Auto (`.mcp.json`, `mcp.json`, `.vscode/mcp.json`, `.cursor/mcp.json`) · **Tier:** AI
 

@@ -1,5 +1,8 @@
+import io
 import sys
 import unittest
+import urllib.error
+from contextlib import redirect_stderr
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -62,6 +65,101 @@ class IssueBody(unittest.TestCase):
         for part in ("**Goal**", "**Done when**", "**Touches:**", "**Not in scope**", NEW, OLD[:12], drift.DRIFT_MARKER):
             self.assertIn(part, body)
         self.assertTrue(body.endswith(drift.MARKER))
+
+
+class FakeGitHub:
+    """Stands in for baseline_drift.GitHub: no network."""
+
+    def __init__(self, issues=None, fail_post=None):
+        self.issues, self.fail_post, self.paths, self.posted = issues or [], fail_post, [], []
+
+    def pages(self, path):
+        self.paths.append(path)
+        return iter(self.issues)
+
+    def request(self, method, path, payload=None, allow_404=False):
+        if self.fail_post:
+            raise urllib.error.HTTPError(path, self.fail_post, "gone", {}, None)
+        self.posted.append(path)
+        return {"html_url": "https://github.com/o/r/issues/9"}
+
+
+TITLE = "Update the engineering-standards pin to baseline-2027.03"
+
+
+class OpenIssue(unittest.TestCase):
+    def test_closed_issue_with_same_title_is_not_raised_again(self):
+        gh = FakeGitHub([{"title": TITLE, "html_url": "https://github.com/o/r/issues/3", "state": "closed"}])
+        url, status = drift.open_issue(gh, "o/r", TITLE, "body")
+        self.assertEqual((url, status), ("https://github.com/o/r/issues/3", "closed"))
+        self.assertEqual(gh.posted, [])
+        self.assertIn("state=all", gh.paths[0])
+
+    def test_open_issue_is_reported_and_pull_requests_are_ignored(self):
+        gh = FakeGitHub([{"title": TITLE, "html_url": "u1", "state": "open", "pull_request": {}}, {"title": TITLE, "html_url": "u2", "state": "open"}])
+        self.assertEqual(drift.open_issue(gh, "o/r", TITLE, "body"), ("u2", "open"))
+
+    def test_new_issue_is_created_when_none_exists(self):
+        gh = FakeGitHub([])
+        self.assertEqual(drift.open_issue(gh, "o/r", TITLE, "body"), ("https://github.com/o/r/issues/9", "created"))
+
+
+class Collect(unittest.TestCase):
+    def repo(self, name, private):
+        return {"full_name": name, "private": private, "default_branch": "main"}
+
+    def collect(self, gh, repos, **kwargs):
+        errors = io.StringIO()
+        drift.workflow_files = lambda gh_, name, branch: {"w.yml": f"uses: marmigrace/engineering-standards@{OLD}"}
+        with redirect_stderr(errors):
+            return drift.collect(gh, repos, "marmigrace/engineering-standards", "baseline-2027.03", NEW, True), errors.getvalue()
+
+    def setUp(self):
+        self.original = drift.workflow_files
+
+    def tearDown(self):
+        drift.workflow_files = self.original
+
+    def test_issues_disabled_is_skipped_with_a_warning_and_the_run_continues(self):
+        for code in (404, 410):
+            with self.subTest(code=code):
+                repos = [self.repo("o/off", False), self.repo("o/next", False)]
+                report, warnings = self.collect(FakeGitHub(fail_post=code), repos)
+                self.assertEqual([r.name for r in report], ["o/off", "o/next"])
+                self.assertTrue(all(r.state.startswith("skipped") for r in report))
+                self.assertIn("warning", warnings)
+                self.assertFalse(drift.has_errors(report))
+
+    def test_other_api_errors_are_recorded_and_fail_the_run_at_the_end(self):
+        report, _ = self.collect(FakeGitHub(fail_post=500), [self.repo("o/a", False), self.repo("o/b", False)])
+        self.assertEqual(len(report), 2)
+        self.assertTrue(drift.has_errors(report))
+
+
+class PrivateRepositoriesStayOutOfLogs(unittest.TestCase):
+    def test_report_names_public_repositories_and_counts_private_ones(self):
+        report = [
+            drift.Row("pub/open-source", False, "drift: 1 pin(s)", "opened https://github.com/pub/open-source/issues/1"),
+            drift.Row("pub/current", False, "current", ""),
+            drift.Row("me/secret-project", True, "drift: 2 pin(s)", "opened https://github.com/me/secret-project/issues/7"),
+            drift.Row("me/internal-guide", True, "current", ""),
+            drift.Row("me/other-private", True, "not adopted", ""),
+        ]
+        text = drift.render_report("baseline-2027.03", NEW, report)
+        self.assertIn("pub/open-source", text)
+        self.assertIn("https://github.com/pub/open-source/issues/1", text)
+        for private in ("secret-project", "internal-guide", "other-private", "issues/7"):
+            self.assertNotIn(private, text)
+        self.assertIn("Private repositories (3;", text)
+        self.assertIn("1 drifting", text)
+
+    def test_warnings_do_not_name_private_repositories(self):
+        errors = io.StringIO()
+        with redirect_stderr(errors):
+            drift.warn(drift.Row("me/secret-project", True, "", ""), "issues are unavailable")
+            drift.warn(drift.Row("pub/open", False, "", ""), "issues are unavailable")
+        self.assertNotIn("secret-project", errors.getvalue())
+        self.assertIn("pub/open", errors.getvalue())
 
 
 if __name__ == "__main__":

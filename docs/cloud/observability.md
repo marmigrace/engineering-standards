@@ -32,10 +32,10 @@ Drop `Authorization` headers, cookies, API keys, connection strings and raw prom
 
 ## Keep telemetry within budget
 
-- Set a **daily cap** on Log Analytics workspaces for labs and demos, and stay inside the free monthly ingestion allowance where you can.
-- Send verbose debug and container logs to the **Basic** or **Auxiliary** table plans, which cost less to ingest and have short interactive retention.
+- Set a **daily cap** on Log Analytics workspaces for labs and demos, and stay inside the free monthly ingestion allowance where you can. The cap covers Analytics and Basic tables but not Auxiliary tables, and it is a safeguard against spikes, not a routine cost control: filter at ingestion with a transformation or in the SDK first ([daily cap](https://learn.microsoft.com/azure/azure-monitor/logs/daily-cap)).
+- Send verbose debug and container logs to the **Basic** table plan, which costs less to ingest. Use **Auxiliary** only with a volume alert, because the daily cap does not apply to it; its data stays queryable for its total retention, while Basic data is queryable for only 30 days ([retention](https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure)).
 - **Sample** traces: for example keep 10 per cent of successful requests and all failures. Turn off telemetry for health-check endpoints.
-- Keep interactive retention at the included default unless a requirement says otherwise.
+- Keep Analytics retention at the included default unless a requirement says otherwise.
 - Never turn on full request, dependency and prompt body capture by default; large model payloads can generate gigabytes a day.
 
 ## KQL in version control

@@ -6,6 +6,11 @@ name: Baseline drift
 # This repository is public, so its Actions minutes are free. The job reads other
 # repositories only with the BASELINE_DRIFT_TOKEN secret (a fine-grained token:
 # Metadata read, Contents read, Issues write). Without the secret it skips.
+# That token can read private repositories, so give it a short expiry (a
+# fine-grained token lasts at most one year), limit it to the repositories watched, and
+# consider storing it as an environment secret on a `drift` environment limited to
+# the main branch (then add `environment: drift` to the job).
+# This repository is public, so the job never prints private repository names.
 on:
   schedule:
     - cron: "0 21 * * 1"  # Monday 21:00 UTC: Tuesday 07:00 or 08:00 in Sydney

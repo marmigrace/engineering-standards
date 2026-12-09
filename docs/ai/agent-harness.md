@@ -2,7 +2,7 @@
 
 How to check an AI agent's work before it lands, measure whether the agent is reliable, and keep its configuration safe. It adapts ideas from the [ECC agent harness](https://github.com/affaan-m/ECC/tree/4adeee6732a12d1540f49a4d50a38ce8c97f9a53) (MIT) without installing it. Use the parts that fit the repository and its risk.
 
-**Baseline controls:** [BL-40](../baseline/index.md#bl-40-evaluate-before-changing), [BL-42](../baseline/index.md#bl-42-deterministic-gates), [BL-44](../baseline/index.md#bl-44-enforced-agent-rules) and BL-46 to BL-48 in the [AI tier](../baseline/index.md#ai-repositories-with-model-driven-features-or-agent-tooling).
+**Baseline controls:** [BL-40](../baseline/index.md#bl-40-evaluate-before-changing), [BL-42](../baseline/index.md#bl-42-deterministic-gates), [BL-44](../baseline/index.md#bl-44-agent-rules-in-configuration) and BL-46 to BL-48 in the [AI tier](../baseline/index.md#ai-repositories-with-model-driven-features-or-agent-tooling).
 
 ## Verify before a pull request
 
@@ -31,7 +31,7 @@ Agent configuration is code that runs with the agent's permissions, so it gets t
 
 | Control | Finds | Fix |
 | --- | --- | --- |
-| BL-46 Pinned MCP servers | `npx`, `bunx`, `uvx` or `pipx` servers without an exact version, and container servers without a digest, in `.mcp.json`, `mcp.json`, `.vscode/mcp.json` or `.cursor/mcp.json` | Pin `name@1.2.3`, `name==1.2.3` or `image@sha256:…`. Remote (`url`) servers are not checked |
+| BL-46 Pinned MCP servers | `npx`, `bunx`, `pnpx`, `uvx` or `pipx` servers without an exact version, and container servers without a digest, in `.mcp.json`, `mcp.json`, `.vscode/mcp.json` or `.cursor/mcp.json` | Pin `name@1.2.3`, `name==1.2.3` or `image@sha256:…`. Remote (`url`) servers, other launchers such as `deno run` or `go run`, and servers declared in other files (such as `.claude/settings.json`, `.codex/config.toml` or `.gemini/settings.json`) are not checked, so review those by hand |
 | BL-47 No hidden characters | Zero-width, bidirectional and Unicode tag characters in `AGENTS.md`, `CLAUDE.md`, skills, agents, prompts and `.claude/` settings | Delete them. A reviewer cannot see them, but a model reads them |
 | BL-48 Valid, single-source skills | `SKILL.md` without front matter, a `name` that breaks the [Agent Skills rules](https://agentskills.io/specification) or does not match its folder, a missing or over-long description, and the same skill copied into two skill folders with different content | Fix the metadata. Keep one copy and link the other, for example `.claude/skills/x -> ../../skills/x` |
 
@@ -43,7 +43,8 @@ Use this list when you design or review an agent that reads untrusted content or
 
 - [ ] **Separate identity.** The agent uses its own account or token, not a person's, with only the scopes the task needs.
 - [ ] **Isolation.** Untrusted work runs in a container, sandbox or disposable environment with no production credentials.
-- [ ] **Least agency.** Allowed tools and write paths are set in configuration ([BL-44](../baseline/index.md#bl-44-enforced-agent-rules)). Merges, deletes, payments, messages and spending need a person's approval.
+- [ ] **Least agency.** Allowed tools and write paths are set in configuration ([BL-44](../baseline/index.md#bl-44-agent-rules-in-configuration)). Merges, deletes, payments, messages and spending need a person's approval. Deny rules and hooks are guardrails that Claude Code applies, not a security boundary: they match command text and built-in tools, so another route to the same file or command can bypass them. For unattended runs or untrusted input, add the [sandbox](https://code.claude.com/docs/en/sandboxing) for operating-system-level limits, and rely on server-side rules such as branch protection for merges ([permissions](https://code.claude.com/docs/en/permissions)).
+- [ ] **Egress.** An agent session must not combine private data, untrusted content and a way to communicate outwards (the "lethal trifecta"). If an agent reads untrusted content and can see private data, give it no unrestricted network access, URL fetching or message-sending tool; allow-list destinations instead. Filtering inputs does not make the combination safe ([Simon Willison, June 2025](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/)).
 - [ ] **Clean inputs.** Hidden characters and HTML comments are removed or flagged in files, pages and attachments the agent reads.
 - [ ] **Logs.** Tool calls and their results are recorded where a person can review them, without secrets.
 - [ ] **Kill switch.** A person can stop the agent and revoke its token in one step, and knows how.

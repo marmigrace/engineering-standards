@@ -31,7 +31,7 @@ Keep a small, versioned golden set in Git: 30 to 50 questions, each with the chu
 
 ## A low-cost Azure stack
 
-- **Azure AI Search (now Foundry IQ) Free tier:** 50 MB of storage, one free service per subscription, shared infrastructure, no managed identity and no SLA; Microsoft may delete an inactive free service. Good for prototypes. The semantic ranker runs on Free but is not recommended for large workloads. The Basic tier and the newer Serverless tier are billed; price them first.
+- **Azure AI Search (now Foundry IQ) Free tier:** 50 MB of storage, one free service per subscription, shared infrastructure and no managed identity for outbound access; Microsoft may delete an inactive free service ([try for free](https://learn.microsoft.com/azure/search/search-try-for-free)). Good for prototypes. Microsoft's pages disagree on semantic ranking: the try-for-free page says Free does not support it, while the [tier feature table](https://learn.microsoft.com/azure/search/search-sku-tier#feature-availability-by-tier) and [billing plans](https://learn.microsoft.com/azure/search/semantic-how-to-enable-disable#billing-plans) say it runs on Free with a monthly free request allowance, not recommended for large workloads. Do not rely on Free for semantic ranking; test it first, or use a paid tier. The Basic tier and the newer Serverless tier are billed; price them first.
 - **PostgreSQL with pgvector:** run it locally in Docker for nothing, or on Azure Database for PostgreSQL Flexible Server on a burstable tier (check the free account offer; stop the server when idle). Hybrid search combines `tsvector` full-text search with an HNSW vector index.
 
 ## Sources

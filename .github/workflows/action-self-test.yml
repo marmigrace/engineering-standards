@@ -2,6 +2,7 @@ name: Action self-test
 
 on:
   push:
+    branches: [main]
     paths:
       - action.yml
       - scripts/check_baseline.py
@@ -19,8 +20,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   self-test:
+    # The macOS and Windows legs cost more minutes than Linux; they are free only
+    # because this repository is public. Do not copy this matrix into a private one.
     strategy:
       fail-fast: false
       matrix:

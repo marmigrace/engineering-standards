@@ -32,6 +32,24 @@ class LocalLinkTests(unittest.TestCase):
             )
             self.assertEqual(list(missing_links(source)), [])
 
+    def test_links_in_nested_list_items_are_checked(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "README.md"
+            source.write_text(
+                "- item\n    - nested [bad](missing1.md)\n\n    continued [bad](missing2.md)\n"
+                "\nParagraph\n\n    [code](missing3.md)\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(list(missing_links(source)), [(2, "missing1.md"), (4, "missing2.md")])
+
+    def test_outer_link_of_an_image_link_is_checked(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "img.png").write_text("", encoding="utf-8")
+            source = root / "README.md"
+            source.write_text("[![alt](img.png)](missing.md)\n[![alt](img.png)](img.png)\n", encoding="utf-8")
+            self.assertEqual(list(missing_links(source)), [(1, "missing.md")])
+
     def test_own_github_urls_are_checked_against_the_working_tree(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

@@ -50,6 +50,7 @@ The [baseline GitHub Action](delivery/baseline-action.md) also reports the repos
 - [Repository baseline](baseline/index.md): every control, with an ID, tier and check method.
 - [Development workflow](delivery/development-workflow.md), [GitHub templates](delivery/github-templates.md) and [testing strategy](delivery/testing-strategy.md).
 - [Security](security/index.md), [Cloud](cloud/index.md), [Architecture](architecture/index.md) and [AI](ai/index.md) guides.
+- [Review personas](baseline/personas.md): the standard expert panel for reviewing a repository, a standard or a design, with the [brief](https://github.com/marmigrace/engineering-standards/blob/main/templates/review-panel-brief.md) each persona receives.
 - A repository may layer a private guide on top of this public one. Read them in that order: this standard first, then the private guide. The private guide can add or tighten rules, never loosen them, and holds only what cannot be shared; anything shareable belongs here. Where a private guide exists, the repository's `AGENTS.md` links to it; a public repository links this standard only.
 
 ## The block for each repository

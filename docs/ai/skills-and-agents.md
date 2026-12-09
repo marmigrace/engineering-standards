@@ -6,7 +6,7 @@ Recommended defaults for reusable AI instructions. Adapt them to the task, risk 
 
 - Use deterministic code, schemas or configuration for repeatable rules and checks. Use a skill for a bounded, reusable procedure. Use an agent when a distinct role needs to combine instructions, skills and explicitly configured tools.
 - Keep each skill and agent focused on a distinct purpose. Search the existing catalogue before creating another; consolidate or retire overlapping assets rather than routing users through near-duplicates.
-- Put always-on rules in the shared instruction source, not in a task skill that may not be loaded. Treat skills as procedures an agent may use, not as permission grants. Keep the source of truth version-controlled and link to authoritative standards instead of copying them into every asset.
+- Put always-on rules in the shared instruction source, not in a task skill that may not be loaded. Treat skills as procedures an agent may use. A skill's `allowed-tools` and `hooks` settings in `SKILL.md` can grant permissions or run code, so review them like code ([skills](https://code.claude.com/docs/en/skills)). Keep the source of truth version-controlled and link to authoritative standards instead of copying them into every asset.
 
 ## Define a skill
 

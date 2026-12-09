@@ -49,6 +49,17 @@ Use this list when you design or review an agent that reads untrusted content or
 - [ ] **Kill switch.** A person can stop the agent and revoke its token in one step, and knows how.
 - [ ] **Memory hygiene.** Anything the agent saves for later sessions is reviewable, scoped to one project and free of secrets.
 
+## Decide go or no-go with structured disagreement
+
+For a gate decision, such as a release, a design approval or adopting a tool, ask for the case from several fixed viewpoints before choosing, rather than one balanced answer. A useful set is four voices:
+
+- **Advocate:** the strongest case for going ahead, with evidence.
+- **Sceptic:** what fails, what it costs and what is irreversible.
+- **Operator:** who runs it, how it breaks at 2 am and how it is rolled back.
+- **User:** what the person affected gains or loses.
+
+Each voice must cite evidence or say it has none. A person decides and records the reason, and the dissent that lost. The voices are prompts, not independent reviewers: a model arguing with itself is not an independent check, so keep deterministic gates and human approval for the decision itself.
+
 ## Keep sessions focused
 
 - Load only the skills a repository needs. Dozens of overlapping skills and agents compete for the same context and make routing less predictable. Remove or merge near-duplicates rather than adding another.
@@ -56,7 +67,7 @@ Use this list when you design or review an agent that reads untrusted content or
 
 ## Sources
 
-- [affaan-m/ECC](https://github.com/affaan-m/ECC/tree/4adeee6732a12d1540f49a4d50a38ce8c97f9a53) at commit `4adeee6` (MIT): the verification-loop, eval-harness, mcp-dependency-review and security-scan skills and the agentic security guide. Ideas adapted; no code or text copied.
+- [affaan-m/ECC](https://github.com/affaan-m/ECC/tree/4adeee6732a12d1540f49a4d50a38ce8c97f9a53) at commit `4adeee6` (MIT): the verification-loop, eval-harness, mcp-dependency-review, security-scan and council skills and the agentic security guide. Ideas adapted; no code or text copied.
 - Yao and others, [τ-bench: a benchmark for tool-agent-user interaction in real-world domains](https://arxiv.org/abs/2406.12045) (2024): the pass^k metric.
 - [Agent Skills specification](https://agentskills.io/specification): `SKILL.md` name and description rules, read 2026-12-09.
 - [OWASP Top 10 for LLM applications](https://github.com/OWASP/www-project-top-10-for-large-language-model-applications): prompt injection and excessive agency.

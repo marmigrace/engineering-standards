@@ -40,6 +40,18 @@ Make significant decisions visible, versioned and backed by evidence, from syste
 
     ---
 
-    Editable sources, accessibility and review.
+    Views, notation, colour roles, tool choice and a review checklist.
+
+-   :material-chart-timeline-variant: **[Mermaid diagrams](mermaid.md)**
+
+    ---
+
+    Diagrams as text in Markdown: types, accessible titles, theming and rendering.
+
+-   :material-vector-square: **[draw.io diagrams](drawio.md)**
+
+    ---
+
+    Editable drawings with vendor icons: file formats, house palette, export and review.
 
 </div>

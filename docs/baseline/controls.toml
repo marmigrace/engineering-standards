@@ -184,7 +184,7 @@ check = "Review"
 id = "BL-30"
 tier = "cloud"
 title = "Infrastructure as code"
-requirement = "Infrastructure is code, with pinned providers and a committed lock file; see [Terraform on Azure](../cloud/terraform-azure.md)"
+requirement = "Infrastructure is code, with pinned providers and a committed lock file; see [Terraform on Azure](../cloud/terraform-azure.md) and the [Terraform and Terragrunt code standard](../cloud/terraform-terragrunt-standard.md)"
 check = "Review"
 
 [[control]]
@@ -214,6 +214,13 @@ tier = "cloud"
 title = "Naming and tagging"
 requirement = "Resources follow [naming and tagging](../cloud/azure-naming-and-tagging.md), including owner and cost tags"
 check = "Review"
+
+[[control]]
+id = "BL-35"
+tier = "cloud"
+title = "No committed state and pinned module sources"
+requirement = "No Terraform state or saved plan files are committed, and every Git module source in `.tf` and `.hcl` files is pinned with `?ref=` to a tag or commit, not a branch; see [module sources](../cloud/terraform-terragrunt-standard.md#versions-and-module-sources)"
+check = "Auto (`*.tfstate`, `*.tfplan`; `source` in `.tf` and `.hcl`)"
 
 [[control]]
 id = "BL-40"

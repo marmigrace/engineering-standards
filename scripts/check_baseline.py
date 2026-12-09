@@ -53,6 +53,12 @@ HIDDEN_CHARS = re.compile("[\u200b-\u200f\u2028-\u202e\u2060-\u2064\u2066-\u2069
 SKILL_ROOTS = ("skills/", ".claude/skills/", ".github/skills/", ".agents/skills/")
 SKILL_NAME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
+# Infrastructure as code (Cloud tier); see docs/cloud/terraform-terragrunt-standard.md.
+IAC_STATE = re.compile(r"(^|/)[^/]*\.(tfstate(\.[^/]+)?|tfplan)$")
+IAC_SOURCE = re.compile(r"^\s*source\s*=\s*\"([^\"]+)\"")
+GIT_SOURCE = re.compile(r"^(git::|hg::|git@|github\.com/|bitbucket\.org/)|\.git(//|\?|$)")
+PINNED_REF = re.compile(r"[?&]ref=(?!(main|master|develop|trunk|HEAD)(&|$))[^&\s]+")
+
 
 def git(root, *args):
     return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
@@ -292,8 +298,21 @@ def check_skills(root, files):
                 yield "BL-48", f"{other}{folder}", f"differs from {roots[0]}{folder}; keep one copy and link the other"
 
 
+def check_iac(root, files):
+    """BL-35: no state or plan files in the repository, and Git module sources pinned with ?ref=."""
+    for name in files:
+        if IAC_STATE.search(name):
+            yield "BL-35", name, "Terraform state or plan file; remove it, it can hold secrets"
+        elif name.endswith((".tf", ".hcl")):
+            lines = (root / name).read_text(encoding="utf-8", errors="replace").splitlines()
+            for number, line in enumerate(lines, 1):
+                match = IAC_SOURCE.match(line)
+                if match and GIT_SOURCE.search(match.group(1)) and not PINNED_REF.search(match.group(1)):
+                    yield "BL-35", f"{name}:{number}", f"Git source not pinned to a tag or commit: {match.group(1)}"
+
+
 CHECKS = (check_documents, check_gitignore, check_secrets, check_workflows, check_config,
-          check_mcp_pins, check_hidden_characters, check_skills)
+          check_mcp_pins, check_hidden_characters, check_skills, check_iac)
 
 
 def load_exceptions(root, exceptions_file=EXCEPTIONS_FILE):

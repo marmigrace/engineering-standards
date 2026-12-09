@@ -1,6 +1,6 @@
 # Terraform and Terragrunt on Azure
 
-Recommended practices for projects that actually use these tools. Select versions, baselines, environments and approval requirements per project; this starter does not install or configure them.
+Recommended practices for projects that actually use these tools. Select versions, baselines, environments and approval requirements per project; this starter does not install or configure them. For naming, file layout, variables, module versions and CI checks, see the [Terraform and Terragrunt code standard](terraform-terragrunt-standard.md).
 
 ## Structure and versions
 

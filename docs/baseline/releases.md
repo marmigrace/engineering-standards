@@ -20,10 +20,11 @@ Each version of the [repository baseline](index.md) has a dated version number, 
 
 ### 2026.12 (draft)
 
-The first versioned baseline: 38 controls in five tiers (Core 15, Code 6, Cloud 5, AI 9, Operations 3). It is distilled from the [expert panel](expert-panel.md) and checked against this repository in the [December 2026 expert review](../reviews/2026-12-expert-review.md).
+The first versioned baseline: 39 controls in five tiers (Core 15, Code 6, Cloud 6, AI 9, Operations 3). It is distilled from the [expert panel](expert-panel.md) and checked against this repository in the [December 2026 expert review](../reviews/2026-12-expert-review.md).
 
 - BL-01 to BL-12 are checked automatically by `scripts/check_baseline.py`, locally and through the [baseline GitHub Action](../delivery/baseline-action.md). BL-08 also covers actions called from `action.yml` files.
 - BL-46 to BL-48 add automated AI-tier checks for agent configuration: pinned MCP servers, no hidden characters in agent instructions, and valid, single-source skills. See [agent harness](../ai/agent-harness.md).
+- BL-35 adds an automated Cloud-tier check: no committed Terraform state or plan files, and Git module sources pinned with `?ref=`. See the [Terraform and Terragrunt code standard](../cloud/terraform-terragrunt-standard.md).
 - Each control now has a short title and its own anchor (for example [BL-08](index.md#bl-08-actions-pinned-to-shas)), and the list is kept as data in `controls.toml`.
 
 The version scheme and the stable, never-reused IDs follow the approach of the [OpenSSF Open Source Project Security Baseline](https://baseline.openssf.org/), which publishes dated versions of its controls.

@@ -102,6 +102,7 @@ nav:
   - Cloud:
       - cloud/index.md
       - cloud/terraform-azure.md
+      - cloud/terraform-terragrunt-standard.md
       - cloud/azure-naming-and-tagging.md
       - cloud/finops.md
   - Security:

@@ -148,6 +148,28 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(self.rules(changes={".github/baseline-exceptions.txt": "BL-11:\n"}), ["BL-00"])
 
 
+    def test_iac_state_and_plan_files(self):
+        for name in ("envs/dev/terraform.tfstate", "terraform.tfstate.backup", "plans/dev.tfplan"):
+            with self.subTest(name=name):
+                self.assertEqual(self.rules(changes={name: "{}\n"}), ["BL-35"])
+
+    def test_iac_git_sources_must_be_pinned(self):
+        unpinned = ['git::https://github.com/org/terraform-azurerm-net.git',
+                    'github.com/org/catalog//units/vnet', 'git::https://github.com/org/net.git?ref=main',
+                    'git@github.com:org/catalog.git//units/vnet?depth=1']
+        for source in unpinned:
+            for name in ("main.tf", "live/dev/terragrunt.hcl"):
+                with self.subTest(source=source, name=name):
+                    self.assertEqual(self.rules(changes={name: f'  source = "{source}"\n'}), ["BL-35"])
+
+    def test_iac_pinned_local_and_registry_sources_pass(self):
+        sources = ['git::https://github.com/org/net.git?ref=v1.4.0', 'github.com/org/catalog//units/vnet?ref=v2.0.0',
+                   'git::https://github.com/org/net.git?depth=1&ref=' + SHA, '../../..//modules/azure/vnet',
+                   'Azure/avm-res-network-virtualnetwork/azurerm', './modules/network']
+        for source in sources:
+            with self.subTest(source=source):
+                self.assertEqual(self.rules(changes={"main.tf": f'module "m" {{\n  source = "{source}"\n}}\n'}), [])
+
     def mcp(self, command, args):
         import json
         return {".mcp.json": json.dumps({"mcpServers": {"demo": {"command": command, "args": args}}})}

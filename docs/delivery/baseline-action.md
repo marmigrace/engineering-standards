@@ -62,7 +62,7 @@ To make the check required, add the job's name to the default branch's ruleset (
 
 ## What it checks
 
-The automated controls today are all in the Core tier, BL-01 to BL-12. Choosing more tiers adds their Review and Setting controls to the job summary as a checklist; it does not pretend to check them. A passing run is evidence only of what the [baseline check](standards-as-code.md) covers.
+The automated controls today are BL-01 to BL-12 in the Core tier, BL-35 in the Cloud tier and BL-46 to BL-48 in the AI tier; Cloud and AI findings are reported only when you choose that tier. Choosing more tiers adds their Review and Setting controls to the job summary as a checklist; it does not pretend to check them. A passing run is evidence only of what the [baseline check](standards-as-code.md) covers.
 
 The supply-chain controls among them:
 

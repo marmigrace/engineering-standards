@@ -22,7 +22,7 @@ A passing check is evidence only of what the check inspects. See [standards as c
 
 | Tier | Applies to | Controls | Auto | Review | Setting |
 | --- | --- | --- | --- | --- | --- |
-| [Core](#core-every-repository) | Every repository | 23 | 17 | 11 | 3 |
+| [Core](#core-every-repository) | Every repository | 23 | 17 | 12 | 3 |
 | [Code](#code-repositories-with-executable-code) | Repositories with executable code | 11 | 1 | 11 | 1 |
 | [Cloud](#cloud-repositories-that-deploy-infrastructure) | Repositories that deploy infrastructure | 8 | 1 | 6 | 2 |
 | [AI](#ai-repositories-with-model-driven-features-or-agent-tooling) | Repositories with model-driven features or agent tooling | 13 | 3 | 9 | 1 |
@@ -36,7 +36,7 @@ A control can be checked more than one way, so the method columns can add up to 
 | --- | --- | --- |
 | [BL-01](#bl-01-project-readme) | Project README | Auto, Review |
 | [BL-02](#bl-02-security-policy) | Security policy | Auto, Review |
-| [BL-03](#bl-03-shared-agent-instructions) | Shared agent instructions | Auto |
+| [BL-03](#bl-03-shared-agent-instructions) | Shared agent instructions | Auto, Review |
 | [BL-04](#bl-04-one-check-command) | One check command | Auto, Review |
 | [BL-05](#bl-05-ignore-local-secrets) | Ignore local secrets | Auto |
 | [BL-06](#bl-06-no-committed-secrets) | No committed secrets | Auto |
@@ -72,9 +72,9 @@ A control can be checked more than one way, so the method columns can add up to 
 
 ### BL-03: Shared agent instructions
 
-`AGENTS.md` holds shared agent instructions; `CLAUDE.md` and `.github/copilot-instructions.md` point to it.
+`AGENTS.md` holds shared agent instructions in at most 150 lines, with the commands and a do-not-touch list; `CLAUDE.md` and `.github/copilot-instructions.md` point to it.
 
-**Check:** Auto · **Tier:** Core
+**Check:** Auto (files, pointers and length), Review (commands and do-not-touch list) · **Tier:** Core
 
 ### BL-04: One check command
 

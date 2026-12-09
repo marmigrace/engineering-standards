@@ -14,6 +14,10 @@ Closes #
 
 <!-- What you ran locally and the result, for example `python3 scripts/check.py`. Say what you did not run and why. -->
 
+## AI assistance
+
+<!-- "None", or which tool drafted what, for example "Claude Code drafted the checker and tests; I reviewed every line." -->
+
 ## Checklist
 
 - [ ] Closes at least one open issue in this repository, raised through intake
@@ -22,6 +26,7 @@ Closes #
 - [ ] Actions cost: no new workflow, trigger, schedule or matrix job, or the extra minutes are explained below
 - [ ] Any new or changed `uses:` is pinned to a full commit SHA with a version comment
 - [ ] No secrets, credentials, personal data, or employer or client names
+- [ ] A person has read every line and can explain it, including any AI-drafted code
 
 ## Review notes
 

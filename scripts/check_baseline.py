@@ -80,6 +80,9 @@ FROM_LINE = re.compile(r"^FROM\s+(?:--\S+\s+)*(\S+)(?:\s+AS\s+(\S+))?", re.IGNOR
 USER_LINE = re.compile(r"^USER\s+(\S+)", re.IGNORECASE)
 ROOT_USERS = {"root", "0", "0:0", "root:root"}
 
+# Shared agent instructions stay short enough to load in full (Core tier); see docs/delivery/repository-structure.md.
+AGENTS_MAX_LINES = 150
+
 # README structure (Core tier); see docs/documentation/readme-standard.md.
 README_TOP_LINES = 60
 README_TOC_THRESHOLD = 100
@@ -160,6 +163,11 @@ def check_documents(root, files):
         yield "BL-02", "SECURITY.md", "missing security policy"
     if not (root / "AGENTS.md").is_file():
         yield "BL-03", "AGENTS.md", "missing shared agent instructions"
+    else:
+        lines = len(read_text(root / "AGENTS.md").splitlines())
+        if lines > AGENTS_MAX_LINES:
+            yield "BL-03", "AGENTS.md", (f"{lines} lines; keep it to {AGENTS_MAX_LINES} and move rules for one "
+                                         "folder to a nested AGENTS.md or .github/instructions/")
     for pointer in ("CLAUDE.md", ".github/copilot-instructions.md"):
         path = root / pointer
         if not path.is_file():

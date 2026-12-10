@@ -14,7 +14,7 @@ A cross-discipline engineering standard for repositories that build software, cl
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./diagrams/site-home-flow-dark.excalidraw.svg">
-  <img alt="How it works: Read the baseline and the guide for your discipline. Adapt it record exceptions by ID. Verify python3 scripts/check.py. Review items a person must confirm" src="./diagrams/site-home-flow-light.excalidraw.svg">
+  <img alt="A loop of four steps: read the baseline and the guide for your discipline, adapt it and record exceptions by ID, verify with python3 scripts/check.py, then review the items a person must confirm. The next change starts the loop again." src="./diagrams/site-home-flow-light.excalidraw.svg">
 </picture>
 
 Copy the [baseline kit](https://github.com/marmigrace/engineering-standards/blob/main/templates/repo/README.md) into a repository, then run the one check command:

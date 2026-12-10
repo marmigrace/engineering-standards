@@ -25,7 +25,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/readme-flow-dark.excalidraw.svg">
-  <img alt="Diagram: Copy the baseline kit. Adapt it to the project. Run the check command. CI runs the same checks. A named person reviews the PR" src="./docs/diagrams/readme-flow-light.excalidraw.svg">
+  <img alt="Flow from left to right: copy the baseline kit, adapt it to the project, run python3 scripts/check.py, CI runs the same checks, and a named person reviews the pull request." src="./docs/diagrams/readme-flow-light.excalidraw.svg">
 </picture>
 
 A shared home for engineering standards, project conventions and working preferences that can carry across repositories, including AI development and architecture.

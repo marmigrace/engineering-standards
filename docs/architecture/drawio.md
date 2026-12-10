@@ -1,14 +1,26 @@
 # draw.io diagrams
 
-[draw.io](https://www.drawio.com/) (also called diagrams.net) is a free diagram editor that runs in the browser, as a desktop app and inside VS Code. Use it when layout matters or the figure needs official vendor icons, and when it goes into a document, slide or print. Read [diagrams and drawings](diagrams-and-drawings.md) first: it sets the views, notation and review checklist that this page applies.
+[draw.io](https://www.drawio.com/) (also called diagrams.net) is a free diagram editor that runs in the browser, as a desktop app and inside VS Code. It is the tool for official architecture artifacts: reference architectures, deployment and network views, standards and threat models. Use it also when the figure needs official vendor icons or goes into a document, slide or print. Read [diagrams and drawings](diagrams-and-drawings.md) first: it sets the views, notation and review checklist that this page applies.
+
+## Reference links
+
+| What | Link | Use it for |
+| --- | --- | --- |
+| Web app | [app.diagrams.net](https://app.diagrams.net) | Open and draw straight away in the browser |
+| Website and desktop downloads | [drawio.com](https://www.drawio.com) | The desktop app, which also exports from the command line |
+| Source code | [jgraph/drawio](https://github.com/jgraph/drawio) | The editor's source and releases |
+| Documentation and FAQ | [drawio.com/doc](https://www.drawio.com/doc/) | File formats, export, configuration and shapes |
+| VS Code extension | [Draw.io Integration (`hediet.vscode-drawio`)](https://marketplace.visualstudio.com/items?itemName=hediet.vscode-drawio) | Editing `.drawio`, `.drawio.svg` and `.drawio.png` files inside VS Code |
+| GitHub Action | [rlespinasse/drawio-export-action](https://github.com/rlespinasse/drawio-export-action) | Exporting `.drawio` files to PNG, SVG or PDF on push |
 
 ## When to use it
 
 - Deployment, network and threat-model views, where the position of each box inside its boundary carries meaning.
 - Figures with official cloud icons, such as the Azure, AWS or Google Cloud libraries built into draw.io.
 - Figures for Word, PowerPoint, PDF or print.
+- Reference architectures, standards and every other official architecture artifact.
 
-Use [Mermaid](mermaid.md) instead when the diagram lives in Markdown and an automatic layout is good enough, because its text diffs are easier to review.
+Use [Excalidraw](excalidraw.md) instead for README figures and other diagrams that explain rather than specify.
 
 ## Files
 
@@ -22,6 +34,7 @@ Use [Mermaid](mermaid.md) instead when the diagram lives in Markdown and an auto
 ([draw.io file formats](https://www.drawio.com/docs/manual/editor/save-file-formats/), [export formats](https://www.drawio.com/docs/manual/export/export-diagram/))
 
 - Commit the `.drawio` file. Keep it uncompressed so a reviewer can see in the diff which labels and shapes changed. If the editor has compressed it, turn compression off (in the desktop app, **File > Properties**, untick **Compressed**) and save again.
+- To show a figure in a README, save it as `architecture.drawio.svg` with **File > Export as > SVG** and **Include a copy of my diagram** ticked. GitHub shows the SVG, and anyone who opens it in VS Code or [app.diagrams.net](https://app.diagrams.net) can edit the original diagram.
 - A `.drawio.svg` or `.drawio.png` is handy because GitHub shows it as an image and the editor reopens it, but its diff is unreadable. When reviewers need to see the change, keep a `.drawio` source beside it.
 - Some tools strip the embedded diagram, and pasting into Office does too. Keep the source even when an export is editable.
 - Name files in lower case with hyphens, after the view and subject: `deployment-order-service.drawio`. Give the export the same base name.
@@ -63,6 +76,7 @@ Set colours and fonts once in the editor's configuration rather than styling eve
 - Export from the `.drawio` source each time, and update every copy that embeds the figure in the same pull request.
 - For SVG, leave **Embed Images** on so icons travel with the file, and add a border so the figure doesn't touch the edge. If text renders wrongly in another viewer, follow draw.io's [SVG text troubleshooting](https://www.drawio.com/docs/manual/export/svg-export-text-problems/).
 - The desktop app can export from the command line, which keeps exports repeatable. For example, `drawio --export --format svg --embed-diagram --output docs/diagrams/deployment-order-service.drawio.svg docs/diagrams/deployment-order-service.drawio`. Run `drawio --help` for the options your version supports.
+- In CI, [rlespinasse/drawio-export-action](https://github.com/rlespinasse/drawio-export-action) exports every `.drawio` file on push. Pin it to a full commit SHA like any other action.
 - To compare two versions of a figure, export both to PNG and look at them side by side. Don't rely on the image diff alone.
 
 ## Review
@@ -78,5 +92,6 @@ Open the `.drawio` file in the editor, and look at the export at the size the re
 
 - [draw.io file formats](https://www.drawio.com/docs/manual/editor/save-file-formats/), [export formats](https://www.drawio.com/docs/manual/export/export-diagram/) and [SVG export](https://www.drawio.com/docs/manual/export/export-to-svg/).
 - [Configure the draw.io editor](https://www.drawio.com/docs/reference/configure-diagram-editor/) and [customise and configure draw.io](https://www.drawio.com/docs/manual/advanced/configure-drawio/).
-- [VS Code draw.io extension](https://github.com/hediet/vscode-drawio), which edits `.drawio`, `.drawio.svg` and `.drawio.png` files in the editor.
+- [VS Code draw.io extension](https://marketplace.visualstudio.com/items?itemName=hediet.vscode-drawio) ([source](https://github.com/hediet/vscode-drawio)), which edits `.drawio`, `.drawio.svg` and `.drawio.png` files in the editor.
+- [draw.io web app](https://app.diagrams.net), [source](https://github.com/jgraph/drawio), [documentation and FAQ](https://www.drawio.com/doc/) and [drawio-export-action](https://github.com/rlespinasse/drawio-export-action).
 - [Azure architecture icons](https://learn.microsoft.com/azure/architecture/icons/).

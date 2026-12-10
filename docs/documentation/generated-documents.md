@@ -24,12 +24,12 @@ git config diff.pandoc.textconv "pandoc --to=markdown"
 
 | Format | Use for |
 | --- | --- |
-| **Mermaid** (default) | Flowcharts, sequences, ER diagrams and simple architecture views next to the code; renders in GitHub, VS Code and this site |
+| **Excalidraw** (default) | README figures, flows, sequences, states and other diagrams that explain; commit the `.excalidraw` JSON source with light and dark `.excalidraw.svg` exports ([guide](../architecture/excalidraw.md)) |
 | **Structurizr DSL** | C4 models where several views must stay consistent with one model |
-| **D2** | Complex technical diagrams where Mermaid's layout gets cramped |
-| **draw.io** | Presentation-grade or icon-heavy reference diagrams; save uncompressed `.drawio` or `.drawio.svg` so Git diffs stay readable |
+| **D2** | Complex technical diagrams generated from text |
+| **draw.io** | Official architecture artifacts: reference architectures, deployment and network views, standards and threat models; save uncompressed `.drawio` or `.drawio.svg` so Git diffs stay readable ([guide](../architecture/drawio.md)) |
 
-Never commit a PNG without the source it came from. Check Mermaid sources render in CI or pre-commit (`npx @mermaid-js/mermaid-cli -i diagram.mmd -o out.svg`, with the version pinned), and regenerate exports from the source when it changes.
+Never commit a PNG without the source it came from. Check Excalidraw sources in CI or pre-commit (`npx @excalidraw/cli check diagram.excalidraw`, with the version pinned), and regenerate exports from the source when it changes. Mermaid is retired as a default: convert old diagrams when you next change the page.
 
 ## Accessibility: WCAG 2.2 AA basics
 
@@ -46,5 +46,5 @@ Read on 2026-12-09.
 
 - W3C [WCAG 2.2](https://www.w3.org/TR/WCAG22/) (Recommendation, 2023): success criteria 1.1.1 non-text content, 1.4.3 and 1.4.11 contrast, 1.4.1 use of colour.
 - Microsoft Support, [make your Word documents accessible](https://support.microsoft.com/en-us/office/make-your-word-documents-accessible-to-people-with-disabilities-d9bf3683-87ac-47ea-b91a-78dcacb3c66d).
-- [Mermaid](https://mermaid.js.org/), [Structurizr DSL](https://docs.structurizr.com/dsl), [D2](https://d2lang.com/) and [Pandoc manual](https://pandoc.org/MANUAL.html).
+- [Excalidraw CLI](https://github.com/excalidraw/cli), [draw.io](https://www.drawio.com/doc/), [Structurizr DSL](https://docs.structurizr.com/dsl), [D2](https://d2lang.com/) and [Pandoc manual](https://pandoc.org/MANUAL.html).
 - [markdownlint rules](https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md) (MD001, MD045).

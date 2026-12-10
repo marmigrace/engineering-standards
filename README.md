@@ -23,17 +23,10 @@
   <a href="#licence">Licence</a>
 </p>
 
-```mermaid
-flowchart LR
-    A["Copy the<br/>baseline kit"] --> B["Adapt to the<br/>project"]
-    B --> C["Run<br/>python3 scripts/check.py"]
-    C --> D["CI runs the<br/>same checks"]
-    D --> E(["A named person<br/>reviews the PR"])
-    classDef step fill:#F3F1EA,stroke:#315B72,color:#1C2429
-    classDef done fill:#E2F2EA,stroke:#2E7D5B,color:#1C2429
-    class A,B,C,D step
-    class E done
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/readme-flow-dark.excalidraw.svg">
+  <img alt="Flow from left to right: copy the baseline kit, adapt it to the project, run python3 scripts/check.py, CI runs the same checks, and a named person reviews the pull request." src="./docs/diagrams/readme-flow-light.excalidraw.svg">
+</picture>
 
 A shared home for engineering standards, project conventions and working preferences that can carry across repositories, including AI development and architecture.
 

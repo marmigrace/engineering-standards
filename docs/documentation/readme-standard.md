@@ -17,7 +17,7 @@ This standard adopts the section order of [Standard Readme](https://github.com/R
 | 5 | **Status line** | Required (Auto) | `**Status:** Active`, `Maintained`, `Frozen` or `Archived`, then one sentence on what works today. Within the first 60 lines. See [repository lifecycle](../delivery/repository-lifecycle.md). |
 | 6 | **Contents** | Required over 100 lines (Auto) | A `## Contents` list, or a line of at least three in-page links before the first section. |
 | 7 | **Why** | Recommended | The problem, the audience and what the project is not. Name it for the reader: "Why this exists", "The problem". |
-| 8 | **How it works** | Recommended for Code, IaC and AI | One diagram (Mermaid or an image from source) and a few sentences on the moving parts. Link to `docs/architecture/` and `docs/adr/` for detail. |
+| 8 | **How it works** | Recommended for Code, IaC and AI | One diagram (Excalidraw, light and dark, in a `<picture>` element) and a few sentences on the moving parts. Link to `docs/architecture/` and `docs/adr/` for detail. |
 | 9 | **Getting started** | Required (Auto) | Prerequisites and the shortest verified path to a first result, as copyable commands, starting with the Setup command of the [entry-point contract](../delivery/repository-structure.md#entry-point-contract). A documentation repository says where to start reading instead. Accepted headings: Getting started, Quick start, Install, Usage, Run it, Start here, Start reading. |
 | 10 | **Usage and repository map** | Recommended | What is in the box: key commands, configuration and a table of the main folders, matching the [repository structure](../delivery/repository-structure.md) for its type. |
 | 11 | **Under the hood** | Optional | Evidence for portfolio repositories: real counts, checks and decisions, generated or verified, never estimated. |
@@ -45,7 +45,7 @@ This standard adopts the section order of [Standard Readme](https://github.com/R
 - A hero is one banner per repository, stored in `assets/readme/`, as SVG where it is generated, with a light and a dark variant through `<picture>`. Alt text describes what the banner says, as a sentence (BL-18). Keep heroes timeless: no status, counts, phases or dates, because those go stale in an image where no check can see them. Put those in the status line and badges instead.
 - Essential information is never only in an image. The title, description, status and commands are text, so they can be searched, translated, read by screen readers and checked.
 - Use at most five badges, on one line, each with alt text. Prefer badges that are live (CI status, latest release, licence) over static ones. A static badge must not state anything that changes, such as coverage or a version. A status badge must agree with the status line.
-- Mermaid diagrams in the README render on GitHub and stay diffable. Exported images need their source committed beside them (see [generated documents](generated-documents.md)).
+- Draw README diagrams in [Excalidraw](../architecture/excalidraw.md) and show them with a `<picture>` element, so GitHub picks the light or dark copy. Commit the `.excalidraw` source beside the exports (see [generated documents](generated-documents.md)).
 
 ## Writing and maintenance
 

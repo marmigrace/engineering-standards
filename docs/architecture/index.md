@@ -42,16 +42,22 @@ Make significant decisions visible, versioned and backed by evidence, from syste
 
     Views, notation, colour roles, tool choice and a review checklist.
 
--   :material-chart-timeline-variant: **[Mermaid diagrams](mermaid.md)**
+-   :material-draw: **[Excalidraw diagrams](excalidraw.md)**
 
     ---
 
-    Diagrams as text in Markdown: types, accessible titles, theming and rendering.
+    The default for README and explanatory diagrams: links, files, Mermaid conversion, light and dark export and how agents read the JSON.
 
 -   :material-vector-square: **[draw.io diagrams](drawio.md)**
 
     ---
 
-    Editable drawings with vendor icons: file formats, house palette, export and review.
+    Official architecture artifacts with vendor icons: links, file formats, house palette, export and review.
+
+-   :material-chart-timeline-variant: **[Mermaid diagrams](mermaid.md)**
+
+    ---
+
+    Retired as the default. Kept for reading and converting old diagrams.
 
 </div>

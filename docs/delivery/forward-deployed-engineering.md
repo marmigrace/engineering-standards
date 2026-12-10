@@ -59,7 +59,7 @@ Choose the smallest set that meets a customer outcome and their security, privac
 | Tool | Consider it for |
 | --- | --- |
 | [Spec Kit](https://github.com/github/spec-kit) | Structuring specification-led development. Keep generated specifications reviewed and owned by the customer team. |
-| [Mermaid](https://github.com/mermaid-js/mermaid) | Version-controlled diagrams embedded in Markdown. Keep source editable and verify rendering in the target platform. |
+| [Excalidraw](https://github.com/excalidraw/excalidraw) and [draw.io](https://github.com/jgraph/drawio) | Version-controlled diagrams with an editable source in the repository: Excalidraw for explanatory figures, draw.io for official architecture artifacts. See [diagrams and drawings](../architecture/diagrams-and-drawings.md). |
 | [Atlassian MCP](https://github.com/atlassian/atlassian-mcp-server) | Jira and Confluence workflows. Review site access and OAuth scopes; separate reading from creating or changing records. |
 | Google Workspace MCP | Approved Workspace integrations for Drive, Docs, Sheets, Calendar or other required services. Select an implementation deliberately, use Google's supported identity and OAuth scope guidance, and avoid broad domain-wide access unless approved. |
 | Slack MCP | Approved Slack integrations for search, messages or workflow actions. Select an implementation deliberately, review bot/app scopes and workspace policies, and default to read-only where possible. |

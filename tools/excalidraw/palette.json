@@ -1,0 +1,18 @@
+{
+  "light_bg": "#F5F7F9",
+  "dark_bg": "#0F1923",
+  "roles": {
+    "neutral":  {"stroke": "#5B6773", "fill": "#EEF2F5", "text": "#14202B"},
+    "subject":  {"stroke": "#2B6A8F", "fill": "#E3EEF5", "text": "#14202B"},
+    "verified": {"stroke": "#276E4F", "fill": "#E2F2EA", "text": "#14202B"},
+    "human":    {"stroke": "#C4512F", "fill": "#FBEAE2", "text": "#A8441F"},
+    "boundary": {"stroke": "#C9D1D9", "fill": "#FFFFFF", "text": "#5B6773"}
+  },
+  "map": {
+    "#EEF2F5": "#1A2A38", "#5B6773": "#9FB0BF", "#14202B": "#E6EDF3",
+    "#E3EEF5": "#16324A", "#2B6A8F": "#6CB4DE",
+    "#E2F2EA": "#15302A", "#276E4F": "#5CC28F",
+    "#FBEAE2": "#3A2618", "#C4512F": "#F4A261", "#A8441F": "#F4A261",
+    "#FFFFFF": "#15222E", "#C9D1D9": "#3A5266"
+  }
+}

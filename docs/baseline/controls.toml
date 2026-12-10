@@ -438,3 +438,10 @@ tier = "core"
 title = "Standard layout"
 requirement = "The repository follows the [repository structure](../delivery/repository-structure.md) for its type (Code, Infrastructure as code, AI or agent, Documentation or notes, Legacy), and keeps each document in one source format"
 check = "Auto (one format per document), Review (layout for the type)"
+
+[[control]]
+id = "BL-61"
+tier = "core"
+title = "Merged branches deleted"
+requirement = "\"Automatically delete head branches\" is on, so a branch is deleted when its pull request merges; a branch with no open pull request and no commits beyond the default branch is deleted, and the branch name and tip SHA are recorded first so it can be restored"
+check = "Setting ([proposal](../reviews/2026-12-expert-review.md#settings-for-marmi-to-apply))"

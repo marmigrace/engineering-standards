@@ -27,7 +27,7 @@ HUMAN = re.compile(
 
 
 def hue_role(hex_colour: str | None) -> str | None:
-    """Map a colour to a role by hue: green is verified, blue is subject, anything else none."""
+    """Map a colour to a role by hue: green is verified, blue is subject, orange is human."""
     if not hex_colour or not hex_colour.startswith("#") or len(hex_colour) not in (4, 7):
         return None
     h = hex_colour[1:]
@@ -38,6 +38,8 @@ def hue_role(hex_colour: str | None) -> str | None:
     if sat < 0.15 or max(r, g, b) - min(r, g, b) < 0.1:
         return None
     deg = hue * 360
+    if 15 <= deg < 50:
+        return "human"
     if 80 <= deg < 170:
         return "verified"
     if 170 <= deg < 260:
@@ -64,7 +66,10 @@ def mermaid_roles(source: str) -> dict[str, str]:
             for node in m.group(1).split(","):
                 members[node.strip()] = m.group(2)
             continue
-        for node, text, cls in re.findall(r"(\w+)\s*[\[\(\{>]+\"?([^\"\]\)\}]+)\"?[\]\)\}]+(?::::(\w+))?", line):
+        for node, quoted, bare, cls in re.findall(
+            r"(\w+)\s*[\[\(\{>]+(?:\"([^\"]+)\"|([^\"\]\)\}]+))[\]\)\}]+(?::::(\w+))?", line
+        ):
+            text = quoted or bare
             labels[node] = norm(text)
             if cls:
                 members[node] = cls
@@ -110,6 +115,7 @@ def restyle(scene: dict, roles_by_label: dict[str, str], roles: dict) -> dict:
                 role = "subject"  # milestones
             if text in roles_by_label:
                 role = roles_by_label[text]
+                human_used = human_used or role == "human"
             if not human_used and HUMAN.search(text):
                 role, human_used = "human", True
             paint(e, role)

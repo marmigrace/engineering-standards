@@ -26,7 +26,7 @@ npx excalidraw check ../../docs/diagrams/flow.excalidraw                       #
 
 | File | What it does |
 | --- | --- |
-| `restyle.py` | Applies the colour roles in `palette.json`: neutral, subject and verified, plain boundaries and one human step at most. Rounds boxes and mutes arrows. Fails if a colour has no dark partner. |
+| `restyle.py` | Applies the colour roles in `palette.json`: neutral, subject (blue class), verified (green class) and one human step at most (orange class, or a label such as "a person approves"), with plain boundaries. Rounds boxes and mutes arrows. Fails if a colour has no dark partner. |
 | `render.mjs` | Draws `NAME-light.excalidraw.svg` and `NAME-dark.excalidraw.svg` with the official CLI and embeds the light scene in both, so either SVG reopens as an editable drawing. |
 | `palette.json` | Background colours, the colour roles and the light to dark swap table. Change it to change the look of every drawing. |
 | `entry.js`, `index.html` | The page `render.mjs` loads in a headless browser to build the embedded scene. |

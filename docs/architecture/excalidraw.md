@@ -79,7 +79,7 @@ node render.mjs ../../docs/diagrams/flow-order-checkout.excalidraw
 npx excalidraw check ../../docs/diagrams/flow-order-checkout.excalidraw
 ```
 
-`restyle.py` applies the colour roles. Boxes are neutral unless the Mermaid classes made them blue or green, boundaries are plain and labelled, and one warm box marks the step where a person approves. `render.mjs` writes both SVGs. `excalidraw check` reports text that doesn't fit, arrows through shapes and labels on lines. Fix every error and as many warnings as the layout allows. Don't commit the `.mmd` file: the `.excalidraw` file is now the source.
+`restyle.py` applies the colour roles. Boxes are neutral unless the Mermaid classes made them blue, green or orange, boundaries are plain and labelled, and one warm box marks the step where a person approves. An orange class, or a label such as "a person approves", picks that box. `render.mjs` writes both SVGs. `excalidraw check` reports text that doesn't fit, arrows through shapes and labels on lines. Fix every error and as many warnings as the layout allows. Don't commit the `.mmd` file: the `.excalidraw` file is now the source.
 
 ## Export light and dark
 

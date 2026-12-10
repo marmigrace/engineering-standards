@@ -12,13 +12,10 @@ A cross-discipline engineering standard for repositories that build software, cl
 
 ## How it works
 
-```mermaid
-flowchart LR
-  A[Read the baseline<br/>and the guide for your discipline] --> B[Adapt it<br/>record exceptions by ID]
-  B --> C[Verify<br/>python3 scripts/check.py]
-  C --> D[Review<br/>items a person must confirm]
-  D -->|next change| A
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./diagrams/site-home-flow-dark.excalidraw.svg">
+  <img alt="How it works: Read the baseline and the guide for your discipline; Adapt it record exceptions by ID; Verify python3 scripts/check.py; Review items a person must confirm" src="./diagrams/site-home-flow-light.excalidraw.svg">
+</picture>
 
 Copy the [baseline kit](https://github.com/marmigrace/engineering-standards/blob/main/templates/repo/README.md) into a repository, then run the one check command:
 

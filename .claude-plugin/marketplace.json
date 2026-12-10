@@ -10,7 +10,7 @@
     {
       "name": "core",
       "source": "./plugins/core",
-      "description": "Every repository: intake, work-an-issue, review-panel and repo-sweep."
+      "description": "Every repository: intake, work-an-issue, review-panel, repo-sweep and draw-diagram."
     },
     {
       "name": "ai",

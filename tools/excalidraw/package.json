@@ -1,0 +1,21 @@
+{
+  "name": "excalidraw-render",
+  "private": true,
+  "description": "Convert Mermaid with the official Excalidraw CLI, restyle, and export light and dark .excalidraw.svg files with the scene embedded.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild entry.js --bundle --minify --format=iife --outfile=bundle.js --define:process.env.NODE_ENV='\"production\"' --loader:.woff2=file --loader:.ttf=file --log-level=error",
+    "render": "node render.mjs",
+    "mermaid": "excalidraw mermaid",
+    "check": "excalidraw check"
+  },
+  "dependencies": {
+    "@excalidraw/excalidraw": "0.18.1",
+    "esbuild": "0.28.2",
+    "playwright": "1.63.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "@excalidraw/cli": "1.3.0"
+  }
+}

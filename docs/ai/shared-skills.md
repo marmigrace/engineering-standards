@@ -8,7 +8,7 @@ This repository is a public plugin marketplace called `engineering-standards`, d
 
 | Plugin | Skills | Purpose |
 | --- | --- | --- |
-| `core` | `intake`, `work-an-issue`, `review-panel`, `repo-sweep` | The workflow on [Start here](../start-here.md): raise an issue, deliver it, review it, sweep the repository |
+| `core` | `intake`, `work-an-issue`, `review-panel`, `repo-sweep`, `draw-diagram` | The workflow on [Start here](../start-here.md): raise an issue, deliver it, review it, sweep the repository, and draw diagrams in the right tool |
 | `ai` | `ai-evaluation`, `research-and-sourcing` | Evaluating model-driven features, and research backed by sources |
 
 A private layer can be a second marketplace with plugins that cannot be public. It adds to these groups and never replaces them. Repositories read this standard first, then the private layer.

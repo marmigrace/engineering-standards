@@ -1,10 +1,14 @@
 # Mermaid diagrams
 
+> **Retired as the default.** New diagrams are drawn in [Excalidraw](excalidraw.md) (explanatory diagrams and README figures) or [draw.io](drawio.md) (official architecture artifacts). Keep this page for reading and converting the Mermaid diagrams that still exist. To convert one, see [convert from Mermaid](excalidraw.md#convert-from-mermaid).
+
+<!-- mermaid-allowed: this page documents the retired format and keeps its examples. -->
+
 Mermaid turns a few lines of text into a diagram. GitHub renders it in Markdown files, issues and pull requests, and this docs site renders it too, so the diagram sits next to the words that explain it and changes in the same pull request. Read [diagrams and drawings](diagrams-and-drawings.md) first: it sets the views, notation and review checklist that this page applies.
 
-## When to use it
+## When it was used
 
-Use Mermaid when the diagram belongs in Markdown and an automatic layout is good enough. It suits sequence, state and entity relationship diagrams, simple flows and context views. Use [draw.io](drawio.md) instead when the layout itself matters or you need official vendor icons. It's also the better choice when the figure goes into a slide, a Word document or print.
+Mermaid was used when the diagram belonged in Markdown and an automatic layout was good enough. It suits sequence, state and entity relationship diagrams, simple flows and context views. Use [draw.io](drawio.md) instead when the layout itself matters or you need official vendor icons. It's also the better choice when the figure goes into a slide, a Word document or print.
 
 | Diagram type | Keyword | Use it for |
 | --- | --- | --- |

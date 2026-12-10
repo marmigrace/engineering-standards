@@ -1,6 +1,6 @@
 # Diagrams and drawings
 
-How to plan, draw, style and review a technical diagram. A diagram answers one question for one reader. Pick the view first, get its meaning right second and lay it out third. The tool guides add the detail for [Mermaid](mermaid.md) and [draw.io](drawio.md).
+How to plan, draw, style and review a technical diagram. A diagram answers one question for one reader. Pick the view first, get its meaning right second and lay it out third. The tool guides add the detail for [Excalidraw](excalidraw.md), the default for explanatory diagrams, and [draw.io](drawio.md), for official architecture artifacts.
 
 ## Before you draw
 
@@ -21,15 +21,15 @@ Draw only the views that answer an open question. Name the view in the title or 
 
 | View | The question it answers | Typical tool |
 | --- | --- | --- |
-| System context ([C4](https://c4model.com/) level 1) | What is in scope, who uses it and what does it depend on? | Mermaid or draw.io |
-| Container or logical (C4 level 2) | What are the main parts, what does each do and how do they talk? | Mermaid or draw.io |
-| Component (C4 level 3) | How is one part built inside? Draw it only when the code doesn't make this obvious | Mermaid |
+| System context ([C4](https://c4model.com/) level 1) | What is in scope, who uses it and what does it depend on? | draw.io, or Excalidraw in a README |
+| Container or logical (C4 level 2) | What are the main parts, what does each do and how do they talk? | draw.io |
+| Component (C4 level 3) | How is one part built inside? Draw it only when the code doesn't make this obvious | draw.io |
 | Deployment or physical | Where does each part run and what contains it (region, network, cluster)? | draw.io with vendor icons |
-| Data flow | Where does data start, move, change, rest and leave? | Mermaid or draw.io |
+| Data flow | Where does data start, move, change, rest and leave? | draw.io, or Excalidraw for an explanatory flow |
 | Threat model (data flow with trust boundaries) | Where does trust change, and where do controls apply? | draw.io |
-| Sequence | In what order do exchanges happen, including retries, async calls and failures? | Mermaid |
-| State | What states can a thing be in and what moves it between them? | Mermaid |
-| Entity relationship | What are the entities, their keys and their cardinality? | Mermaid |
+| Sequence | In what order do exchanges happen, including retries, async calls and failures? | Excalidraw |
+| State | What states can a thing be in and what moves it between them? | Excalidraw |
+| Entity relationship | What are the entities, their keys and their cardinality? | draw.io, or Excalidraw for a sketch |
 
 Add a supporting view only when the main views leave its question unanswered. Keep one view per figure: a figure that mixes a deployment and a data flow answers neither question well.
 
@@ -44,7 +44,7 @@ These meanings are the same in every figure and every tool, so a reader learns t
 - **Dashed lines** mean optional or asynchronous, and nothing else. Put the condition beside a dashed arrow, such as "On failure" or "Nightly".
 - **Boundaries** (trust zone, network, account, environment) are labelled containers. A boundary that shows hosting looks different from one that only groups by function.
 - **State tags.** Mark anything that isn't current and required with a short text tag on the shape, such as "Proposed", "Optional" or "Later", and give it a dashed border. Current, required items are solid and untagged.
-- **Legend.** Add a compact legend for each line style, tag and colour the figure actually uses. Leave it out when the figure uses none.
+- **Legend.** Add a compact legend for each line style, tag and colour the figure uses. Leave it out when the figure uses none.
 
 ## Colour and type
 
@@ -62,16 +62,16 @@ A project or organisation can layer its own palette and fonts on top of these ru
 
 | Use | When |
 | --- | --- |
-| [Mermaid](mermaid.md) | The diagram lives next to the text in Markdown and changes with the code, and a standard layout is good enough for it: sequence, state, entity relationship, simple flows and context views. Reviewers can read the diff. |
-| [draw.io](drawio.md) | Layout matters or the figure needs official vendor icons. Also use it when the figure goes into a document, slide or print. Deployment, network and threat-model views usually land here. |
+| [draw.io](drawio.md) | Official architecture artifacts: reference architectures, deployment, network, container and component views, standards and threat models. Also any figure that needs official vendor icons or goes into a document, slide or print. |
+| [Excalidraw](excalidraw.md) | Everything that explains: README figures, how-it-works flows, operating models, sequences, states, timelines and sketches for a decision. Its hand-drawn look tells the reader the figure explains rather than specifies. |
 | A generator script | The same kind of figure is drawn many times from data, such as one per service. Keep the script and its inputs, and treat the script as the source. |
 
-Start with Mermaid when either tool would do, because text diffs are easier to review. Move a figure to draw.io when Mermaid's automatic layout gets in the way of the question it should answer.
+Mermaid is no longer used for new diagrams, because its automatic layout and styling are hard to make readable. Convert an existing Mermaid diagram when you next change the page: explanatory ones to Excalidraw (see [convert from Mermaid](excalidraw.md#convert-from-mermaid)) and architecture views to draw.io. The [Mermaid page](mermaid.md) stays for reading old diagrams.
 
 ## Sources, exports and file names
 
 - Keep one editable source per figure, in the repository, next to the document that uses it or under `docs/diagrams/`. If both a script and a hand-edited file exist, say which one governs. Reconcile hand edits before you regenerate.
-- Name files in lower case with hyphens, after the view and subject: `context-order-service.drawio`, `sequence-checkout.md`. Give an exported image the same base name as its source.
+- Name files in lower case with hyphens, after the view and subject: `context-order-service.drawio`, `sequence-checkout.excalidraw`. Give an exported image the same base name as its source.
 - Export from the source for each destination, and update every embedded copy in the same pull request. A flattened PNG isn't editable, so never call it the source.
 - Add alt text and a caption in the destination. Write one or two sentences above the figure that say what the reader is looking at and which flow or boundary to follow. Don't assume alt text survives an export.
 
@@ -92,5 +92,5 @@ Check each figure at the size the reader will see it, and say which checks you c
 
 - [C4 model](https://c4model.com/) for levels of detail and view names.
 - [WCAG 2.2](https://www.w3.org/TR/WCAG22/) for contrast and text alternatives.
-- [draw.io documentation](https://www.drawio.com/docs/) and [Mermaid documentation](https://mermaid.js.org/), as cited in the tool guides.
+- [draw.io documentation](https://www.drawio.com/doc/) and [Excalidraw documentation](https://docs.excalidraw.com), as cited in the tool guides.
 - [Azure architecture icons](https://learn.microsoft.com/azure/architecture/icons/) and their terms, for vendor icons.

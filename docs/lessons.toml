@@ -9,7 +9,7 @@
 [[lesson]]
 id = "LL-0001"
 title = "Link checks must check anchors, not only files"
-status = "proposed"
+status = "active"
 scope = "global"
 cause = "validation"
 recorded = 2026-12-09
@@ -22,3 +22,4 @@ evidence = [
 ]
 control = "tests/test_check_local_links.py::test_missing_anchor_is_reported"
 applies_to = ["scripts/check_local_links.py", "*.md", "links", "anchor"]
+approved_by = "marmigrace"

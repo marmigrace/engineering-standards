@@ -30,6 +30,12 @@ Start projects well, collaborate through issues and pull requests, check standar
 
     Check any repository against the baseline in CI with one pinned step.
 
+-   :material-rocket-launch-outline: **[Repository doctor](repository-doctor.md)**
+
+    ---
+
+    Inspect one repository locally, read only, and see what to fix next.
+
 -   :material-rocket-launch-outline: **[Baseline drift](baseline-drift.md)**
 
     ---

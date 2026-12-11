@@ -134,6 +134,7 @@ nav:
       - delivery/standards-as-code.md
       - delivery/baseline-action.md
       - delivery/baseline-drift.md
+      - delivery/repository-doctor.md
       - delivery/development-workflow.md
       - delivery/linked-issues.md
       - delivery/github-actions.md

@@ -23,7 +23,7 @@ A model can pass a case once and fail it the next time. Run each evaluation case
 - **pass@k:** the chance that at least one of k runs passes. Use it when a person picks the best of several drafts.
 - **pass^k:** the chance that all k runs pass ([τ-bench](https://arxiv.org/abs/2406.12045)). Use it for anything an agent does unattended, such as a review gate or a scheduled job.
 
-pass^k falls quickly as k grows, so a skill with 80% pass@1 may pass all of 5 runs much less often. Choose k and the threshold by risk and cost, record them with the results, and compare like with like when a prompt, model or skill changes. Grade with code wherever the outcome can be checked by code; keep model graders for judgement and say which grader produced each score.
+pass^k falls quickly as k grows, so a skill with 80% pass@1 may pass all of 5 runs much less often. Choose k and the threshold by risk and cost, record them with the results, and compare like with like when a prompt, model or skill changes. Grade with code wherever the outcome can be checked by code; keep model graders for judgement and say which grader produced each score. Write cases and results in the [evaluation contract](evaluation-contract.md) format so runs compare like with like.
 
 ## Check agent configuration
 

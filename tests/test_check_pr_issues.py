@@ -108,6 +108,13 @@ class ExceptionsRuleTests(unittest.TestCase):
         files = [{"filename": self.EXC, "additions": 0, "deletions": 1}, {"filename": "src/app.py", "additions": 5}]
         self.assertTrue(check_pr_issues.exceptions_rule(files)[0])
 
+    def test_adding_toml_exception_with_other_changes_fails(self):
+        files = [{"filename": ".github/baseline-exceptions.toml", "additions": 6},
+                 {"filename": "src/app.py", "additions": 3}]
+        passed, messages = check_pr_issues.exceptions_rule(files)
+        self.assertFalse(passed)
+        self.assertIn("baseline-exceptions.toml", messages[0])
+
     def test_no_exception_change_passes(self):
         self.assertTrue(check_pr_issues.exceptions_rule([{"filename": "README.md", "additions": 2}])[0])
 

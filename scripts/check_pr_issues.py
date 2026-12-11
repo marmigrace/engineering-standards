@@ -53,10 +53,11 @@ INLINE_CODE = re.compile(r"`[^`\n]*`")
 
 API = "https://api.github.com"
 
-# Exceptions to the repository baseline. A pull request that adds to this file
-# changes nothing else, so the owner reviews the exception on its own and an
+# Exceptions to the repository baseline. A pull request that adds to one of these
+# files changes nothing else, so the owner reviews the exception on its own and an
 # agent cannot excuse its own change (docs/delivery/baseline-action.md).
-EXCEPTIONS_FILE = ".github/baseline-exceptions.txt"
+EXCEPTIONS_FILES = (".github/baseline-exceptions.toml", ".github/baseline-exceptions.txt")
+EXCEPTIONS_FILE = EXCEPTIONS_FILES[1]  # the legacy name, kept for callers
 
 
 def strip_ignored(body):
@@ -124,12 +125,11 @@ def exceptions_rule(files):
     Returns (passed, messages).
     """
     names = [item.get("filename") for item in files]
-    added = any(
-        item.get("filename") == EXCEPTIONS_FILE and item.get("additions", 0) > 0 for item in files
-    )
+    added = [item.get("filename") for item in files
+             if item.get("filename") in EXCEPTIONS_FILES and item.get("additions", 0) > 0]
     if added and len(names) > 1:
         return False, [
-            f"This pull request adds to {EXCEPTIONS_FILE} and changes other files. "
+            f"This pull request adds to {added[0]} and changes other files. "
             "Raise the exception in its own pull request so the owner approves it separately."
         ]
     return True, []

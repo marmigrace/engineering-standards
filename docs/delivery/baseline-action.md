@@ -49,8 +49,9 @@ To make the check required, add the job's name to the default branch's ruleset (
 | Input | Default | Meaning |
 | --- | --- | --- |
 | `tiers` | `core` | Comma-separated tiers: `core`, `code`, `cloud`, `ai`, `ops`, or `all`. Tier names such as `Operations` also work. Core is always included because it applies to every repository. |
-| `exceptions-file` | `.github/baseline-exceptions.txt` | Exceptions, relative to the repository root, one `BL-NN: reason` per line. An exception without a reason is itself a finding. A pull request that adds an exception changes nothing else, so the owner approves it on its own; the `linked-issue` check fails one that mixes them. |
+| `exceptions-file` | `.github/baseline-exceptions.txt` | The legacy exceptions file, relative to the repository root, one `BL-NN: reason` per line. `.github/baseline-exceptions.toml` is always read too; see [exceptions](#exceptions). |
 | `path` | `.` | A directory inside the checked-out repository. |
+| `report-json` | empty | A path for a machine-readable report; see [JSON report](#json-report). |
 | `fail-on-findings` | `true` | Set to `false` to report without failing, for example while a repository adopts the baseline. Report-only controls (BL-62 for now) show as warnings and never fail the step. |
 
 ## Outputs
@@ -62,9 +63,42 @@ To make the check required, add the job's name to the default branch's ruleset (
 | `exceptions` | Comma-separated IDs of documented exceptions |
 | `tiers` | Tiers that were checked, for example `core,code` |
 
+## Exceptions
+
+Record each exception as a table in `.github/baseline-exceptions.toml`:
+
+```toml
+[[exception]]
+id = "BL-25"
+reason = "Artifact attestations need GitHub Enterprise Cloud on a private repository"
+owner = "repository-owner"
+approved_in = "https://github.com/owner/repo/pull/12"  # the pull request that added it
+expires = 2027-06-30
+```
+
+- Every field is required. `approved_in` is the URL of the pull request that added the exception: the owner's merge of that pull request is the approval, because a file cannot prove who approved it.
+- An exception with a missing field, an unknown or retired control ID, or a past `expires` date is a `BL-00` finding and excuses nothing, so the original finding shows again. An exception is valid up to and including its expiry date.
+- A pull request that adds an exception changes nothing else, so the owner approves it on its own. The `linked-issue` check fails one that mixes them. Removing an exception together with the fix is fine.
+- The legacy `.github/baseline-exceptions.txt` (`BL-NN: reason` per line) still works in baseline 2027.01. Each line is reported as `BL-00L` (report only) until it moves to the TOML file, and a line with an unknown or retired ID is a `BL-00` finding. When the same control is in both files, the TOML record is used.
+- The TOML file needs Python 3.11 or later. The Action sets that up for itself.
+
+## JSON report
+
+`python3 scripts/baseline_report.py --json report.json` (or the `report-json` input) writes a report with schema `baseline-report/1`:
+
+| Field | Meaning |
+| --- | --- |
+| `automated_result` | `pass` or `fail`, the same as the `result` output |
+| `conformance` | `not met` when a blocking finding exists; otherwise `automated checks only`, with the number of Review or Setting parts not run. The report never claims full conformance, because a script cannot confirm a Review or Setting control. |
+| `controls` | One entry per control in the selected tiers: `id`, `title`, `tier`, `methods` (`Auto`, `Review`, `Setting`), `result` per method (`PASS`, `FAIL`, `NOT RUN`, `N/A` or `APPROVED EXCEPTION`), `report_only` and `findings` |
+| `exceptions` | The valid exception records, with `source` naming the file each came from. Legacy entries have no owner, approval or expiry. |
+| `exception_findings` | `BL-00` and `BL-00L` findings about the exceptions themselves |
+
+New fields may be added within `baseline-report/1`. A removed or renamed field changes the schema version.
+
 ## What it checks
 
-The automated controls today are BL-01 to BL-12, BL-17 and BL-18 in the Core tier, BL-27 in the Code tier, BL-35 in the Cloud tier and BL-46 to BL-48 in the AI tier; Code, Cloud and AI findings are reported only when you choose that tier. Choosing more tiers adds their Review and Setting controls to the job summary as a checklist; it does not pretend to check them. A passing run is evidence only of what the [baseline check](standards-as-code.md) covers.
+The automated controls today are BL-01 to BL-12, BL-17 and BL-18 in the Core tier, BL-27 in the Code tier, BL-35 in the Cloud tier and BL-46 to BL-48 in the AI tier; Code, Cloud and AI findings are reported only when you choose that tier. Choosing more tiers adds their Review and Setting controls to the job summary as a checklist, including the Review or Setting part of a control whose Auto part passed; it does not pretend to check them. A passing run is evidence only of what the [baseline check](standards-as-code.md) covers.
 
 The supply-chain controls among them:
 

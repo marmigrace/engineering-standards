@@ -21,6 +21,12 @@ Each version of the [repository baseline](index.md) has a dated version number, 
 
 ### Unreleased
 
+These changes go into 2027.01 because they make exceptions stricter.
+
+- **Exceptions have an owner, an approval and an expiry.** They are recorded in `.github/baseline-exceptions.toml` with `id`, `reason`, `owner`, `approved_in` (the pull request that added it) and `expires`. A missing field, an unknown or retired control ID, or a past expiry is a `BL-00` finding that excuses nothing. Legacy `BL-NN: reason` lines still work and are reported as `BL-00L` (report only). The plan is for them to fail from the release after 2027.01. See [exceptions](../delivery/baseline-action.md#exceptions).
+- **Mixed controls are reported in full.** The job summary lists the Review and Setting part of every control whose Auto part passed (BL-01 to BL-04, BL-10, BL-18, BL-19, BL-27, BL-59 and BL-60), and the heading says how many items still need a person. An automated pass is no longer worded as if the repository conforms.
+- **JSON report.** `baseline_report.py --json` and the Action's `report-json` input write a `baseline-report/1` report with a result per control and method. The Action's outputs are unchanged.
+
 - BL-04 now accepts the stack's own entry point named `check` (a Makefile or justfile target, a Taskfile task or a `package.json` script) as well as `scripts/check.py`. This accepts more repositories than before, so it needs no new version.
 
 ### 2026.12 (released 10 December 2026)

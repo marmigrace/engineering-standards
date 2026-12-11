@@ -14,13 +14,19 @@ inputs:
     required: false
     default: core
   exceptions-file:
-    description: "Exceptions file, relative to the repository root, with one 'BL-NN: reason' per line."
+    description: >-
+      Legacy exceptions file, relative to the repository root, with one 'BL-NN: reason' per line.
+      .github/baseline-exceptions.toml (owner, approval and expiry per exception) is always read too.
     required: false
     default: .github/baseline-exceptions.txt
   path:
     description: Directory inside the checked-out repository to check.
     required: false
     default: .
+  report-json:
+    description: Optional path for a machine-readable report (schema baseline-report/1). Empty writes none.
+    required: false
+    default: ""
   fail-on-findings:
     description: Fail the step when there are findings. Set to false to report only.
     required: false
@@ -58,9 +64,11 @@ runs:
         INPUT_TIERS: ${{ inputs.tiers }}
         INPUT_EXCEPTIONS: ${{ inputs.exceptions-file }}
         INPUT_PATH: ${{ inputs.path }}
+        INPUT_JSON: ${{ inputs.report-json }}
       run: |
         "$PYTHON" "$ACTION_PATH/scripts/baseline_report.py" --no-fail \
-          --tiers "$INPUT_TIERS" --exceptions "$INPUT_EXCEPTIONS" --path "$INPUT_PATH"
+          --tiers "$INPUT_TIERS" --exceptions "$INPUT_EXCEPTIONS" --path "$INPUT_PATH" \
+          ${INPUT_JSON:+--json "$INPUT_JSON"}
     - name: Fail on findings
       if: inputs.fail-on-findings != 'false' && steps.check.outputs.result == 'fail'
       shell: bash

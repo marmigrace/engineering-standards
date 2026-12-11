@@ -5,9 +5,11 @@ the repository root), and it runs the same way locally:
 
     python3 scripts/baseline_report.py --path ../other-repo --tiers core,code
 
-It runs the automated checks in check_baseline.py, then lists the Review and
-Setting controls of the selected tiers as a checklist for a person. The Core
-tier is always included because it applies to every repository.
+It runs the automated checks in check_baseline.py, then lists every Review and
+Setting control of the selected tiers as a checklist for a person, including the
+Review and Setting parts of mixed controls whose Auto part passed. An automated
+pass is never reported as full conformance. The Core tier is always included
+because it applies to every repository.
 
 In GitHub Actions it also writes:
 - error annotations on the files and lines of each finding;
@@ -15,11 +17,18 @@ In GitHub Actions it also writes:
 - step outputs to $GITHUB_OUTPUT: result (pass or fail), findings (a count),
   exceptions (comma-separated IDs) and tiers (the tiers checked).
 
+With --json FILE it also writes a machine-readable report (schema
+baseline-report/1): one entry per control of the selected tiers with its
+methods and a result per method (PASS, FAIL, NOT RUN, N/A or APPROVED
+EXCEPTION), plus the exception records. See docs/delivery/baseline-action.md.
+
 Exit codes: 0 when there are no findings (or --no-fail), 1 when there are
 findings, 2 when the input is invalid. Needs Python 3.11+ (tomllib) and Git.
 """
 
 import argparse
+import datetime
+import json
 import os
 import posixpath
 import re
@@ -35,6 +44,8 @@ DEFAULT_CONTROLS = HERE.parent / "docs/baseline/controls.toml"
 DOCS_URL = "https://github.com/marmigrace/engineering-standards/blob/main/"
 RELATIVE_LINK = re.compile(r"\]\((?!https?://|#)([^)\s]+)\)")
 ALWAYS = "core"
+METHODS = ("Auto", "Review", "Setting")
+JSON_SCHEMA = "baseline-report/1"
 
 
 class InputError(Exception):
@@ -85,12 +96,26 @@ def cell(text):
     return text.replace("|", "\\|").replace("\n", " ")
 
 
+def methods(control):
+    """The methods named in a control's check text, in a fixed order."""
+    return [m for m in METHODS if m in control["check"]]
+
+
+def manual_controls(controls, chosen, exceptions):
+    """Controls in the chosen tiers with a Review or Setting part that a person must confirm."""
+    return [c for c in controls if c["tier"] in chosen and c["id"] not in exceptions
+            and {"Review", "Setting"} & set(methods(c))]
+
+
 def summary(repo_name, data, tiers, controls, chosen, results, exceptions):
     by_id = {c["id"]: c for c in controls}
     tier_names = {t["id"]: t["name"] for t in tiers}
     blocking = [r for r in results if r[0] not in check_baseline.REPORT_ONLY]
-    status = ("passed" if not results else f"found {len(blocking)} issue(s)" if blocking
-              else f"passed, with {len(results)} report-only finding(s)")
+    manual = manual_controls(controls, chosen, exceptions)
+    status = ("automated checks passed" if not results else f"found {len(blocking)} issue(s)" if blocking
+              else f"automated checks passed, with {len(results)} report-only finding(s)")
+    if not blocking and manual:
+        status += f"; {len(manual)} Review or Setting item(s) need a person"
     lines = [
         f"## Standards baseline {data.get('version', '')}: {status}",
         "",
@@ -108,15 +133,57 @@ def summary(repo_name, data, tiers, controls, chosen, results, exceptions):
         lines += ["All automated checks passed.", ""]
     if exceptions:
         lines += [f"Documented exceptions: {', '.join(sorted(exceptions))}", ""]
-    manual = [c for c in controls if c["tier"] in chosen and "Auto" not in c["check"] and c["id"] not in exceptions]
     if manual:
         lines += ["<details><summary>Review and Setting controls for a person to confirm "
                   f"({len(manual)})</summary>", ""]
         for c in manual:
-            lines.append(f"- [ ] **{c['id']} {cell(c['title'])}** ({cell(c['check'])}): {cell(c['requirement'])}")
+            mixed = " Its automated part is checked above." if "Auto" in methods(c) else ""
+            lines.append(f"- [ ] **{c['id']} {cell(c['title'])}** ({cell(c['check'])}): "
+                         f"{cell(c['requirement'])}{mixed}")
         lines += ["", "</details>", ""]
     lines.append(f"Standard: {check_baseline.BASELINE_URL}")
     return "\n".join(lines) + "\n"
+
+
+def json_report(repo_name, data, controls, chosen, results, exceptions):
+    """A machine-readable report: one entry per control of the chosen tiers, a result per method."""
+    found = {}
+    for rule, where, message in results:
+        found.setdefault(rule, []).append({"where": where, "message": message})
+    entries = []
+    for c in controls:
+        if c["tier"] not in chosen:
+            continue
+        excused = c["id"] in exceptions
+        result = {}
+        for method in methods(c):
+            if excused:
+                result[method] = "APPROVED EXCEPTION"
+            elif method == "Auto":
+                result[method] = "FAIL" if c["id"] in found else "PASS"
+            else:
+                result[method] = "NOT RUN"
+        entries.append({"id": c["id"], "title": c["title"], "tier": c["tier"], "methods": methods(c),
+                        "result": result or {"Auto": "N/A"},
+                        "report_only": c["id"] in check_baseline.REPORT_ONLY,
+                        "findings": found.get(c["id"], [])})
+    blocking = [r for r in results if r[0] not in check_baseline.REPORT_ONLY]
+    not_run = sum(1 for e in entries for v in e["result"].values() if v == "NOT RUN")
+    return {
+        "schema": JSON_SCHEMA,
+        "baseline": {"version": data.get("version", ""), "status": data.get("status", "")},
+        "repository": repo_name,
+        "date": datetime.date.today().isoformat(),
+        "tiers": chosen,
+        "automated_result": "fail" if blocking else "pass",
+        "conformance": ("not met" if blocking else
+                        f"automated checks only; {not_run} Review or Setting part(s) not run" if not_run
+                        else "automated checks only"),
+        "controls": entries,
+        "exceptions": [exceptions[k] for k in sorted(exceptions)],
+        "exception_findings": [{"rule": r, "where": w, "message": m} for r, w, m in results
+                               if r in ("BL-00", check_baseline.LEGACY_EXCEPTION)],
+    }
 
 
 def write_outputs(path, values):
@@ -145,6 +212,9 @@ def run(args, env):
     if env.get("GITHUB_STEP_SUMMARY"):
         with open(env["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
             handle.write(summary(repo_name, data, tiers, controls, chosen, results, exceptions))
+    if args.json:
+        Path(args.json).write_text(json.dumps(json_report(repo_name, data, controls, chosen, results, exceptions),
+                                              indent=2) + "\n", encoding="utf-8")
     blocking = [r for r in results if r[0] not in check_baseline.REPORT_ONLY]
     if env.get("GITHUB_OUTPUT"):
         write_outputs(env["GITHUB_OUTPUT"], {
@@ -153,8 +223,11 @@ def run(args, env):
             "exceptions": ",".join(sorted(exceptions)),
             "tiers": ",".join(chosen),
         })
+    manual = manual_controls(controls, chosen, exceptions)
     print(f"{len(results)} baseline finding(s) in tiers {', '.join(chosen)}" if results
           else f"Automated baseline checks passed for tiers {', '.join(chosen)}")
+    if manual:
+        print(f"{len(manual)} Review or Setting item(s) still need a person; see the job summary")
     return 1 if blocking and args.fail else 0
 
 
@@ -165,6 +238,7 @@ def main(argv=None, env=None):
     parser.add_argument("--exceptions", default=check_baseline.EXCEPTIONS_FILE,
                         help="exceptions file, relative to the repository root")
     parser.add_argument("--controls", default=str(DEFAULT_CONTROLS), help="baseline data file")
+    parser.add_argument("--json", default="", help="also write a machine-readable report to this file")
     parser.add_argument("--no-fail", dest="fail", action="store_false", help="exit 0 even with findings")
     args = parser.parse_args(argv)
     try:

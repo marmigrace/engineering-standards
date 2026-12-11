@@ -1,4 +1,4 @@
-name: Action self-test
+name: action-self-test
 
 on:
   push:
@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-24.04, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
@@ -52,7 +52,7 @@ jobs:
           mkdir -p "$bad/.github/workflows"
           git init -q "$bad"
           printf '# Bad\n' > "$bad/README.md"
-          printf 'on: push\njobs:\n  t:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n' \
+          printf 'on: push\njobs:\n  t:\n    runs-on: ubuntu-24.04\n    steps:\n      - uses: actions/checkout@v4\n' \
             > "$bad/.github/workflows/ci.yml"
           echo "BAD_REPO=$bad" >> "$GITHUB_ENV"
 

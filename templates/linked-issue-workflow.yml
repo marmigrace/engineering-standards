@@ -2,7 +2,7 @@
 # docs/delivery/linked-issues.md. It runs only for pull requests into main,
 # needs no checkout and finishes in seconds (one billed minute per run on a
 # private repository). Replace <SHA> with the engineering-standards commit to use.
-name: Linked issue
+name: linked-issue
 
 on:
   pull_request:
@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   linked-issue:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
       - uses: marmigrace/engineering-standards/actions/linked-issue@<SHA> # baseline-2026.12

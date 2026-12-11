@@ -1,4 +1,4 @@
-name: Linked issue
+name: linked-issue
 
 # Enforces docs/delivery/linked-issues.md. Runs only for pull requests into
 # main, with no checkout; other repositories copy
@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   linked-issue:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

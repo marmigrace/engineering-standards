@@ -2,14 +2,14 @@
 
 How to name, structure, secure and run GitHub Actions workflows. The rules marked **Auto** are checked by `python3 scripts/check_workflows.py`, which `python3 scripts/check.py` runs. Pinning, the read-only default token and risky triggers are baseline controls [BL-07 to BL-09](../baseline/index.md#core-every-repository), which the baseline check already covers. Every rule below cites its source in [Sources](#sources).
 
-**Status:** Draft, December 2026. The naming choices in [Decisions](#decisions) are proposals until the owner confirms them.
+**Status:** Active, December 2026. The owner decided the open choices on 11 December 2026; see [Decisions](#decisions). The Auto rules are baseline control [BL-62](../baseline/index.md#bl-62-workflow-conventions) from release 2027.01, reported but not failing until the owner makes them blocking.
 
 ## Rules at a glance
 
 | ID | Rule | Check |
 | --- | --- | --- |
 | GA-01 | Workflow files are lower kebab-case `.yml`, named for what they do | Auto |
-| GA-02 | Every workflow has a top-level `name:` in sentence case | Auto (present), Review (case) |
+| GA-02 | Every workflow has a top-level `name:` equal to its file name without `.yml` | Auto |
 | GA-03 | Job ids are lower kebab-case and stable | Auto |
 | GA-04 | Every job that runs steps sets `timeout-minutes` | Auto |
 | GA-05 | Every workflow sets top-level `concurrency` | Auto (reusable-only workflows exempt) |
@@ -23,7 +23,7 @@ How to name, structure, secure and run GitHub Actions workflows. The rules marke
 | GA-13 | Cloud access uses OIDC, not stored keys; deployments use environments | Review |
 | GA-14 | Repeated steps become a composite action; repeated jobs a reusable workflow | Review |
 | GA-15 | One version of each action across a repository, updated by Dependabot | Review |
-| GA-16 | Runner labels are explicit; self-hosted runners only in private repositories | Review |
+| GA-16 | Hosted jobs use `ubuntu-24.04`; self-hosted runners only in private repositories, behind the fork guard | Review |
 | GA-17 | Caches are keyed on lock files and never written by untrusted triggers | Review |
 | GA-18 | Workflow files are linted with actionlint and zizmor | Review (see [baseline action](baseline-action.md)) |
 
@@ -36,7 +36,7 @@ GitHub constrains the syntax: a job id "must start with a letter or `_` and cont
 | Thing | Convention | Example | Why |
 | --- | --- | --- | --- |
 | Workflow file (GA-01) | Lower kebab-case, `.yml`, named for the purpose, not the trigger | `ci.yml`, `release.yml`, `linked-issue.yml`, `deploy-staging.yml` | Matches the repository's other file names and GitHub's starter workflows; one extension avoids two spellings. |
-| Workflow `name:` (GA-02) | Sentence case, a noun phrase for what it does | `Linked issue`, `Docs site`, `Release` | The Actions tab and badges show this name; sentence case follows the [writing guide](../documentation/writing-and-documentation.md). |
+| Workflow `name:` (GA-02) | The file name without `.yml` | `linked-issue`, `docs`, `release` | One name per workflow: the Actions tab, badges and the file all match, so a workflow is found by either. |
 | `run-name:` | Optional; set it for manual or scheduled runs so the list is readable | `Deploy ${{ inputs.environment }}` | Without it the run is named after the commit or pull request title ([`run-name`](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#run-name)). |
 | Job id (GA-03) | Lower kebab-case verb or noun, stable over time | `build`, `test`, `linked-issue`, `deploy` | A required status check is matched by the job's name; renaming a required job breaks the ruleset until it is updated. |
 | Job `name:` | Leave it out unless a matrix needs it; then keep the id in it | `test (${{ matrix.os }})` | Fewer names to keep in step with rulesets. |
@@ -45,6 +45,14 @@ GitHub constrains the syntax: a job id "must start with a letter or `_` and cont
 | Reusable workflow | `.github/workflows/<kebab-name>.yml` with only `on: workflow_call` | `python-checks.yml` | GitHub only loads reusable workflows from `.github/workflows` ([reusing workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations)). |
 | Inputs, outputs, environment variables | Inputs and outputs kebab-case; environment variables `UPPER_SNAKE` | `fail-on-findings`, `INPUT_PATH` | Matches GitHub's own actions and shell conventions. |
 | Concurrency group | `${{ github.workflow }}-${{ github.event.pull_request.number \|\| github.ref }}` | | One running instance per pull request or branch. |
+
+### Renaming a workflow or job
+
+A required status check is matched by the check name GitHub shows, which comes from the job (its `name:`, or its id when it has none), not from the workflow name. So:
+
+1. **Renaming a file or workflow `name:`** changes no check name. It is safe; update badges and links in the same pull request.
+2. **Renaming a job id or job `name:`** changes the check name. Before merging, list the repository's required checks (**Settings → Rules → Rulesets**, or `gh api repos/OWNER/REPO/rulesets/ID`). If the old name is required, add the new name to the ruleset first, merge, then remove the old one. Otherwise the pull request waits for a check that never runs.
+3. Prefer never renaming a required job: keep its id stable and change only what the job does.
 
 ## Structure and cost
 
@@ -76,32 +84,33 @@ GitHub constrains the syntax: a job id "must start with a letter or `_` and cont
 
 ## Runners
 
-- **Explicit labels (GA-16).** `ubuntu-latest` moves to new Ubuntu releases; today it is Ubuntu 26.04, and `ubuntu-24.04` and `ubuntu-24.04-arm` remain available ([runner images](https://github.com/actions/runner-images#available-images)). Pin a version label where the toolchain matters and move it in a pull request.
+- **`ubuntu-24.04`, not `ubuntu-latest` (GA-16).** `ubuntu-latest` moves to new Ubuntu releases; today it is Ubuntu 26.04, and `ubuntu-24.04` and `ubuntu-24.04-arm` remain available ([runner images](https://github.com/actions/runner-images#available-images)). Every hosted Linux job uses `ubuntu-24.04`; moving to a newer version is one planned pull request per repository after the tools are tested.
 - **Self-hosted runners only in private repositories.** GitHub says self-hosted runners "should almost never be used for public repositories", because anyone can open a pull request that runs on them, and that they "can be persistently compromised by untrusted code" ([secure use: self-hosted runners](https://docs.github.com/en/actions/reference/security/secure-use#hardening-for-self-hosted-runners)).
 - **Prefer ephemeral runners.** Just-in-time runners "perform at most one job before being automatically removed" (same source); [Actions Runner Controller](https://github.com/actions/actions-runner-controller) scales ephemeral runners on Kubernetes. A persistent runner needs, at least: one repository per runner, no secrets or keys on the host, workspace cleanup between jobs, regular runner updates and logs kept off the host ([self-hosted runner checklist](https://github.com/dduzgun-security/github-self-hosted-runners)).
-- **Route to a self-hosted runner through a variable with a fallback**, and only for trusted actors, so a repository runs on GitHub-hosted runners until the variable is set:
+- **Route to a self-hosted runner through a variable with a fallback, behind a fork guard**, so a repository runs on GitHub-hosted runners until the variable is set, and a pull request from a fork or from Dependabot never reaches the self-hosted runner:
 
 ```yaml
-runs-on: ${{ github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' && vars.RUNS_ON && fromJSON(vars.RUNS_ON) || 'ubuntu-24.04' }}
+runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && github.actor != 'dependabot[bot]' && vars.RUNS_ON && fromJSON(vars.RUNS_ON) || 'ubuntu-24.04' }}
 ```
 
 - **Runtime monitoring** such as [StepSecurity Harden-Runner](https://github.com/step-security/harden-runner) audits network egress; its community tier is free only for public repositories on GitHub-hosted runners.
 
 ## Starting a workflow
 
-Copy [`templates/workflow-template.yml`](https://github.com/marmigrace/engineering-standards/blob/main/templates/workflow-template.yml). It meets every Auto rule and the baseline; `python3 scripts/check_workflows.py` checks it.
+Copy [`templates/workflow-template.yml`](https://github.com/marmigrace/engineering-standards/blob/main/templates/workflow-template.yml) and set `name:` to the new file name. It meets every Auto rule and the baseline; `python3 scripts/check_workflows.py` checks it.
 
 ## Decisions
 
-These choices are open for the owner. Each has a recommendation; the rules above use it until decided.
+Decided by the owner on 11 December 2026.
 
-| # | Decision | Options | Recommendation |
+| # | Decision | Options | Decided |
 | --- | --- | --- | --- |
-| 1 | Workflow file naming | Kebab-case by purpose (`release.yml`), or Nimble's `verb_environment.yml` | Kebab-case by purpose: it matches every existing workflow file here and the repository's other file names. |
-| 2 | Workflow `name:` style | Sentence case (`Linked issue`), or kebab-case matching the file (`check-pr`) | Sentence case, the style most existing workflows already use. |
-| 3 | Lockfile or SHA pins | Keep SHA pins (BL-08), or adopt `gh actions-lock` | Keep SHA pins now; pilot the lockfile in this repository once Dependabot updates it and the format is past `v0.0.3`. |
-| 4 | Default hosted label | `ubuntu-latest`, or a version such as `ubuntu-24.04` | `ubuntu-24.04` until the tools are tested on 26.04, then move every repository in one pass. |
-| 5 | Promote GA-01 to GA-09 into the baseline | A new baseline release with these as controls, or keep them in this guide | Add them to the next baseline release, report-only first, so the action checks every repository. |
+| 1 | Workflow file naming | Kebab-case by purpose (`release.yml`), or Nimble's `verb_environment.yml` | Kebab-case by purpose. |
+| 2 | Workflow `name:` style | Sentence case (`Linked issue`), or kebab-case matching the file (`check-pr`) | Kebab-case matching the file (GA-02). |
+| 3 | Lockfile or SHA pins | Keep SHA pins (BL-08), or adopt `gh actions-lock` | Keep SHA pins; pilot the lockfile in this repository in early 2027. |
+| 4 | Default hosted label | `ubuntu-latest`, or a version such as `ubuntu-24.04` | `ubuntu-24.04` (GA-16). |
+| 5 | Promote GA-01 to GA-09 into the baseline | A new baseline release with these as controls, or keep them in this guide | Baseline control BL-62 in release 2027.01, report-only first. |
+| 6 | Self-hosted runners | Persistent with a fork guard, ephemeral per job, or as they are | Persistent with the fork guard above; the host VM is rebuilt monthly. |
 
 ## Audit, December 2026
 
@@ -116,7 +125,7 @@ A read-only audit of 83 workflow files across 23 repositories on 11 December 202
 | Scheduled triggers | 3 | GA-11 |
 | `pull_request_target`, `workflow_run`, `secrets: inherit` or template injection | 0 | BL-09, GA-07, GA-08 |
 | Same action pinned to two or more versions across repositories | 8 actions (`actions/checkout` at 4) | GA-15 |
-| Workflow `name:` styles | 2 (sentence case in most; kebab-case in one repository) | GA-02 |
+| Workflow `name:` not equal to the file name | 70 (most used sentence case) | GA-02 |
 | Unnamed steps | 192 of 387 steps | GA-09 |
 
 All file names were already kebab-case `.yml`. Findings for this repository were fixed in the same change; the rest are tracked per repository.

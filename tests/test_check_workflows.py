@@ -10,7 +10,7 @@ spec.loader.exec_module(workflows)
 
 ROOT = Path(__file__).resolve().parents[1]
 SHA = "a" * 40
-GOOD = f"""name: CI
+GOOD = f"""name: ci
 
 on:
   pull_request:
@@ -56,12 +56,13 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(self.rules(GOOD), [])
 
     def test_file_name(self):
-        self.assertEqual(self.rules(GOOD, "Build_Test.yaml"), ["GA-01"])
+        self.assertEqual(self.rules(GOOD, "Build_Test.yaml"), ["GA-01", "GA-02"])
+        self.assertEqual(self.rules(GOOD, "build.yml"), ["GA-02"])
         self.assertEqual(workflows.kebab_name("Build_Test.yaml"), "build-test.yml")
         self.assertEqual(workflows.kebab_name("checkPR.yml"), "check-pr.yml")
 
     def test_missing_name_and_concurrency(self):
-        text = GOOD.replace("name: CI\n", "").replace("concurrency:\n  group: ${{ github.workflow }}-${{ github.ref }}\n  cancel-in-progress: true\n", "")
+        text = GOOD.replace("name: ci\n", "").replace("concurrency:\n  group: ${{ github.workflow }}-${{ github.ref }}\n  cancel-in-progress: true\n", "")
         self.assertEqual(self.rules(text), ["GA-02", "GA-05"])
 
     def test_reusable_only_workflow_needs_no_concurrency(self):

@@ -9,6 +9,8 @@ Recommended defaults; each project should document its public interface and any 
 - Treat generated outputs as views when a project has an agreed source and reproducible build. Do not overwrite another person's changes in a generated or externally edited copy without reconciling them.
 - Record document status, owner and version where the project needs them. A draft, review score or generated file is not an approval.
 
+- GitHub Actions workflow files, workflow names, job ids and the check names they produce follow the [GitHub Actions workflow standard](github-actions.md#naming), including how to rename a required check safely.
+
 ## Code identifiers
 
 Follow the language's own convention, and an existing codebase's convention where it differs and is applied consistently. The linters in the [language profiles](language-profiles.md) enforce most of these.

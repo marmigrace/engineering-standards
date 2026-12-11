@@ -16,7 +16,7 @@ A passing check is evidence only of what the check inspects. See [standards as c
 
 | Version | Status | Controls | Machine-readable |
 | --- | --- | --- | --- |
-| 2027.01 | Draft | 60 | [controls.toml](controls.toml) |
+| 2027.01 | Draft | 61 | [controls.toml](controls.toml) |
 
 ## At a glance
 
@@ -25,7 +25,7 @@ A passing check is evidence only of what the check inspects. See [standards as c
 | [Core](#core-every-repository) | Every repository | 25 | 18 | 12 | 4 |
 | [Code](#code-repositories-with-executable-code) | Repositories with executable code | 11 | 1 | 11 | 1 |
 | [Cloud](#cloud-repositories-that-deploy-infrastructure) | Repositories that deploy infrastructure | 8 | 1 | 6 | 2 |
-| [AI](#ai-repositories-with-model-driven-features-or-agent-tooling) | Repositories with model-driven features or agent tooling | 13 | 3 | 9 | 1 |
+| [AI](#ai-repositories-with-model-driven-features-or-agent-tooling) | Repositories with model-driven features or agent tooling | 14 | 4 | 9 | 1 |
 | [Operations](#operations-services-people-depend-on) | Services people depend on | 3 | 0 | 3 | 0 |
 
 A control can be checked more than one way, so the method columns can add up to more than the total.
@@ -370,6 +370,7 @@ Each workload has a recovery tier with RPO and RTO; Terraform state and irreplac
 | [BL-55](#bl-55-retrieval-access-control) | Retrieval access control | Review |
 | [BL-56](#bl-56-gateway-limits-and-prompt-logging) | Gateway limits and prompt logging | Review |
 | [BL-57](#bl-57-agent-limits-and-approvals) | Agent limits and approvals | Review |
+| [BL-63](#bl-63-lessons-register) | Lessons register | Auto |
 
 ### BL-40: Evaluate before changing
 
@@ -448,6 +449,12 @@ Model calls go through one gateway or client layer with per-caller limits; promp
 Each agent run has step, token, time and spend limits, and irreversible or external tool calls need a person's approval, which is logged; see [production agents](../ai/production-agents.md).
 
 **Check:** Review · **Tier:** AI
+
+### BL-63: Lessons register
+
+Where `docs/lessons.toml` exists, it passes the lessons register check of [learning from agent mistakes](../ai/learning-from-mistakes.md): required fields, permanent IDs, an approver on every active lesson and an existing control for it, and no hidden characters. A repository without a register passes. Report only until the owner makes it blocking.
+
+**Check:** Auto (report only) · **Tier:** AI
 
 ## Operations: services people depend on
 

@@ -2,7 +2,7 @@
 
 Build model-driven features and agent tooling that are grounded, permissioned and evaluated before they change.
 
-**Baseline controls:** [AI tier](../baseline/index.md#ai-repositories-with-model-driven-features-or-agent-tooling): BL-40 to BL-49 and BL-55 to BL-57
+**Baseline controls:** [AI tier](../baseline/index.md#ai-repositories-with-model-driven-features-or-agent-tooling): BL-40 to BL-49, BL-55 to BL-57 and BL-63
 
 <div class="grid cards" markdown>
 

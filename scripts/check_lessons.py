@@ -18,7 +18,10 @@ import fnmatch
 import re
 import subprocess
 import sys
-import tomllib
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python 3.10 and older: the baseline check reports this instead
+    tomllib = None
 from datetime import date
 from pathlib import Path
 
@@ -129,6 +132,8 @@ def validate(lessons, root):
 
 
 def load(path):
+    if tomllib is None:
+        raise ValueError("reading the register needs Python 3.11 or later")
     with path.open("rb") as handle:
         data = tomllib.load(handle)
     lessons = data.get("lesson", [])
@@ -179,7 +184,7 @@ def main(argv=None):
         return 0
     try:
         lessons = load(path)
-    except (tomllib.TOMLDecodeError, ValueError) as error:
+    except ValueError as error:  # tomllib.TOMLDecodeError is a ValueError
         print(f"{path}: {error}")
         return 1
     if args.find:

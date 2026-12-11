@@ -452,3 +452,10 @@ tier = "core"
 title = "Workflow conventions"
 requirement = "Workflows follow the Auto rules GA-01 to GA-09 of the [GitHub Actions standard](../delivery/github-actions.md): kebab-case file names and job ids, `name:` equal to the file name, `timeout-minutes` on every job, top-level `concurrency`, `persist-credentials: false`, no `secrets: inherit`, no untrusted `${{ }}` in `run:` and names on multi-line `run:` steps. Report only until the owner makes it blocking"
 check = "Auto (report only)"
+
+[[control]]
+id = "BL-63"
+tier = "ai"
+title = "Lessons register"
+requirement = "Where `docs/lessons.toml` exists, it passes the lessons register check of [learning from agent mistakes](../ai/learning-from-mistakes.md): required fields, permanent IDs, an approver on every active lesson and an existing control for it, and no hidden characters. A repository without a register passes. Report only until the owner makes it blocking"
+check = "Auto (report only)"

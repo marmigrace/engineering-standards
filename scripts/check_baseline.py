@@ -29,6 +29,7 @@ except ModuleNotFoundError:  # Python before 3.11: the TOML exceptions file need
     tomllib = None
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_lessons as lessons_register  # noqa: E402
 import check_workflows as workflow_conventions  # noqa: E402
 
 MAX_SCAN_BYTES = 1_000_000
@@ -39,7 +40,7 @@ LEGACY_EXCEPTION = "BL-00L"
 EXCEPTION_FIELDS = ("id", "reason", "owner", "approved_in", "expires")
 PULL_REQUEST_URL = re.compile(r"^https://github\.com/[^/\s]+/[^/\s]+/pull/\d+$")
 # Controls whose findings are reported but do not fail the check yet.
-REPORT_ONLY = {"BL-62", LEGACY_EXCEPTION}
+REPORT_ONLY = {"BL-62", "BL-63", LEGACY_EXCEPTION}
 BASELINE_URL = "https://github.com/marmigrace/engineering-standards/blob/main/docs/baseline/index.md"
 
 SECRET_FILENAMES = re.compile(
@@ -310,6 +311,20 @@ def check_workflow_conventions(root, files):
     results, _ = workflow_conventions.findings(root=root)
     for rule, where, message in results:
         yield "BL-62", where, f"{rule}: {message}"
+
+
+def check_lessons(root, files):
+    """BL-63: docs/lessons.toml, where present, passes the lessons register check."""
+    name = lessons_register.DEFAULT.as_posix()
+    if name not in files:
+        return
+    try:
+        lessons = lessons_register.load(root / name)
+    except ValueError as error:
+        yield "BL-63", name, str(error)
+        return
+    for problem in lessons_register.validate(lessons, root):
+        yield "BL-63", name, problem
 
 
 def check_config(root, files):
@@ -613,7 +628,7 @@ def check_structure(root, files):
             yield "BL-60", ", ".join(sorted(names)), "the same document in more than one format; keep one source"
 
 
-CHECKS = (check_documents, check_gitignore, check_secrets, check_workflows, check_workflow_conventions, check_config,
+CHECKS = (check_documents, check_gitignore, check_secrets, check_workflows, check_workflow_conventions, check_lessons, check_config,
           check_mcp_pins, check_hidden_characters, check_skills, check_marketplace, check_iac,
           check_data_files, check_alt_text, check_containers, check_readme, check_structure)
 

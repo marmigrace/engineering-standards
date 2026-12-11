@@ -2,7 +2,7 @@
 
 Build model-driven features and agent tooling that are grounded, permissioned and evaluated before they change.
 
-**Baseline controls:** [AI tier](../baseline/index.md#ai-repositories-with-model-driven-features-or-agent-tooling): BL-40 to BL-49 and BL-55 to BL-57
+**Baseline controls:** [AI tier](../baseline/index.md#ai-repositories-with-model-driven-features-or-agent-tooling): BL-40 to BL-49, BL-55 to BL-57 and BL-63
 
 <div class="grid cards" markdown>
 
@@ -23,6 +23,12 @@ Build model-driven features and agent tooling that are grounded, permissioned an
     ---
 
     Verify before a pull request, measure reliability with pass^k and check agent configuration.
+
+-   :material-robot-outline: **[Learning from agent mistakes](learning-from-mistakes.md)**
+
+    ---
+
+    A checked lessons register, owner approval before a lesson is active, and lookup before a task.
 
 -   :material-robot-outline: **[Retrieval-augmented generation](rag.md)**
 

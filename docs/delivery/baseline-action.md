@@ -52,7 +52,7 @@ To make the check required, add the job's name to the default branch's ruleset (
 | `exceptions-file` | `.github/baseline-exceptions.txt` | The legacy exceptions file, relative to the repository root, one `BL-NN: reason` per line. `.github/baseline-exceptions.toml` is always read too; see [exceptions](#exceptions). |
 | `path` | `.` | A directory inside the checked-out repository. |
 | `report-json` | empty | A path for a machine-readable report; see [JSON report](#json-report). |
-| `fail-on-findings` | `true` | Set to `false` to report without failing, for example while a repository adopts the baseline. Report-only controls (BL-62 for now) show as warnings and never fail the step. |
+| `fail-on-findings` | `true` | Set to `false` to report without failing, for example while a repository adopts the baseline. Report-only controls (BL-62, BL-63 and BL-00L for now) show as warnings and never fail the step. |
 
 ## Outputs
 

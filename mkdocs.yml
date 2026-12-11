@@ -134,6 +134,7 @@ nav:
       - delivery/baseline-drift.md
       - delivery/development-workflow.md
       - delivery/linked-issues.md
+      - delivery/github-actions.md
       - delivery/github-templates.md
       - delivery/repository-structure.md
       - delivery/repository-lifecycle.md

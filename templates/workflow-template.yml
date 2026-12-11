@@ -1,0 +1,40 @@
+# Starting point for a new workflow. Copy it to .github/workflows/<kebab-name>.yml,
+# rename it and replace the steps. It meets the workflow standard
+# (docs/delivery/github-actions.md) and baseline controls BL-07 to BL-09.
+# Update the pinned SHAs with Dependabot; never use a tag or branch.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Read-only by default (BL-07). Grant writes per job, with a comment saying why.
+permissions:
+  contents: read
+
+# One run per pull request or branch; a new push cancels the superseded pull request run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Run all local checks
+        # Untrusted values (titles, branch names) go through env:, never ${{ }} inside run:.
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          echo "Checking: ${PR_TITLE:-push to main}"
+          python3 scripts/check.py

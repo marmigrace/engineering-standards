@@ -48,6 +48,12 @@ Start projects well, collaborate through issues and pull requests, check standar
 
     Every pull request closes an open issue; intake and bundles.
 
+-   :material-cog-play-outline: **[GitHub Actions workflows](github-actions.md)**
+
+    ---
+
+    Naming, timeouts, concurrency, least privilege, pinning, reuse and runners, with a checker.
+
 -   :material-rocket-launch-outline: **[Issue and pull request templates](github-templates.md)**
 
     ---

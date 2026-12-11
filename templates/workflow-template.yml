@@ -2,7 +2,7 @@
 # rename it and replace the steps. It meets the workflow standard
 # (docs/delivery/github-actions.md) and baseline controls BL-07 to BL-09.
 # Update the pinned SHAs with Dependabot; never use a tag or branch.
-name: CI
+name: ci
 
 on:
   pull_request:

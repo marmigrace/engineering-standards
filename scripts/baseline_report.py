@@ -68,7 +68,8 @@ def annotation(rule, where, message):
     props = f"file={escape(path, True)},title={rule}"
     if line.isdigit():
         props += f",line={line}"
-    return f"::error {props}::{escape(f'{rule} {message}', False)}"
+    level = "warning" if rule in check_baseline.REPORT_ONLY else "error"
+    return f"::{level} {props}::{escape(f'{rule} {message}', False)}"
 
 
 def escape(text, is_property):
@@ -87,7 +88,9 @@ def cell(text):
 def summary(repo_name, data, tiers, controls, chosen, results, exceptions):
     by_id = {c["id"]: c for c in controls}
     tier_names = {t["id"]: t["name"] for t in tiers}
-    status = "passed" if not results else f"found {len(results)} issue(s)"
+    blocking = [r for r in results if r[0] not in check_baseline.REPORT_ONLY]
+    status = ("passed" if not results else f"found {len(blocking)} issue(s)" if blocking
+              else f"passed, with {len(results)} report-only finding(s)")
     lines = [
         f"## Standards baseline {data.get('version', '')}: {status}",
         "",
@@ -98,7 +101,8 @@ def summary(repo_name, data, tiers, controls, chosen, results, exceptions):
         lines += ["| Control | Where | Finding |", "| --- | --- | --- |"]
         for rule, where, message in results:
             title = by_id.get(rule, {}).get("title", "Exceptions file")
-            lines.append(f"| {rule} {cell(title)} | `{cell(where)}` | {cell(message)} |")
+            note = " (report only)" if rule in check_baseline.REPORT_ONLY else ""
+            lines.append(f"| {rule} {cell(title)}{note} | `{cell(where)}` | {cell(message)} |")
         lines.append("")
     else:
         lines += ["All automated checks passed.", ""]
@@ -141,16 +145,17 @@ def run(args, env):
     if env.get("GITHUB_STEP_SUMMARY"):
         with open(env["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
             handle.write(summary(repo_name, data, tiers, controls, chosen, results, exceptions))
+    blocking = [r for r in results if r[0] not in check_baseline.REPORT_ONLY]
     if env.get("GITHUB_OUTPUT"):
         write_outputs(env["GITHUB_OUTPUT"], {
-            "result": "fail" if results else "pass",
-            "findings": len(results),
+            "result": "fail" if blocking else "pass",
+            "findings": len(blocking),
             "exceptions": ",".join(sorted(exceptions)),
             "tiers": ",".join(chosen),
         })
     print(f"{len(results)} baseline finding(s) in tiers {', '.join(chosen)}" if results
           else f"Automated baseline checks passed for tiers {', '.join(chosen)}")
-    return 1 if results and args.fail else 0
+    return 1 if blocking and args.fail else 0
 
 
 def main(argv=None, env=None):

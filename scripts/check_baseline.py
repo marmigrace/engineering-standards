@@ -15,10 +15,16 @@ import argparse
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_workflows as workflow_conventions  # noqa: E402
 
 MAX_SCAN_BYTES = 1_000_000
 EXCEPTIONS_FILE = ".github/baseline-exceptions.txt"
+# Controls whose findings are reported but do not fail the check yet.
+REPORT_ONLY = {"BL-62"}
 BASELINE_URL = "https://github.com/marmigrace/engineering-standards/blob/main/docs/baseline/index.md"
 
 SECRET_FILENAMES = re.compile(
@@ -280,6 +286,15 @@ def check_workflows(root, files):
                 yield "BL-09", f"{name}:{number}", f"uses {trigger.group(1)}; document an exception if it is needed"
     for name in action_metadata(root, files):
         yield from unpinned_uses(name, (root / name).read_text(encoding="utf-8").splitlines())
+
+
+def check_workflow_conventions(root, files):
+    """BL-62: the Auto rules of the GitHub Actions standard (GA-01 to GA-09)."""
+    if not workflows(root, files):
+        return
+    results, _ = workflow_conventions.findings(root=root)
+    for rule, where, message in results:
+        yield "BL-62", where, f"{rule}: {message}"
 
 
 def check_config(root, files):
@@ -583,7 +598,7 @@ def check_structure(root, files):
             yield "BL-60", ", ".join(sorted(names)), "the same document in more than one format; keep one source"
 
 
-CHECKS = (check_documents, check_gitignore, check_secrets, check_workflows, check_config,
+CHECKS = (check_documents, check_gitignore, check_secrets, check_workflows, check_workflow_conventions, check_config,
           check_mcp_pins, check_hidden_characters, check_skills, check_marketplace, check_iac,
           check_data_files, check_alt_text, check_containers, check_readme, check_structure)
 
@@ -624,13 +639,18 @@ def main(argv=None):
     args = parser.parse_args(argv)
     root = repository_root(Path(args.path))
     results, exceptions = findings(root, args.exceptions)
+    blocking = [r for r in results if r[0] not in REPORT_ONLY]
     for rule, where, message in results:
-        print(f"{rule} {where}: {message}")
+        note = " (report only)" if rule in REPORT_ONLY else ""
+        print(f"{rule} {where}: {message}{note}")
     if exceptions:
         print(f"Documented exceptions: {', '.join(sorted(exceptions))}")
-    if results:
-        print(f"{len(results)} baseline finding(s); see {BASELINE_URL}")
+    if blocking:
+        print(f"{len(blocking)} baseline finding(s); see {BASELINE_URL}")
         return 1
+    if results:
+        print(f"{len(results)} report-only finding(s); no blocking findings. See {BASELINE_URL}")
+        return 0
     print("Automated baseline checks passed (Review and Setting items still need a person)")
     return 0
 

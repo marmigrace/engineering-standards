@@ -42,7 +42,7 @@ UNTRUSTED = re.compile(
 )
 RULES = {
     "GA-01": "workflow file name is lower kebab-case with the .yml extension",
-    "GA-02": "workflow has a top-level name",
+    "GA-02": "workflow has a top-level name equal to its file name without .yml",
     "GA-03": "job ids are lower kebab-case",
     "GA-04": "every job that runs steps sets timeout-minutes",
     "GA-05": "workflow sets top-level concurrency",
@@ -173,9 +173,11 @@ def check_file(path, display, is_workflow_dir):
         found.append(("GA-01", display, f"rename to lower kebab-case .yml, e.g. {kebab_name(path.name)}"))
 
     top = {key: (i, value) for i, key, value in blocks(lines, 0, len(lines), 0)}
+    stem = re.sub(r"\.ya?ml$", "", path.name)
     if "name" not in top:
-        found.append(("GA-02", display, "no top-level name:"))
-    on_value = top.get("on", top.get("true", (None, "")))
+        found.append(("GA-02", display, f"no top-level name:; use name: {kebab_name(path.name)[:-4]}"))
+    elif is_workflow_dir and top["name"][1].strip("'\"") != stem:
+        found.append(("GA-02", f"{display}:{top['name'][0] + 1}", f"name: {top['name'][1]} should be {stem}"))
     reusable_only = False
     if "on" in top:
         on_line, value = top["on"]
@@ -187,7 +189,6 @@ def check_file(path, display, is_workflow_dir):
         reusable_only = triggers == {"workflow_call"}
     if "concurrency" not in top and not reusable_only:
         found.append(("GA-05", display, "no top-level concurrency:; cancel superseded runs or queue them"))
-    del on_value
 
     if "jobs" in top:
         jobs_line = top["jobs"][0]

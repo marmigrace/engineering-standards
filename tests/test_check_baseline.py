@@ -25,14 +25,16 @@ GOOD = {
     ".editorconfig": "root = true\n[*]\nend_of_line = lf\ninsert_final_newline = true\n",
     ".github/dependabot.yml": "version: 2\nupdates:\n  - package-ecosystem: \"github-actions\"\n",
     ".github/workflows/ci.yml": (
-        "on: pull_request\npermissions:\n  contents: read\njobs:\n  t:\n    steps:\n"
-        f"      - uses: actions/checkout@{SHA} # v4\n      - uses: ./local-action\n"
+        "name: ci\non: pull_request\npermissions:\n  contents: read\nconcurrency:\n  group: ci\n"
+        "jobs:\n  t:\n    timeout-minutes: 5\n    steps:\n"
+        f"      - uses: actions/checkout@{SHA} # v4\n        with:\n          persist-credentials: false\n"
+        "      - uses: ./local-action\n"
     ),
 }
 
 
 class BaselineTests(unittest.TestCase):
-    def run_checks(self, changes=None, remove=()):
+    def run_checks(self, changes=None, remove=(), keep_conventions=False):
         files = {**GOOD, **(changes or {})}
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -44,13 +46,27 @@ class BaselineTests(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
             results, _ = baseline.findings(root)
-        return results
+        # BL-62 (workflow conventions) has its own tests; most fixtures here are minimal workflows.
+        return results if keep_conventions else [r for r in results if r[0] != "BL-62"]
 
     def rules(self, **kwargs):
         return sorted({rule for rule, _, _ in self.run_checks(**kwargs)})
 
     def test_compliant_repository_passes(self):
         self.assertEqual(self.run_checks(), [])
+
+    def test_workflow_conventions_are_reported_as_bl62(self):
+        bare = "on: pull_request\npermissions:\n  contents: read\njobs:\n  t:\n    steps:\n      - run: echo\n"
+        found = self.run_checks(changes={".github/workflows/ci.yml": bare}, keep_conventions=True)
+        self.assertEqual(sorted({r[0] for r in found}), ["BL-62"])
+        self.assertTrue(any("GA-04" in r[2] for r in found))
+        self.assertIn("BL-62", baseline.REPORT_ONLY)
+        good = (
+            "name: ci\non: pull_request\npermissions:\n  contents: read\nconcurrency:\n  group: ci\n"
+            "jobs:\n  t:\n    runs-on: ubuntu-24.04\n    timeout-minutes: 5\n    steps:\n"
+            f"      - uses: actions/checkout@{SHA} # v4\n        with:\n          persist-credentials: false\n"
+        )
+        self.assertEqual(self.run_checks(changes={".github/workflows/ci.yml": good}, keep_conventions=True), [])
 
     def test_missing_documents(self):
         self.assertEqual(self.rules(remove=("README.md",)), ["BL-01"])

@@ -51,6 +51,10 @@ class FormatTests(unittest.TestCase):
         self.assertEqual(report.annotation("BL-11", ".editorconfig", "missing"),
                          "::error file=.editorconfig,title=BL-11::BL-11 missing")
 
+    def test_report_only_controls_are_warnings(self):
+        self.assertTrue(report.annotation("BL-62", "a.yml:3", "GA-04").startswith("::warning "))
+        self.assertTrue(report.annotation("BL-07", "a.yml:3", "x").startswith("::error "))
+
     def test_cell_makes_relative_links_absolute(self):
         self.assertEqual(
             report.cell("see [FinOps](../cloud/finops.md#ai) | [x](https://a.example/b)"),

@@ -5,8 +5,8 @@
 # Rules: IDs are BL-NN and never reused; a retired control stays listed with
 # status = "retired". `check` names one or more of Auto, Review and Setting.
 
-version = "2026.12"
-status = "Released"
+version = "2027.01"
+status = "Draft"
 
 [[tier]]
 id = "core"
@@ -445,3 +445,10 @@ tier = "core"
 title = "Merged branches deleted"
 requirement = "\"Automatically delete head branches\" is on, so a branch is deleted when its pull request merges; a branch with no open pull request and no commits beyond the default branch is deleted, and the branch name and tip SHA are recorded first so it can be restored"
 check = "Setting ([proposal](../reviews/2026-12-expert-review.md#settings-for-marmi-to-apply))"
+
+[[control]]
+id = "BL-62"
+tier = "core"
+title = "Workflow conventions"
+requirement = "Workflows follow the Auto rules GA-01 to GA-09 of the [GitHub Actions standard](../delivery/github-actions.md): kebab-case file names and job ids, `name:` equal to the file name, `timeout-minutes` on every job, top-level `concurrency`, `persist-credentials: false`, no `secrets: inherit`, no untrusted `${{ }}` in `run:` and names on multi-line `run:` steps. Report only until the owner makes it blocking"
+check = "Auto (report only)"

@@ -28,7 +28,7 @@ The job skips until the owner adds a secret, because the default `GITHUB_TOKEN` 
 
 1. Create a [fine-grained personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) for the owner, limited to the repositories to watch, with **Metadata: read**, **Contents: read** and **Issues: write**, and an expiry date.
 2. Add it to this repository as the Actions secret `BASELINE_DRIFT_TOKEN`.
-3. Run the workflow once by hand (**Actions → Baseline drift → Run workflow**) and read its summary.
+3. Run the workflow once by hand (**Actions → baseline-drift → Run workflow**) and read its summary.
 
 The token can read every private repository it is limited to, and it sits in the secrets of a public repository, so treat it as a high-value credential:
 
@@ -39,7 +39,7 @@ The token can read every private repository it is limited to, and it sits in the
 
 ## Scheduled runs stop after 60 days of inactivity
 
-GitHub disables scheduled workflows in a public repository when it has had no repository activity for 60 days. For a repository maintained by one person, a quiet two months silently stops drift detection. To turn it back on, open **Actions**, choose **Baseline drift** and select **Enable workflow**; see [Disabling and enabling a workflow](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows). Do not add commits only to keep it alive.
+GitHub disables scheduled workflows in a public repository when it has had no repository activity for 60 days. For a repository maintained by one person, a quiet two months silently stops drift detection. To turn it back on, open **Actions**, choose **baseline-drift** and select **Enable workflow**; see [Disabling and enabling a workflow](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows). Do not add commits only to keep it alive.
 
 ## Run it locally
 

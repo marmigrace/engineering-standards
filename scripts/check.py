@@ -18,6 +18,7 @@ CHECKS = [
     ("Local Markdown links", [PY, "scripts/check_local_links.py"]),
     ("Repository baseline", [PY, "scripts/check_baseline.py"]),
     ("Diagrams", [PY, "scripts/check_diagrams.py"]),
+    ("Workflow conventions", [PY, "scripts/check_workflows.py"]),
 ]
 # This repository only: the baseline page is generated from docs/baseline/controls.toml.
 if (ROOT / "scripts/build_baseline.py").is_file():

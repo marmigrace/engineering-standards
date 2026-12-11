@@ -23,14 +23,14 @@ There is an open issue to deliver: one you were given, or the next one labelled 
 
 ## Procedure
 
-1. Read the issue, its links and the files under **Touches**.
+1. Read the issue, its links and the files under **Touches**. Where the repository has `docs/lessons.toml`, run `python3 scripts/check_lessons.py --find <each file or topic>` and apply the active lessons it prints.
 2. Claim it. Comment that you are taking it and on which branch, and swap `status:ready` for `status:claimed` where the repository uses those labels.
 3. Branch from the latest default branch.
 4. Write or update the tests first, then make the smallest complete change that meets **Done when**.
 5. Stay inside **Touches** and **Not in scope**. Note anything else you find as a new intake request, not as an extra change.
 6. Follow the [naming](https://marmigrace.github.io/engineering-standards/delivery/naming-and-versioning/) and [language profiles](https://marmigrace.github.io/engineering-standards/delivery/language-profiles/), and put files where the [repository structure](https://marmigrace.github.io/engineering-standards/delivery/repository-structure/) says.
 7. Run the check command named in `AGENTS.md`, usually `python3 scripts/check.py`. Fix what fails and run it again.
-8. Open a draft pull request into the default branch. Fill in the template and put one `Closes #n` line per issue. Say what you ran and what it showed.
+8. Open a draft pull request into the default branch. Fill in the template and put one `Closes #n` line per issue. Say what you ran and what it showed: pass, fail, blocked, not run or not applicable. If you fixed a mistake that could recur, add it to `docs/lessons.toml` as `proposed` in the same pull request ([learning from mistakes](https://marmigrace.github.io/engineering-standards/ai/learning-from-mistakes/)).
 9. Mark it ready when the checks pass. A person reviews and merges.
 
 ## Output
@@ -42,3 +42,4 @@ A draft pull request link, the commands you ran with their results and any intak
 - Never merge your own pull request, force-push a shared branch or skip a failing check to get green.
 - Ask before changing anything on the repository's do-not-touch list or adding a dependency.
 - Never describe a check you did not run as passing.
+- Never set a lesson to `active` or fill in `approved_by`. A person approves lessons.

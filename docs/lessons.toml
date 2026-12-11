@@ -1,0 +1,25 @@
+# Lessons register: verified lessons from agent and human mistakes in this repository.
+# Standard: docs/ai/learning-from-mistakes.md. Checked by `python3 scripts/check_lessons.py`.
+# Look up lessons before a task: `python3 scripts/check_lessons.py --find <path or word>`.
+#
+# Rules: IDs are LL-NNNN and never reused. An agent may add a lesson only as "proposed".
+# A person sets status = "active" and approved_by when they approve it, in a reviewed pull request.
+# Keep `rule` to one line an agent can follow; the detail goes in what_happened and evidence.
+
+[[lesson]]
+id = "LL-0001"
+title = "Link checks must check anchors, not only files"
+status = "active"
+scope = "global"
+cause = "validation"
+recorded = 2026-12-09
+what_happened = "Expected the link check to fail on a link to a heading that does not exist. It only checked that the target file existed, so broken #anchor links passed until the December 2026 panel review found them."
+rule = "When you add or change a link check, test a broken #anchor as well as a missing file."
+evidence = [
+  "https://github.com/marmigrace/engineering-standards/issues/38",
+  "https://github.com/marmigrace/engineering-standards/pull/36",
+  "docs/reviews/2026-12-expert-review.md",
+]
+control = "tests/test_check_local_links.py::test_missing_anchor_is_reported"
+applies_to = ["scripts/check_local_links.py", "*.md", "links", "anchor"]
+approved_by = "marmigrace"

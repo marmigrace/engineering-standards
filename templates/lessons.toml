@@ -1,0 +1,24 @@
+# Lessons register. Copy to docs/lessons.toml.
+# Standard: https://marmigrace.github.io/engineering-standards/ai/learning-from-mistakes/
+# Check: python3 scripts/check_lessons.py   Find: python3 scripts/check_lessons.py --find <path or word>
+#
+# status: proposed (an agent may write this) -> active (a person approves, sets approved_by) -> retired.
+# cause: instructions, knowledge, context, judgement, tool, validation, verification or external.
+# scope: global, repo, or skill:<name>, tool:<name>, agent:<name>.
+# control: a test or check path, optionally path::test_name, or "review: <why no automated check>".
+
+[[lesson]]
+id = "LL-0001"
+title = "<what to get right, in under 80 characters>"
+status = "proposed"
+scope = "repo"
+cause = "validation"
+recorded = 2026-01-01
+what_happened = "<expected behaviour, actual behaviour and the impact>"
+rule = "<one line an agent can follow>"
+evidence = ["<issue, pull request or file that shows it>"]
+control = "tests/test_example.py::test_name"
+applies_to = ["<path glob or keyword>"]
+# approved_by = "<GitHub login of the person who approved it; active lessons only>"
+# recurrences = ["<date and link each time it happened again>"]
+# superseded_by = "LL-0002"   or   retired_reason = "<why>"

@@ -19,6 +19,7 @@ CHECKS = [
     ("Repository baseline", [PY, "scripts/check_baseline.py"]),
     ("Diagrams", [PY, "scripts/check_diagrams.py"]),
     ("Workflow conventions", [PY, "scripts/check_workflows.py"]),
+    ("Lessons register", [PY, "scripts/check_lessons.py"]),
 ]
 # This repository only: the baseline page is generated from docs/baseline/controls.toml.
 if (ROOT / "scripts/build_baseline.py").is_file():

@@ -64,7 +64,7 @@ A `Makefile` with `setup`, `check` and `test` targets is a fine wrapper where `m
 │   ├── copilot-instructions.md   # points to AGENTS.md
 │   ├── dependabot.yml        # BL-10
 │   ├── CODEOWNERS            # when there is more than one owner or a sensitive path
-│   └── baseline-exceptions.txt   # only when there are exceptions
+│   └── baseline-exceptions.toml  # only when there are exceptions
 ├── docs/
 │   ├── index.md              # what is in docs/ and where to start
 │   └── adr/                  # decision records: 0001-short-title.md (BL-15)
@@ -182,7 +182,7 @@ Some advice for organisations does not apply to a personal account, and some has
 
 ## Checking the layout
 
-`scripts/check_baseline.py` checks the parts of this standard that a script can check reliably: the files in the common core (BL-01 to BL-05, BL-10 to BL-12), no build output (BL-17), no document in two formats (BL-60), and the README (BL-19, BL-59). The rest is checked in review against the tree for the repository's type. Record a deliberate difference in `.github/baseline-exceptions.txt` as `BL-60: reason`.
+`scripts/check_baseline.py` checks the parts of this standard that a script can check reliably: the files in the common core (BL-01 to BL-05, BL-10 to BL-12), no build output (BL-17), no document in two formats (BL-60), and the README (BL-19, BL-59). The rest is checked in review against the tree for the repository's type. Record a deliberate difference as a `BL-60` exception in `.github/baseline-exceptions.toml` ([exceptions](baseline-action.md#exceptions)).
 
 ## Sources
 

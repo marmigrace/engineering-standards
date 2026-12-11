@@ -1,3 +1,4 @@
+import datetime
 import importlib.util
 import subprocess
 import tempfile
@@ -174,7 +175,7 @@ class BaselineTests(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
             self.assertEqual(baseline.findings(root)[0][0][0], "BL-11")
-            self.assertEqual(baseline.findings(root, "ci/exceptions.txt")[0], [])
+            self.assertEqual([r[0] for r in baseline.findings(root, "ci/exceptions.txt")[0]], ["BL-00L"])
 
     def test_risky_triggers(self):
         workflow = GOOD[".github/workflows/ci.yml"].replace("on: pull_request", "on: pull_request_target")
@@ -203,7 +204,8 @@ class BaselineTests(unittest.TestCase):
 
     def test_documented_exception_suppresses_rule(self):
         exceptions = {".github/baseline-exceptions.txt": "# reasons required\nBL-11: generated code only\n"}
-        self.assertEqual(self.rules(remove=(".editorconfig",), changes=exceptions), [])
+        # A legacy line still excuses the finding, and is itself reported (report only).
+        self.assertEqual(self.rules(remove=(".editorconfig",), changes=exceptions), ["BL-00L"])
 
     def test_exception_without_reason_is_an_error(self):
         self.assertEqual(self.rules(changes={".github/baseline-exceptions.txt": "BL-11:\n"}), ["BL-00"])
@@ -437,7 +439,108 @@ class ReadmeAndStructureTests(unittest.TestCase):
     def test_readme_and_structure_exceptions(self):
         changes = {"README.md": "Plain text\n", "a.md": "x\n", "a.txt": "x\n",
                    ".github/baseline-exceptions.txt": "BL-19: legacy\nBL-59: legacy\nBL-60: generated copies\n"}
-        self.assertEqual(self.run_checks(changes=changes), [])
+        self.assertEqual({r[0] for r in self.run_checks(changes=changes)}, {"BL-00L"})
+
+
+PR = "https://github.com/example/repo/pull/7"
+
+
+def record(control="BL-11", **fields):
+    values = {"id": control, "reason": "generated code only", "owner": "owner-name",
+              "approved_in": PR, "expires": "2027-06-30", **fields}
+    lines = ["[[exception]]"]
+    for key, value in values.items():
+        if value is None:
+            continue
+        lines.append(f"{key} = {value}" if key == "expires" and value[:1].isdigit() else f'{key} = "{value}"')
+    return "\n".join(lines) + "\n"
+
+
+class ExceptionRecordTests(unittest.TestCase):
+    """Structured exceptions (.github/baseline-exceptions.toml) and their failure cases."""
+
+    TODAY = datetime.date(2027, 1, 15)
+
+    def run_checks(self, files, remove=(".editorconfig",)):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            for name, text in {**GOOD, **files}.items():
+                if name in remove:
+                    continue
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+            results, exceptions = baseline.findings(root, today=self.TODAY)
+        return sorted({r[0] for r in results if r[0] != "BL-62"}), exceptions, results
+
+    def test_valid_exception_excuses_the_finding(self):
+        rules, exceptions, _ = self.run_checks({".github/baseline-exceptions.toml": record()})
+        self.assertEqual(rules, [])
+        self.assertEqual(exceptions["BL-11"]["owner"], "owner-name")
+        self.assertEqual(exceptions["BL-11"]["expires"], "2027-06-30")
+
+    def test_expiry_as_a_string_date_works(self):
+        text = record().replace("expires = 2027-06-30", 'expires = "2027-06-30"')
+        self.assertIn('"2027-06-30"', text)
+        rules, _, _ = self.run_checks({".github/baseline-exceptions.toml": text})
+        self.assertEqual(rules, [])
+
+    def test_each_bad_record_is_an_error_and_excuses_nothing(self):
+        cases = {
+            "expired": record(expires="2027-01-14"),
+            "unknown id": record(control="BL-99"),
+            "malformed id": record(control="BL-1"),
+            "no owner": record(owner=None),
+            "no approval": record(approved_in=None),
+            "approval not a pull request": record(approved_in="https://github.com/example/repo/issues/7"),
+            "no expiry": record(expires=None),
+            "bad expiry": record(expires="soon"),
+            "no reason": record(reason=" "),
+        }
+        for name, text in cases.items():
+            with self.subTest(name):
+                rules, exceptions, results = self.run_checks({".github/baseline-exceptions.toml": text})
+                self.assertEqual(rules, ["BL-00", "BL-11"])
+                self.assertEqual(exceptions, {})
+                self.assertIn("excuses nothing", next(r[2] for r in results if r[0] == "BL-00"))
+
+    def test_expires_today_is_still_valid(self):
+        rules, _, _ = self.run_checks({".github/baseline-exceptions.toml": record(expires="2027-01-15")})
+        self.assertEqual(rules, [])
+
+    def test_unreadable_toml_is_an_error(self):
+        rules, _, results = self.run_checks({".github/baseline-exceptions.toml": "[[exception]\n"})
+        self.assertEqual(rules, ["BL-00", "BL-11"])
+
+    def test_retired_control_cannot_be_excused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            controls = Path(directory) / "controls.toml"
+            controls.write_text('[[control]]\nid = "BL-11"\nstatus = "retired"\n', encoding="utf-8")
+            self.assertIn("retired", baseline.id_problem("BL-11", baseline.control_statuses(controls)))
+        self.assertIsNone(baseline.id_problem("BL-11", baseline.control_statuses()))
+
+    def test_legacy_line_with_unknown_id_is_an_error(self):
+        rules, exceptions, _ = self.run_checks({".github/baseline-exceptions.txt": "BL-99: typo\n"})
+        self.assertEqual(rules, ["BL-00", "BL-11"])
+        self.assertEqual(exceptions, {})
+
+    def test_toml_record_wins_over_a_legacy_line(self):
+        files = {".github/baseline-exceptions.toml": record(), ".github/baseline-exceptions.txt": "BL-11: old\n"}
+        rules, exceptions, _ = self.run_checks(files)
+        self.assertEqual(rules, ["BL-00L"])
+        self.assertEqual(exceptions["BL-11"]["source"], ".github/baseline-exceptions.toml")
+
+    def test_exceptions_option_can_name_a_toml_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            for name, text in {**GOOD, "ci/exceptions.toml": record()}.items():
+                if name != ".editorconfig":
+                    (root / name).parent.mkdir(parents=True, exist_ok=True)
+                    (root / name).write_text(text, encoding="utf-8")
+            results, _ = baseline.findings(root, "ci/exceptions.toml", today=self.TODAY)
+            self.assertEqual([r for r in results if r[0] != "BL-62"], [])
 
 
 if __name__ == "__main__":

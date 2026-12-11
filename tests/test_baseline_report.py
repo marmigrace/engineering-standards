@@ -1,4 +1,5 @@
 import io
+import json
 import subprocess
 import sys
 import tempfile
@@ -112,6 +113,45 @@ class RunTests(unittest.TestCase):
         self.assertNotIn("BL-08", out)
         self.assertNotIn("BL-13 Protected", summary)
         self.assertEqual(values["exceptions"], "BL-08,BL-13")
+
+    def test_mixed_controls_keep_their_manual_part(self):
+        # BL-04 is "Auto (command exists), Review (CI uses it ...)": the Review part must be listed.
+        _, _, summary, _ = self.run_report(BAD, "--no-fail")
+        self.assertIn("**BL-04 ", summary)
+        self.assertIn("Its automated part is checked above.", summary)
+        controls = tomllib.loads((ROOT / "docs/baseline/controls.toml").read_text(encoding="utf-8"))["control"]
+        mixed = [c["id"] for c in controls if c["tier"] == "core" and "Auto" in c["check"]
+                 and ("Review" in c["check"] or "Setting" in c["check"])]
+        self.assertGreater(len(mixed), 3)
+        for control in mixed:
+            self.assertIn(f"**{control} ", summary)
+
+    def test_passing_automated_checks_are_not_called_conformance(self):
+        stdout = io.StringIO()
+        with tempfile.TemporaryDirectory() as directory:
+            summary = Path(directory) / "summary.md"
+            with redirect_stdout(stdout):
+                report.main(["--path", str(ROOT)], {"GITHUB_STEP_SUMMARY": str(summary)})
+            heading = summary.read_text(encoding="utf-8").splitlines()[0]
+        self.assertIn("automated checks passed", heading)
+        self.assertIn("need a person", heading)
+
+    def test_json_report_gives_a_result_per_method(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "report.json"
+            files = {**BAD, ".github/baseline-exceptions.txt": "BL-13: no branch rules on this plan\n"}
+            self.run_report(files, "--no-fail", "--json", str(out))
+            data = json.loads(out.read_text(encoding="utf-8"))
+        self.assertEqual(data["schema"], "baseline-report/1")
+        self.assertEqual(data["automated_result"], "fail")
+        self.assertEqual(data["conformance"], "not met")
+        by_id = {c["id"]: c for c in data["controls"]}
+        self.assertEqual(by_id["BL-08"]["result"], {"Auto": "FAIL"})
+        self.assertEqual(by_id["BL-04"]["result"]["Review"], "NOT RUN")
+        self.assertEqual(set(by_id["BL-13"]["result"].values()), {"APPROVED EXCEPTION"})
+        self.assertEqual(data["exceptions"][0]["owner"], None)
+        self.assertEqual(data["exception_findings"][0]["rule"], "BL-00L")
+        self.assertNotIn("BL-41", by_id)
 
     def test_local_run_prints_plain_lines(self):
         _, out, _, _ = self.run_report(BAD, "--no-fail", actions=False)

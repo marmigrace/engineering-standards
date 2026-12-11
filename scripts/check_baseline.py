@@ -6,17 +6,27 @@ Dependency-free (Python 3.9+ and Git). Run from anywhere inside the repository:
 
     python3 scripts/check_baseline.py [PATH] [--exceptions FILE]
 
-Exceptions: list them in .github/baseline-exceptions.txt (or FILE, relative to
-the repository root), one per line, as "BL-NN: reason". A line without a reason
-is itself an error.
+Exceptions: record them in .github/baseline-exceptions.toml, one [[exception]]
+table each with id, reason, owner, approved_in (the URL of the pull request that
+added it) and expires (a date). An exception with a missing field, an unknown or
+retired ID, or a past expiry date is itself an error (BL-00) and excuses nothing.
+The legacy .github/baseline-exceptions.txt (or FILE, relative to the repository
+root), one "BL-NN: reason" per line, still works in baseline 2027.01 but each
+line is reported (BL-00L, report only) until it moves to the TOML file.
 """
 
 import argparse
+import datetime
 import json
 import re
 import subprocess
 import sys
 from pathlib import Path
+
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python before 3.11: the TOML exceptions file needs 3.11
+    tomllib = None
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_lessons as lessons_register  # noqa: E402
@@ -24,8 +34,13 @@ import check_workflows as workflow_conventions  # noqa: E402
 
 MAX_SCAN_BYTES = 1_000_000
 EXCEPTIONS_FILE = ".github/baseline-exceptions.txt"
+EXCEPTIONS_TOML = ".github/baseline-exceptions.toml"
+CONTROLS_FILE = Path(__file__).resolve().parents[1] / "docs/baseline/controls.toml"
+LEGACY_EXCEPTION = "BL-00L"
+EXCEPTION_FIELDS = ("id", "reason", "owner", "approved_in", "expires")
+PULL_REQUEST_URL = re.compile(r"^https://github\.com/[^/\s]+/[^/\s]+/pull/\d+$")
 # Controls whose findings are reported but do not fail the check yet.
-REPORT_ONLY = {"BL-62", "BL-63"}
+REPORT_ONLY = {"BL-62", "BL-63", LEGACY_EXCEPTION}
 BASELINE_URL = "https://github.com/marmigrace/engineering-standards/blob/main/docs/baseline/index.md"
 
 SECRET_FILENAMES = re.compile(
@@ -618,25 +633,121 @@ CHECKS = (check_documents, check_gitignore, check_secrets, check_workflows, chec
           check_data_files, check_alt_text, check_containers, check_readme, check_structure)
 
 
-def load_exceptions(root, exceptions_file=EXCEPTIONS_FILE):
-    path = root / exceptions_file
-    exceptions, errors = set(), []
-    if path.is_file():
-        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            line = line.strip()
-            if not line or line.startswith("#"):
-                continue
-            match = EXCEPTION_LINE.match(line)
-            if not match or not match.group(2).strip():
-                errors.append(("BL-00", f"{exceptions_file}:{number}", "exception needs the form 'BL-NN: reason'"))
-            else:
-                exceptions.add(match.group(1))
+def control_statuses(controls_file=CONTROLS_FILE):
+    """Return {BL-NN: status} from controls.toml without needing tomllib, or None if unreadable."""
+    try:
+        text = Path(controls_file).read_text(encoding="utf-8")
+    except OSError:
+        return None
+    statuses = {}
+    for block in text.split("[[control]]")[1:]:
+        found = re.search(r'^id\s*=\s*"(BL-\d{2})"', block, re.M)
+        if found:
+            status = re.search(r'^status\s*=\s*"([^"]*)"', block, re.M)
+            statuses[found.group(1)] = status.group(1).lower() if status else ""
+    return statuses
+
+
+def id_problem(control, statuses):
+    """Why an exception's control ID can't be excused, or None."""
+    if not re.fullmatch(r"BL-\d{2}", str(control)):
+        return f"{control!r} is not a control ID of the form BL-NN"
+    if statuses is None:
+        return None
+    if control not in statuses:
+        return f"{control} is not a control in this baseline"
+    if statuses[control] == "retired":
+        return f"{control} is retired; remove the exception"
+    return None
+
+
+def as_date(value):
+    if isinstance(value, datetime.datetime):
+        return value.date()
+    if isinstance(value, datetime.date):
+        return value
+    try:
+        return datetime.date.fromisoformat(str(value))
+    except ValueError:
+        return None
+
+
+def load_toml_exceptions(root, name, statuses, today):
+    exceptions, errors = {}, []
+    if tomllib is None:
+        return exceptions, [("BL-00", name, "the TOML exceptions file needs Python 3.11 or later")]
+    try:
+        data = tomllib.loads((root / name).read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
+        return exceptions, [("BL-00", name, f"cannot read the exceptions file: {error}")]
+    for number, record in enumerate(data.get("exception", []), 1):
+        where = f"{name}:exception {number}"
+        if not isinstance(record, dict):
+            errors.append(("BL-00", where, "each exception is a [[exception]] table"))
+            continue
+        missing = [f for f in EXCEPTION_FIELDS if not str(record.get(f, "")).strip()]
+        control = record.get("id", "")
+        problem = (f"missing {', '.join(missing)}" if missing else id_problem(control, statuses))
+        expires = as_date(record.get("expires")) if not problem else None
+        if not problem and not PULL_REQUEST_URL.match(str(record["approved_in"])):
+            problem = "approved_in must be the URL of the pull request that added the exception"
+        elif not problem and expires is None:
+            problem = "expires must be a date such as 2027-06-30"
+        elif not problem and expires < today:
+            problem = f"{control} expired on {expires.isoformat()}; renew it in a new pull request or fix the finding"
+        if problem:
+            errors.append(("BL-00", where, f"{problem}; this exception excuses nothing"))
+            continue
+        exceptions[control] = {"id": control, "reason": str(record["reason"]).strip(),
+                               "owner": str(record["owner"]).strip(), "approved_in": record["approved_in"],
+                               "expires": expires.isoformat(), "source": name}
     return exceptions, errors
 
 
-def findings(root, exceptions_file=EXCEPTIONS_FILE):
+def load_legacy_exceptions(root, name, statuses):
+    exceptions, errors = {}, []
+    for number, line in enumerate((root / name).read_text(encoding="utf-8").splitlines(), 1):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        where = f"{name}:{number}"
+        match = EXCEPTION_LINE.match(line)
+        if not match or not match.group(2).strip():
+            errors.append(("BL-00", where, "exception needs the form 'BL-NN: reason'"))
+            continue
+        problem = id_problem(match.group(1), statuses)
+        if problem:
+            errors.append(("BL-00", where, f"{problem}; this exception excuses nothing"))
+            continue
+        exceptions[match.group(1)] = {"id": match.group(1), "reason": match.group(2).strip(), "owner": None,
+                                      "approved_in": None, "expires": None, "source": name}
+        errors.append((LEGACY_EXCEPTION, where, f"legacy exception without owner, approval or expiry; "
+                       f"move it to {EXCEPTIONS_TOML}"))
+    return exceptions, errors
+
+
+def load_exceptions(root, exceptions_file=EXCEPTIONS_FILE, today=None, controls_file=CONTROLS_FILE):
+    """Return ({BL-NN: record}, findings). Only valid, unexpired exceptions are returned."""
+    today = today or datetime.date.today()
+    statuses = control_statuses(controls_file)
+    exceptions, errors = {}, []
+    names = [exceptions_file] if str(exceptions_file).endswith(".toml") else [EXCEPTIONS_TOML, exceptions_file]
+    for name in names:
+        if not (root / name).is_file():
+            continue
+        if name.endswith(".toml"):
+            found, problems = load_toml_exceptions(root, name, statuses, today)
+        else:
+            found, problems = load_legacy_exceptions(root, name, statuses)
+        for control, record in found.items():
+            exceptions.setdefault(control, record)
+        errors.extend(problems)
+    return exceptions, errors
+
+
+def findings(root, exceptions_file=EXCEPTIONS_FILE, today=None):
     files = repo_files(root)
-    exceptions, results = load_exceptions(root, exceptions_file)
+    exceptions, results = load_exceptions(root, exceptions_file, today)
     for check in CHECKS:
         results.extend(f for f in check(root, files) if f[0] not in exceptions)
     return results, exceptions
@@ -650,7 +761,8 @@ def repository_root(start):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Check a repository against the automated baseline items.")
     parser.add_argument("path", nargs="?", default=".", help="any directory inside the repository")
-    parser.add_argument("--exceptions", default=EXCEPTIONS_FILE, help="exceptions file, relative to the root")
+    parser.add_argument("--exceptions", default=EXCEPTIONS_FILE,
+                        help=f"legacy text or TOML exceptions file, relative to the root ({EXCEPTIONS_TOML} is always read)")
     args = parser.parse_args(argv)
     root = repository_root(Path(args.path))
     results, exceptions = findings(root, args.exceptions)

@@ -36,7 +36,7 @@ Plan work so that one pull request closes a group of related issues, a **bundle*
 
 The deterministic checker [`scripts/check_pr_issues.py`](https://github.com/marmigrace/engineering-standards/blob/main/scripts/check_pr_issues.py) reads the pull request body, ignoring HTML comments and code, finds the closing references and asks the GitHub REST API about each linked issue: one request per issue. It uses no AI and no dependencies beyond Python's standard library.
 
-The same check enforces one more rule: a pull request that **adds** to `.github/baseline-exceptions.txt` changes no other file. An exception is then raised in its own small pull request that the owner approves on its own, and an agent cannot excuse the change it is making. Removing an exception together with the fix is allowed. This costs one extra API request per run.
+The same check enforces one more rule: a pull request that **adds** to `.github/baseline-exceptions.toml` (or the legacy `.github/baseline-exceptions.txt`) changes no other file. An exception is then raised in its own small pull request that the owner approves on its own, and an agent cannot excuse the change it is making. Removing an exception together with the fix is allowed. This costs one extra API request per run.
 
 Run it locally against any pull request (a private repository needs `GH_TOKEN`, `GITHUB_TOKEN` or a signed-in `gh`):
 

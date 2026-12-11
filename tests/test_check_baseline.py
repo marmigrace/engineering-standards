@@ -52,6 +52,18 @@ class BaselineTests(unittest.TestCase):
     def rules(self, **kwargs):
         return sorted({rule for rule, _, _ in self.run_checks(**kwargs)})
 
+    def test_lessons_register_is_reported_as_bl63(self):
+        self.assertIn("BL-63", baseline.REPORT_ONLY)
+        bad = '[[lesson]]\nid = "LL-0001"\nstatus = "active"\n'
+        found = self.run_checks(changes={"docs/lessons.toml": bad})
+        self.assertEqual(sorted({r[0] for r in found}), ["BL-63"])
+        self.assertTrue(any("approved_by" in r[2] for r in found))
+        malformed = self.run_checks(changes={"docs/lessons.toml": "[[lesson]\n"})
+        self.assertEqual([r[:2] for r in malformed], [("BL-63", "docs/lessons.toml")])
+        good = (Path(__file__).resolve().parents[1] / "docs" / "lessons.toml").read_text(encoding="utf-8").replace(
+            "tests/test_check_local_links.py::test_missing_anchor_is_reported", "README.md")
+        self.assertEqual(self.run_checks(changes={"docs/lessons.toml": good}), [])
+
     def test_compliant_repository_passes(self):
         self.assertEqual(self.run_checks(), [])
 

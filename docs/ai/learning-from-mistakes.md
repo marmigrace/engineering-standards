@@ -2,7 +2,7 @@
 
 How agents and people turn a verified mistake into a lesson that the next session finds and a check enforces, so the same mistake does not need correcting twice. The aim is fewer repeat mistakes, not more records or longer instructions.
 
-**Related:** [agent harness](agent-harness.md) (verify before a pull request), [AI development](ai-development.md#evaluate-before-relying-on-a-change) (evaluation), the [`ai-evaluation`](shared-skills.md) skill, and [BL-42](../baseline/index.md#bl-42-deterministic-gates) (deterministic gates).
+**Related:** [agent harness](agent-harness.md) (verify before a pull request), [AI development](ai-development.md#evaluate-before-relying-on-a-change) (evaluation), the [`ai-evaluation`](shared-skills.md) skill, [BL-42](../baseline/index.md#bl-42-deterministic-gates) (deterministic gates) and [BL-63](../baseline/index.md#bl-63-lessons-register) (lessons register, report only).
 
 ## When to record a lesson
 
@@ -68,7 +68,7 @@ Self-written memory is an attack surface: content an agent reads can plant false
 
 | Control | Enforcement point | Type |
 | --- | --- | --- |
-| Register is well formed: fields, IDs, causes, scope, lengths, no hidden characters | `scripts/check_lessons.py`, run by `scripts/check.py` locally and in CI | Enforced |
+| Register is well formed: fields, IDs, causes, scope, lengths, no hidden characters | `scripts/check_lessons.py`, run by `scripts/check.py` locally and in CI; in other repositories the [baseline Action](../delivery/baseline-action.md) reports it as BL-63 | Enforced here; report only elsewhere until BL-63 is blocking |
 | An active lesson records who approved it, and a proposed one cannot claim approval | `scripts/check_lessons.py` | Enforced (the field) |
 | A person, not the agent, approves an active lesson | Pull request required to change `main`, and only the owner merges | Enforced by repository rules; `approved_by` records it |
 | An active lesson's test or check exists | `scripts/check_lessons.py` resolves `path::test_name` | Enforced |

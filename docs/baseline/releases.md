@@ -21,6 +21,7 @@ Each version of the [repository baseline](index.md) has a dated version number, 
 
 ### Unreleased
 
+- BL-63 (AI tier, report only) checks `docs/lessons.toml`, where a repository has one, with the [lessons register](../ai/learning-from-mistakes.md) check. It reports findings without failing the baseline check until the owner makes it blocking.
 - BL-04 now accepts the stack's own entry point named `check` (a Makefile or justfile target, a Taskfile task or a `package.json` script) as well as `scripts/check.py`. This accepts more repositories than before, so it needs no new version.
 
 ### 2026.12 (released 10 December 2026)

@@ -24,6 +24,12 @@ Build model-driven features and agent tooling that are grounded, permissioned an
 
     Verify before a pull request, measure reliability with pass^k and check agent configuration.
 
+-   :material-robot-outline: **[Learning from agent mistakes](learning-from-mistakes.md)**
+
+    ---
+
+    A checked lessons register, owner approval before a lesson is active, and lookup before a task.
+
 -   :material-robot-outline: **[Retrieval-augmented generation](rag.md)**
 
     ---

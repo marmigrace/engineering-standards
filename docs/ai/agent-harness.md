@@ -14,7 +14,7 @@ An agent says a change is done only after the repository's own checks say so. Ru
 4. **Security.** `python3 scripts/check.py` passes, including the [baseline](../baseline/index.md) secret and supply-chain checks.
 5. **Diff review.** Read the whole diff. Remove debug output, unrelated edits and anything the task did not ask for.
 
-Put steps 1 to 4 in `scripts/check.py` so one command runs them all, locally and in CI. End the pull request with a short report: each step, its command, and pass, fail or not run. A step that was not run is reported as not run, never as passed.
+Put steps 1 to 4 in `scripts/check.py` so one command runs them all, locally and in CI. End the pull request with a short report: each step, its command, and pass, fail, blocked, not run or not applicable. Only pass is pass: a step that was blocked or not run is reported as such, never as passed, and the change is not described as verified while any required step is not a pass. When a step catches a mistake that could recur, record it as a [lesson](learning-from-mistakes.md).
 
 ## Measure reliability, not one lucky run
 

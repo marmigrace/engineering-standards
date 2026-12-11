@@ -20,6 +20,7 @@ Work from the board, one issue at a time.
 - Where the repository or your assistant has a `work-an-issue` skill, use it. Otherwise follow the loop below by hand.
 - Take an open issue labelled `status:ready` (or the one you were given). Check it has a Goal, Done when, Touches and Not in scope. If it does not, send it back through intake instead of guessing.
 - Claim it: comment that you are taking it and with which branch, and swap `status:ready` for `status:claimed`.
+- Look up the lessons for the files you will touch: `python3 scripts/check_lessons.py --find <path or word>`, where the repository has a `docs/lessons.toml` ([learning from mistakes](ai/learning-from-mistakes.md)). Apply the active ones.
 - Branch from the latest default branch. Write or update the tests first, then make the smallest complete change.
 - Stay inside the issue's Touches and Not in scope. Note anything else you find as a new intake request, not as an extra change.
 - Never merge your own pull request. A person merges.
@@ -29,7 +30,7 @@ Work from the board, one issue at a time.
 - Names: [naming and versioning](delivery/naming-and-versioning.md) covers files, documents, code identifiers per language, branches, commits and releases. Azure resources follow [Azure naming and tagging](cloud/azure-naming-and-tagging.md).
 - Code: use the profile for each language in the repository: Python in [starter setup](delivery/starter-setup.md), and TypeScript, JavaScript, Java, C++, Bash, PowerShell and KQL in [language and runtime profiles](delivery/language-profiles.md).
 - Infrastructure: Terraform and Terragrunt follow the [Terraform and Terragrunt code standard](cloud/terraform-terragrunt-standard.md).
-- AI, agents and skills: [AI development](ai/ai-development.md), [skills and agents](ai/skills-and-agents.md) and [agent harness](ai/agent-harness.md).
+- AI, agents and skills: [AI development](ai/ai-development.md), [skills and agents](ai/skills-and-agents.md), [agent harness](ai/agent-harness.md) and [learning from mistakes](ai/learning-from-mistakes.md).
 - Shared skills: turn on the [skill groups](ai/shared-skills.md) for the repository's type in `.claude/settings.json`. The `intake`, `work-an-issue`, `review-panel` and `repo-sweep` skills named on this page come from the core group.
 - Folders and README: put files where the [repository structure](delivery/repository-structure.md) for the repository's type says, and keep the README to the [README standard](documentation/readme-standard.md).
 - Writing: [writing and documentation](documentation/writing-and-documentation.md). Australian English unless the project chooses otherwise.

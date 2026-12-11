@@ -95,6 +95,7 @@ nav:
       - ai/skills-and-agents.md
       - ai/shared-skills.md
       - ai/agent-harness.md
+      - ai/learning-from-mistakes.md
       - ai/rag.md
       - ai/ai-gateway-and-guardrails.md
       - ai/production-agents.md

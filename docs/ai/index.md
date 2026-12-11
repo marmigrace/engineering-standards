@@ -24,6 +24,12 @@ Build model-driven features and agent tooling that are grounded, permissioned an
 
     Verify before a pull request, measure reliability with pass^k and check agent configuration.
 
+-   :material-robot-outline: **[Evaluation contract](evaluation-contract.md)**
+
+    ---
+
+    Suite and result formats for skills, agents and prompts, and an offline runner that grades with code.
+
 -   :material-robot-outline: **[Learning from agent mistakes](learning-from-mistakes.md)**
 
     ---

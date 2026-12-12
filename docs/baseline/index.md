@@ -16,7 +16,7 @@ A passing check is evidence only of what the check inspects. See [standards as c
 
 | Version | Status | Controls | Machine-readable |
 | --- | --- | --- | --- |
-| 2027.01 | Draft | 61 | [controls.toml](controls.toml) |
+| 2027.01 | Released | 61 | [controls.toml](controls.toml) |
 
 ## At a glance
 

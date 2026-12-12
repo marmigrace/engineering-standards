@@ -21,7 +21,11 @@ Each version of the [repository baseline](index.md) has a dated version number, 
 
 ### Unreleased
 
-These changes go into 2027.01. The exception changes make the baseline stricter, so they need the new version.
+Nothing yet.
+
+### 2027.01 (released December 2026)
+
+Released on 12 December 2026 under the number it was planned with, so that the pages and dates that already name 2027.01 stay correct (issue [#68](https://github.com/marmigrace/engineering-standards/issues/68)). The exception changes make the baseline stricter, so they needed the new version.
 
 - **Exceptions have an owner, an approval and an expiry.** They are recorded in `.github/baseline-exceptions.toml` with `id`, `reason`, `owner`, `approved_in` (the pull request that added it) and `expires`. A missing field, an unknown or retired control ID, or a past expiry is a `BL-00` finding that excuses nothing. Records may also give `compensating_controls` and a `review` date. Legacy `BL-NN: reason` lines still work and are reported as `BL-00L` (report only) until **31 March 2027**; from that date each legacy line is a `BL-00` finding that excuses nothing. See [exceptions](../delivery/baseline-action.md#exceptions).
 - **Traceability and blocked results.** Each Auto control links to its checker, a failing and a passing test and the checker's limits in the [traceability list](traceability.md), which `check.py` keeps in step with the code. A check that cannot read its input, an unknown tier or a path that is not a repository is `BLOCKED`: never a pass, and the run fails. The JSON report records the standard's repository and ref so a reader can [verify the pinned release](../delivery/baseline-action.md#verify-the-pinned-release).

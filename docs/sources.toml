@@ -1,0 +1,36 @@
+# Source freshness register (issue #65). Each entry is a claim a page makes about an outside source
+# that can go stale: a version, a status, a licence or a price. scripts/check_freshness.py checks the
+# format offline and reports entries past `review_due` (report only: a date never fails the build).
+# To review one: open the source, confirm or fix the page, then move last_verified and review_due on.
+
+[[source]]
+id = "otel-genai-status"
+page = "docs/ai/evaluation-contract.md"
+url = "https://github.com/open-telemetry/semantic-conventions-genai"
+claim = "The OpenTelemetry GenAI semantic conventions have Development status and moved to their own repository."
+last_verified = 2026-12-12
+review_due = 2027-03-12
+
+[[source]]
+id = "gitleaks-action-licence"
+page = "templates/repo/README.md"
+url = "https://github.com/gitleaks/gitleaks-action#readme"
+claim = "gitleaks-action needs no licence key in a personal account and a free key in an organisation; it is not MIT-licensed since v2."
+last_verified = 2026-12-08
+review_due = 2027-03-08
+
+[[source]]
+id = "openssf-baseline-versions"
+page = "docs/baseline/releases.md"
+url = "https://baseline.openssf.org/"
+claim = "The OpenSSF Open Source Project Security Baseline publishes dated versions with stable control IDs."
+last_verified = 2026-12-10
+review_due = 2027-06-10
+
+[[source]]
+id = "anthropic-effective-agents"
+page = "docs/ai/evaluation-contract.md"
+url = "https://www.anthropic.com/engineering/building-effective-agents"
+claim = "Start with the simplest solution and route easy work to smaller models."
+last_verified = 2026-12-12
+review_due = 2027-06-12

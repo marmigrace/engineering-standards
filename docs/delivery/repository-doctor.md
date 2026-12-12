@@ -34,4 +34,4 @@ To work out the latest release, the doctor reads the `baseline-*` tags in its ow
 
 Fix FAIL lines first, each in a pull request that closes an issue. Raise WARN lines as intake issues if you agree with them. The NOT RUN lines are the evidence a person still needs to provide. The [baseline Action](baseline-action.md) job summary lists the same Review and Setting items as a checklist.
 
-The doctor does not bootstrap or update a repository. Copy from the [repository template](https://github.com/marmigrace/engineering-standards/tree/main/templates/repo) by hand, as [starter setup](starter-setup.md#keeping-projects-current) describes.
+The doctor does not change a repository. To add or update the template files, use `scripts/bootstrap.py`, which never overwrites a file you have edited ([recipes](recipes.md#set-up-or-update-a-repository)).

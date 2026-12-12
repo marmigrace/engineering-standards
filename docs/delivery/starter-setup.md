@@ -25,6 +25,6 @@ This template provides shared guidance, issue and pull request templates, README
 
 ## Keeping projects current
 
-Changes to this template do not propagate to repositories created from it. Periodically review the source template and selectively bring over changes that fit; never overwrite a project's local customisations blindly. GitHub also supports public account-level [default community health files](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file), which are separate from this template.
+Changes to this template do not reach repositories created from it on their own. Run `scripts/bootstrap.py` from a clone of this repository to see and apply them. It updates only template files nobody has edited and keeps a project's own changes ([recipes](recipes.md#set-up-or-update-a-repository)). GitHub also supports public account-level [default community health files](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file), which are separate from this template.
 
 Existing repositories can align without being recreated: run the [repository doctor](repository-doctor.md) to see the gaps, compare their instructions, templates and documented practices with the relevant guides here, record the gaps and exceptions, and apply agreed changes through their normal review process. If this repository is private, check access to it before relying on links from another project.

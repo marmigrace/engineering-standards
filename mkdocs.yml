@@ -136,6 +136,7 @@ nav:
       - delivery/baseline-action.md
       - delivery/baseline-drift.md
       - delivery/repository-doctor.md
+      - delivery/recipes.md
       - delivery/development-workflow.md
       - delivery/linked-issues.md
       - delivery/github-actions.md

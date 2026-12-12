@@ -25,6 +25,8 @@ CHECKS = [
 if (ROOT / "scripts/build_baseline.py").is_file():
     CHECKS.append(("Baseline page up to date", [PY, "scripts/build_baseline.py", "--check"]))
     CHECKS.append(("Baseline traceability", [PY, "scripts/check_traceability.py"]))
+    CHECKS.append(("Template manifest", [PY, "scripts/bootstrap.py", "--check-manifest"]))
+    CHECKS.append(("Source freshness", [PY, "scripts/check_freshness.py"]))
 # unittest exits with an error when it finds no tests, so only run it when there are some.
 if any((ROOT / "tests").glob("test_*.py")):
     CHECKS.append(("Unit tests", [PY, "-m", "unittest", "discover", "-s", "tests"]))

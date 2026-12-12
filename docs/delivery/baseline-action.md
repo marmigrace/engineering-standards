@@ -74,12 +74,15 @@ reason = "Artifact attestations need GitHub Enterprise Cloud on a private reposi
 owner = "repository-owner"
 approved_in = "https://github.com/owner/repo/pull/12"  # the pull request that added it
 expires = 2027-06-30
+# Optional:
+compensating_controls = ["Builds run only on GitHub-hosted runners", "BL-08 pins every action"]
+review = 2027-03-31  # next review, on or before expires
 ```
 
-- Every field is required. `approved_in` is the URL of the pull request that added the exception: the owner's merge of that pull request is the approval, because a file cannot prove who approved it.
+- Every field is required except `compensating_controls` (a list of what else limits the risk) and `review` (the date of the next review, on or before `expires`). A malformed optional field is a `BL-00` finding too. `approved_in` is the URL of the pull request that added the exception: the owner's merge of that pull request is the approval, because a file cannot prove who approved it.
 - An exception with a missing field, an unknown or retired control ID, or a past `expires` date is a `BL-00` finding and excuses nothing, so the original finding shows again. An exception is valid up to and including its expiry date.
 - A pull request that adds an exception changes nothing else, so the owner approves it on its own. The `linked-issue` check fails one that mixes them. Removing an exception together with the fix is fine.
-- The legacy `.github/baseline-exceptions.txt` (`BL-NN: reason` per line) still works in baseline 2027.01. Each line is reported as `BL-00L` (report only) until it moves to the TOML file, and a line with an unknown or retired ID is a `BL-00` finding. When the same control is in both files, the TOML record is used.
+- The legacy `.github/baseline-exceptions.txt` (`BL-NN: reason` per line) still works in baseline 2027.01 until **31 March 2027**. Until then each line is reported as `BL-00L` (report only), and a line with an unknown or retired ID is a `BL-00` finding. From 31 March 2027 every legacy line is a `BL-00` finding that excuses nothing, so move them to the TOML file before then. When the same control is in both files, the TOML record is used.
 - The TOML file needs Python 3.11 or later. The Action sets that up for itself.
 
 ## JSON report
@@ -88,13 +91,32 @@ expires = 2027-06-30
 
 | Field | Meaning |
 | --- | --- |
-| `automated_result` | `pass` or `fail`, the same as the `result` output |
-| `conformance` | `not met` when a blocking finding exists; otherwise `automated checks only`, with the number of Review or Setting parts not run. The report never claims full conformance, because a script cannot confirm a Review or Setting control. |
-| `controls` | One entry per control in the selected tiers: `id`, `title`, `tier`, `methods` (`Auto`, `Review`, `Setting`), `result` per method (`PASS`, `FAIL`, `NOT RUN`, `N/A` or `APPROVED EXCEPTION`), `report_only` and `findings` |
+| `standard` | Where the rules came from: `repository`, `ref` (the commit or tag the Action ran at) and `ref_source` (`action ref`, `git checkout` or `unknown`). See [verify the pinned release](#verify-the-pinned-release). |
+| `automated_result` | `pass`, `fail` or `blocked`, the same as the `result` output |
+| `blocked` | Each check that could not run, with the reason. Empty when every check ran. |
+| `conformance` | `not known` when a check was blocked; `not met` when a blocking finding exists; otherwise `automated checks only`, with the number of Review or Setting parts not run. The report never claims full conformance, because a script cannot confirm a Review or Setting control. |
+| `controls` | One entry per control in the selected tiers: `id`, `title`, `tier`, `methods` (`Auto`, `Review`, `Setting`), `result` per method (`PASS`, `FAIL`, `BLOCKED`, `NOT RUN`, `N/A` or `APPROVED EXCEPTION`), `report_only` and `findings` |
 | `exceptions` | The valid exception records, with `source` naming the file each came from. Legacy entries have no owner, approval or expiry. |
 | `exception_findings` | `BL-00` and `BL-00L` findings about the exceptions themselves |
 
 New fields may be added within `baseline-report/1`. A removed or renamed field changes the schema version.
+
+### Blocked results
+
+`BLOCKED` means a check could not run, so its result is unknown. It never counts as a pass, and the run fails:
+
+- **A check cannot read its input**, for example a workflow file that is not UTF-8 text. That check's Auto controls are `BLOCKED` (the [traceability list](../baseline/traceability.md) names each control's checker), the other checks still run, and the exit code is 1.
+- **The run cannot start**: an unknown tier, a path that is not a Git repository or unreadable baseline data. The report has no controls, `automated_result` is `blocked`, and the exit code is 2.
+
+### Verify the pinned release
+
+The report's `standard.ref` is the commit the Action ran at. To check that it is the release you meant to adopt, resolve the release tag and compare:
+
+```sh
+git ls-remote https://github.com/marmigrace/engineering-standards 'refs/tags/baseline-*'
+```
+
+For an annotated tag, the `^{}` line is the commit. A `ref` that matches no tag is an untagged commit: allowed, but say why in the pull request that pins it. The `baseline.version` field says which list of controls the report used.
 
 ## What it checks
 

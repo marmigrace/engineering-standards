@@ -1,3 +1,4 @@
+import datetime
 import io
 import json
 import subprocess
@@ -6,6 +7,7 @@ import tempfile
 import tomllib
 import unittest
 from contextlib import redirect_stdout
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -73,7 +75,8 @@ class RunTests(unittest.TestCase):
             if actions:
                 env["GITHUB_ACTIONS"] = "true"
             stdout = io.StringIO()
-            with redirect_stdout(stdout):
+            # Legacy exception lines stop counting on a fixed date; these tests are about today's behaviour.
+            with redirect_stdout(stdout), mock.patch.object(report.check_baseline, "LEGACY_FAILS_FROM", datetime.date.max):
                 code = report.main(["--path", str(root), *args], env)
             text = summary.read_text(encoding="utf-8") if summary.exists() else ""
             values = dict(line.split("=", 1) for line in outputs.read_text().splitlines()) if outputs.exists() else {}
@@ -165,6 +168,56 @@ class RunTests(unittest.TestCase):
             self.assertEqual(report.main(["--path", directory], {}), 2)
         self.assertIn("not inside a Git repository", buffer.getvalue())
 
+    def test_unknown_tier_writes_a_blocked_report(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "report.json"
+            code, out_text, _, values = self.run_report(BAD, "--tiers", "mobile", "--json", str(out))
+            data = json.loads(out.read_text(encoding="utf-8"))
+        self.assertEqual(code, 2)
+        self.assertIn("BLOCKED", out_text)
+        self.assertEqual(values["result"], "blocked")
+        self.assertEqual(data["automated_result"], "blocked")
+        self.assertEqual(data["controls"], [])
+        self.assertIn("unknown tier", data["blocked"][0]["message"])
+
+    def test_unreadable_controls_file_is_blocked(self):
+        code, out, _, _ = self.run_report(BAD, "--controls", "/no/such/controls.toml")
+        self.assertEqual(code, 2)
+        self.assertIn("cannot read the baseline controls", out)
+
+    def test_a_check_that_cannot_run_blocks_its_controls(self):
+        files = {**BAD, ".github/workflows/ci.yml": "on: push\n"}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "repo"
+            make_repo(root, files)
+            (root / ".github/workflows/ci.yml").write_bytes(b"on: push\n\xff\xfe\n")
+            out = Path(directory) / "report.json"
+            with redirect_stdout(io.StringIO()):
+                code = report.main(["--path", str(root), "--json", str(out)], {})
+            data = json.loads(out.read_text(encoding="utf-8"))
+        self.assertEqual(code, 1)
+        self.assertEqual(data["automated_result"], "blocked")
+        by_id = {c["id"]: c for c in data["controls"]}
+        for control in ("BL-07", "BL-08", "BL-09"):
+            self.assertEqual(by_id[control]["result"]["Auto"], "BLOCKED")
+        self.assertEqual(by_id["BL-01"]["result"]["Auto"], "PASS")
+        self.assertIn("check_workflows", [b["check"] for b in data["blocked"]])
+
+    def test_report_names_the_standard_it_ran_from(self):
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "report.json"
+            with tempfile.TemporaryDirectory() as repo:
+                make_repo(Path(repo), BAD)
+                env = {"ACTION_REF": "a" * 40, "ACTION_REPOSITORY": "example/standards"}
+                with redirect_stdout(io.StringIO()):
+                    report.main(["--path", repo, "--no-fail", "--json", str(out)], env)
+            data = json.loads(out.read_text(encoding="utf-8"))
+        self.assertEqual(data["standard"], {"repository": "example/standards", "ref": "a" * 40,
+                                            "ref_source": "action ref"})
+        local = report.standard_source({})
+        self.assertEqual(local["repository"], report.PUBLIC_REPOSITORY)
+        self.assertIn(local["ref_source"], ("git checkout", "unknown"))
+
 
 class ActionMetadataTests(unittest.TestCase):
     def test_inputs_match_the_report_script(self):
@@ -174,6 +227,8 @@ class ActionMetadataTests(unittest.TestCase):
         for output in ("result", "findings", "exceptions", "tiers"):
             self.assertIn(f"steps.check.outputs.{output}", action)
         self.assertIn("scripts/baseline_report.py", action)
+        self.assertIn("ACTION_REF: ${{ github.action_ref }}", action)
+        self.assertIn("steps.check.outputs.result != 'pass'", action)
         self.assertNotIn("${{ inputs.", action.split("run: |", 1)[1].split("- name: Fail", 1)[0])
 
 

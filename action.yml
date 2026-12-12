@@ -34,7 +34,7 @@ inputs:
 
 outputs:
   result:
-    description: pass or fail
+    description: pass, fail or blocked
     value: ${{ steps.check.outputs.result }}
   findings:
     description: Number of findings
@@ -65,12 +65,14 @@ runs:
         INPUT_EXCEPTIONS: ${{ inputs.exceptions-file }}
         INPUT_PATH: ${{ inputs.path }}
         INPUT_JSON: ${{ inputs.report-json }}
+        ACTION_REF: ${{ github.action_ref }}  # recorded in the JSON report as the standard's ref
+        ACTION_REPOSITORY: ${{ github.action_repository }}
       run: |
         "$PYTHON" "$ACTION_PATH/scripts/baseline_report.py" --no-fail \
           --tiers "$INPUT_TIERS" --exceptions "$INPUT_EXCEPTIONS" --path "$INPUT_PATH" \
           ${INPUT_JSON:+--json "$INPUT_JSON"}
     - name: Fail on findings
-      if: inputs.fail-on-findings != 'false' && steps.check.outputs.result == 'fail'
+      if: inputs.fail-on-findings != 'false' && steps.check.outputs.result != 'pass'
       shell: bash
       env:
         FINDINGS: ${{ steps.check.outputs.findings }}

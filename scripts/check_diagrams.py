@@ -6,7 +6,12 @@
   marker <!-- mermaid-allowed: reason -->. New diagrams are Excalidraw or draw.io.
 - Excalidraw: every .excalidraw file is a scene; every name-light/-dark.excalidraw.svg
   has its partner and its name.excalidraw source beside it, and embeds the scene.
-- draw.io: every .drawio file is uncompressed XML, so the diff shows what changed.
+- draw.io: every .drawio file is XML, and every page (<diagram>) in it holds an
+  uncompressed <mxGraphModel>, so the diff shows what changed. Findings name the
+  file and the line of the page.
+
+This is a local check that each repository runs from its own check command; it is
+not a baseline control.
 
 See docs/architecture/diagrams-and-drawings.md.
 """
@@ -21,6 +26,7 @@ from pathlib import Path
 SKIP = {".git", "node_modules", ".venv", "venv", "site", "__pycache__"}
 FENCE = re.compile(r"^[ \t]{0,3}(```|~~~)[ \t]*mermaid\b", re.M)
 MARKER = "<!-- mermaid-allowed"
+DIAGRAM = re.compile(r"<diagram\b[^>]*?(?:/>|>(.*?)</diagram>)", re.S)
 EXPORT = re.compile(r"^(?P<base>.+)-(?P<mode>light|dark)\.excalidraw\.svg$")
 
 
@@ -60,9 +66,20 @@ def problems(root: Path) -> list[str]:
         if "payload-start" not in svg.read_text(encoding="utf-8", errors="replace"):
             found.append(f"{rel}: the scene is not embedded; export with Embed scene on")
     for drawio in files(root, "*.drawio"):
-        text = drawio.read_text(encoding="utf-8", errors="replace")
-        if "<mxfile" in text and "<diagram" in text and "<mxGraphModel" not in text:
-            found.append(f"{drawio.relative_to(root)}: compressed; save it uncompressed "
+        found.extend(drawio_problems(drawio.relative_to(root), drawio.read_text(encoding="utf-8", errors="replace")))
+    return found
+
+
+def drawio_problems(rel, text: str) -> list[str]:
+    """Each compressed page of a draw.io file, by the line its <diagram> starts on."""
+    if "<mxfile" not in text and "<mxGraphModel" not in text:
+        return [f"{rel}:1: not a draw.io file (no <mxfile> or <mxGraphModel>)"]
+    found = []
+    for page in DIAGRAM.finditer(text):
+        body = (page.group(1) or "").strip()
+        if body and not body.startswith("<"):
+            line = text.count("\n", 0, page.start()) + 1
+            found.append(f"{rel}:{line}: page is compressed; save it uncompressed "
                          f"(docs/architecture/drawio.md#files)")
     return found
 

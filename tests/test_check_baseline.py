@@ -1,8 +1,10 @@
 import datetime
+import io
 import importlib.util
 import subprocess
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "check_baseline.py"
@@ -11,6 +13,18 @@ baseline = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(baseline)
 
 SHA = "a" * 40
+# Legacy exception lines stop counting on a fixed date. Tests of today's behaviour must not
+# change on that date, so they run with the cut-off moved out of reach; the cut-off tests use it.
+LEGACY_FAILS_FROM = baseline.LEGACY_FAILS_FROM
+
+
+def setUpModule():
+    baseline.LEGACY_FAILS_FROM = datetime.date.max
+
+
+def tearDownModule():
+    baseline.LEGACY_FAILS_FROM = LEGACY_FAILS_FROM
+
 GOOD = {
     "README.md": (
         "# Demo\n\n**Status:** Active. Early development.\n\n## Quick start\n\nRun it.\n\n"
@@ -541,6 +555,62 @@ class ExceptionRecordTests(unittest.TestCase):
                     (root / name).write_text(text, encoding="utf-8")
             results, _ = baseline.findings(root, "ci/exceptions.toml", today=self.TODAY)
             self.assertEqual([r for r in results if r[0] != "BL-62"], [])
+
+    def test_optional_fields_are_kept(self):
+        text = record() + 'compensating_controls = ["BL-12 review of every change"]\nreview = 2027-03-31\n'
+        rules, exceptions, _ = self.run_checks({".github/baseline-exceptions.toml": text})
+        self.assertEqual(rules, [])
+        self.assertEqual(exceptions["BL-11"]["compensating_controls"], ["BL-12 review of every change"])
+        self.assertEqual(exceptions["BL-11"]["review"], "2027-03-31")
+        rules, exceptions, _ = self.run_checks({".github/baseline-exceptions.toml": record()})
+        self.assertEqual((exceptions["BL-11"]["compensating_controls"], exceptions["BL-11"]["review"]), ([], None))
+
+    def test_bad_optional_fields_excuse_nothing(self):
+        cases = {
+            "compensating not a list": 'compensating_controls = "BL-12"\n',
+            "empty compensating entry": 'compensating_controls = [" "]\n',
+            "review after expiry": "review = 2027-07-01\n",
+            "review not a date": 'review = "soon"\n',
+        }
+        for name, extra in cases.items():
+            with self.subTest(name):
+                rules, exceptions, results = self.run_checks({".github/baseline-exceptions.toml": record() + extra})
+                self.assertEqual(rules, ["BL-00", "BL-11"])
+                self.assertEqual(exceptions, {})
+
+    def test_legacy_lines_stop_counting_on_the_cut_off_date(self):
+        self.assertEqual(LEGACY_FAILS_FROM, datetime.date(2027, 3, 31))
+        files = {".github/baseline-exceptions.txt": "# comment\nBL-11: generated code only\n"}
+        baseline.LEGACY_FAILS_FROM = LEGACY_FAILS_FROM
+        try:
+            self.TODAY = LEGACY_FAILS_FROM - datetime.timedelta(days=1)
+            rules, exceptions, results = self.run_checks(files)
+            self.assertEqual((rules, list(exceptions)), (["BL-00L"], ["BL-11"]))
+            self.assertIn("2027-03-31", results[0][2])
+            self.TODAY = LEGACY_FAILS_FROM
+            rules, exceptions, results = self.run_checks(files)
+            self.assertEqual((rules, exceptions), (["BL-00", "BL-11"], {}))
+            self.assertIn("excuses nothing", next(r[2] for r in results if r[0] == "BL-00"))
+        finally:
+            baseline.LEGACY_FAILS_FROM = datetime.date.max
+
+
+class BlockedTests(unittest.TestCase):
+    def test_a_check_that_cannot_read_its_input_is_blocked(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            for name, text in GOOD.items():
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text(text, encoding="utf-8")
+            (root / ".github/workflows/ci.yml").write_bytes(b"name: ci\n\xff\xfe not text\n")
+            results, _ = baseline.findings(root)
+            blocked = [r for r in results if r[0] == baseline.BLOCKED]
+            self.assertIn("check_workflows", [r[1] for r in blocked])
+            self.assertIn("UnicodeDecodeError", blocked[0][2])
+            self.assertNotIn(baseline.BLOCKED, baseline.REPORT_ONLY)
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(baseline.main([str(root)]), 1)
 
 
 if __name__ == "__main__":

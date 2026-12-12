@@ -33,7 +33,7 @@ Use [Excalidraw](excalidraw.md) instead for README figures and other diagrams th
 
 ([draw.io file formats](https://www.drawio.com/docs/manual/editor/save-file-formats/), [export formats](https://www.drawio.com/docs/manual/export/export-diagram/))
 
-- Commit the `.drawio` file. Keep it uncompressed so a reviewer can see in the diff which labels and shapes changed. If the editor has compressed it, turn compression off (in the desktop app, **File > Properties**, untick **Compressed**) and save again.
+- Commit the `.drawio` file. Keep it uncompressed so a reviewer can see in the diff which labels and shapes changed. If the editor has compressed it, turn compression off (in the desktop app, **File > Properties**, untick **Compressed**) and save again. [`scripts/check_diagrams.py`](https://github.com/marmigrace/engineering-standards/blob/main/scripts/check_diagrams.py) reports each compressed page with its file and line. Copy it into a repository and call it from `scripts/check.py`: it is a local check, not a baseline control.
 - To show a figure in a README, save it as `architecture.drawio.svg` with **File > Export as > SVG** and **Include a copy of my diagram** ticked. GitHub shows the SVG, and anyone who opens it in VS Code or [app.diagrams.net](https://app.diagrams.net) can edit the original diagram.
 - A `.drawio.svg` or `.drawio.png` is handy because GitHub shows it as an image and the editor reopens it, but its diff is unreadable. When reviewers need to see the change, keep a `.drawio` source beside it.
 - Some tools strip the embedded diagram, and pasting into Office does too. Keep the source even when an export is editable.

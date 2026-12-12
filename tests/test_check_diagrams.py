@@ -48,7 +48,23 @@ class DiagramCheckTests(unittest.TestCase):
         found = problems(self.root)
         self.assertEqual(len(found), 2)
         self.assertTrue(found[0].startswith("a.excalidraw"))
-        self.assertTrue(found[1].startswith("b.drawio"))
+        self.assertTrue(found[1].startswith("b.drawio:1:"))
+
+    def test_each_compressed_page_is_reported_with_its_line(self):
+        mixed = ('<mxfile>\n  <diagram id="a" name="One">\n    <mxGraphModel><root/></mxGraphModel>\n  </diagram>\n'
+                 '  <diagram id="b" name="Two">7VhNb9sw</diagram>\n</mxfile>\n')
+        self.write("docs/mixed.drawio", mixed)
+        self.assertEqual(problems(self.root), ["docs/mixed.drawio:5: page is compressed; save it uncompressed "
+                                               "(docs/architecture/drawio.md#files)"])
+
+    def test_uncompressed_pages_and_bare_models_pass(self):
+        self.write("a.drawio", '<mxfile>\n<diagram id="a">\n<mxGraphModel/>\n</diagram>\n<diagram id="b"/>\n</mxfile>\n')
+        self.write("b.drawio", "<mxGraphModel><root/></mxGraphModel>\n")
+        self.assertEqual(problems(self.root), [])
+
+    def test_a_file_that_is_not_draw_io_is_reported(self):
+        self.write("x.drawio", "hello\n")
+        self.assertEqual([p.split(":")[0:2] for p in problems(self.root)], [["x.drawio", "1"]])
 
 
 if __name__ == "__main__":

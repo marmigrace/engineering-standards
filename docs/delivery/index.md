@@ -52,7 +52,7 @@ Start projects well, collaborate through issues and pull requests, check standar
 
     ---
 
-    Every pull request closes an open issue; intake and bundles.
+    Every pull request closes an open issue, with intake and bundles.
 
 -   :material-cog-play-outline: **[GitHub Actions workflows](github-actions.md)**
 
@@ -70,7 +70,7 @@ Start projects well, collaborate through issues and pull requests, check standar
 
     ---
 
-    Active, Maintained, Frozen and Archived; triage before reviving; archive or delete.
+    Active, Maintained, Frozen and Archived, triage before reviving, and archive or delete.
 
 -   :material-code-tags: **[Language and runtime profiles](language-profiles.md)**
 

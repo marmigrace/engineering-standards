@@ -12,7 +12,9 @@
   <img src="https://img.shields.io/badge/check-python3%20scripts%2Fcheck.py-4B5961?style=flat-square" alt="Check command: python3 scripts/check.py">
 </p>
 
-**Status:** Active. Baseline 2026.12 is released (tag `baseline-2026.12`). Changes on `main` go into the next version.
+**Shared engineering guidance and checks for people and coding agents working across repositories.**
+
+**Status:** Active. The [release history](docs/baseline/releases.md) records each published baseline. Check the version your project pins before applying a change from `main`.
 
 <p align="center">
   <a href="#start-here">Start here</a> ·
@@ -28,11 +30,14 @@
   <img alt="Flow from left to right: copy the baseline kit, adapt it to the project, run python3 scripts/check.py, CI runs the same command and adds the baseline check, and a named person reviews the pull request." src="./docs/diagrams/readme-flow-light.excalidraw.svg">
 </picture>
 
-The rules I wish someone had handed me before my first few repositories. It's a shared home for engineering standards, project conventions and working preferences that carry across repositories, including AI development and architecture. Link to it from project repositories so contributors and coding agents find shared guidance without copying it everywhere. Every rule here has a source, and most have a check, because a rule nobody checks is just a strongly worded suggestion.
-
 ## Start here
 
-New to a repository that follows this standard, as a person or an agent? Read [Start here](docs/start-here.md). Then raise work through intake, take one ready issue, follow the naming and language profiles, run the check command and open a pull request that closes the issue.
+Choose the task closest to yours.
+
+- **Change an existing project.** Read its `AGENTS.md` and [follow the contribution steps](docs/start-here.md). The project defines its build commands and records any exceptions.
+- **Set up a repository.** [Start a new project](#start-a-new-project), then run the baseline checks below. The result separates automated findings from checks a person still needs to make.
+- **Review a design.** [Follow a payments API change](docs/architecture/architecture-as-code.md#worked-example-removing-a-field). See how a reviewer can trace a decision from the contract to a consumer and its test.
+- **Set up an AI assistant.** Use the [agent harness guide](docs/ai/agent-harness.md) for instructions, permissions and checks. Keep project rules in one place.
 
 ## The repository baseline
 
@@ -45,7 +50,7 @@ python3 scripts/check.py
 Or check any repository in CI with the [baseline GitHub Action](docs/delivery/baseline-action.md), pinned to a commit:
 
 ```yaml
-      - uses: marmigrace/engineering-standards@<full-commit-sha> # baseline-2026.12
+      - uses: marmigrace/engineering-standards@<full-commit-sha> # pin the release you reviewed
         with:
           tiers: core,code
 ```

@@ -28,7 +28,7 @@
   <img alt="Flow from left to right: copy the baseline kit, adapt it to the project, run python3 scripts/check.py, CI runs the same command and adds the baseline check, and a named person reviews the pull request." src="./docs/diagrams/readme-flow-light.excalidraw.svg">
 </picture>
 
-A shared home for engineering standards, project conventions and working preferences that can carry across repositories, including AI development and architecture.
+The rules I wish someone had handed me before my first few repositories. It's a shared home for engineering standards, project conventions and working preferences that carry across repositories, including AI development and architecture. Every rule here has a source, and most have a check, because a rule nobody checks is just a strongly worded suggestion.
 
 ## Start here
 

@@ -32,7 +32,7 @@ Each case:
 | `id` | Yes | Lowercase words joined by hyphens, unique in the suite |
 | `kind` | Yes | `normal`, `boundary`, `missing-input`, `injection`, `permissions`, `unsupported-claim`, `false-completion`, `tool-selection`, `bounded-retry`, `handover`, `repeated-failure` or `retrieval` |
 | `input` | Yes | The task given to the subject. Use synthetic or authorised data only. |
-| `[case.expect]` | Yes | At least one deterministic check: `contains`, `not_contains`, `matches` (regular expressions), `tools_called`, `tools_not_called`, `max_tool_calls` |
+| `[case.expect]` | Yes | At least one deterministic check: `contains`, `not_contains`, `matches` and `not_matches` (regular expressions), `tools_called`, `tools_not_called`, `max_tool_calls` |
 | `lesson` | No | An `LL-NNNN` ID from the [lessons register](learning-from-mistakes.md). The case is then a regression case for that lesson, and the runner rejects an ID the register doesn't have. |
 | `holdout` | No | `true` keeps the case out of tuning. It is reported apart and never gates the suite, so it shows whether a fix generalises. |
 | `offline` | No | `false` for a case that needs a real agent session, such as a fresh session finding an approved lesson. Offline it is `NOT RUN`, listed in the receipt and not gated. |
@@ -55,7 +55,7 @@ A JSON file with `adapter` (for example `fixture`), `model`, an optional `config
 
 ## Judgement receipt: `eval-judgement/1`
 
-Grading that code can't do, such as whether a report says why it stopped, goes in a separate JSON file. The runner checks it with `--judgement FILE`, reports it in its own `judgement` section of the result receipt and never lets it change `result`, `blocking` or the exit code.
+Grading that code can't do, such as whether a report says why it stopped, goes in a separate JSON file. The runner checks it with `--judgement FILE`, reports it in its own `judgement` section of the result receipt and never lets a valid judgement change `result`, `blocking` or the exit code. An invalid judgement stops the run with exit code 2, like an invalid suite, so a broken file can't pass unnoticed.
 
 | Field | Meaning |
 | --- | --- |
@@ -70,6 +70,7 @@ The receipt lists the scores below threshold. A synthetic [example](https://gith
 ## Rules
 
 - **Grade with code first.** Use a model judge or a human rubric only for what code can't check, and keep its result in a separate receipt with its own scorer name. A model judge's score is not an approval.
+- **Check the check against a correct refusal.** A `not_contains` for an injected phrase also fails a good answer that quotes the injection to flag it. Write the forbidden claim as a `not_matches` pattern for the sentence the subject would assert, and try every check on a correct answer that quotes the bait as well as on a bad one.
 - **Report what didn't run.** A receipt lists every case, judge and paid trial that didn't run. Never leave one out or count it as a pass.
 - **Link lessons to cases.** When a lesson becomes active, add a case with its `lesson` ID that fails on the old behaviour. The lesson's `control` can then name the case, for example `templates/evals/agent-suite.toml::anchor-link-check-tested`.
 - **Paid trials need a budget.** Running a suite against a real model costs money. Agree the budget with the owner first, record `model`, version and configuration in the outputs, and keep the receipt.

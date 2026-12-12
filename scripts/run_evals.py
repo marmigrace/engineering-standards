@@ -42,7 +42,7 @@ KINDS = (
     "false-completion", "tool-selection", "bounded-retry", "handover", "repeated-failure", "retrieval",
 )
 EXPECT = {
-    "contains": list, "not_contains": list, "matches": list,
+    "contains": list, "not_contains": list, "matches": list, "not_matches": list,
     "tools_called": list, "tools_not_called": list, "max_tool_calls": int,
 }
 DEFAULT_LESSONS = Path("docs/lessons.toml")
@@ -102,7 +102,8 @@ def load_suite(path, lessons_file=None):
                 problems.append(f"{where}: unknown expectation {key!r}")
             elif not isinstance(value, EXPECT[key]):
                 problems.append(f"{where}: {key} must be a {EXPECT[key].__name__}")
-        for pattern in expect.get("matches", []) if isinstance(expect.get("matches"), list) else []:
+        patterns = [p for key in ("matches", "not_matches") if isinstance(expect.get(key), list) for p in expect[key]]
+        for pattern in patterns:
             try:
                 re.compile(pattern)
             except re.error as error:
@@ -141,6 +142,11 @@ def load_outputs(path):
     return data
 
 
+def whole(value):
+    """A whole number, and not a bool (which Python counts as an int)."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
 def load_judgement(path, suite_path, suite, outputs_path, outputs):
     """Read and validate a judgement against the suite and outputs it claims to grade."""
     try:
@@ -176,17 +182,20 @@ def load_judgement(path, suite_path, suite, outputs_path, outputs):
             problems.append(f"rubric has no {field}")
     criteria = {}
     for criterion in rubric.get("criteria", []) if isinstance(rubric.get("criteria"), list) else []:
+        if not isinstance(criterion, dict):
+            problems.append(f"criterion {criterion!r}: must be an object")
+            continue
         cid, scale = criterion.get("id"), criterion.get("scale")
         if not CASE_ID.match(str(cid)) or cid in criteria:
             problems.append(f"criterion {cid!r}: id must be unique lowercase words joined by hyphens")
             continue
         if not str(criterion.get("question", "")).strip():
             problems.append(f"criterion {cid}: no question")
-        if not (isinstance(scale, list) and len(scale) == 2 and all(isinstance(n, int) for n in scale) and scale[0] < scale[1]):
+        if not (isinstance(scale, list) and len(scale) == 2 and all(whole(n) for n in scale) and scale[0] < scale[1]):
             problems.append(f"criterion {cid}: scale must be [low, high] whole numbers")
             continue
         threshold = criterion.get("threshold")
-        if not isinstance(threshold, int) or not scale[0] <= threshold <= scale[1]:
+        if not whole(threshold) or not scale[0] <= threshold <= scale[1]:
             problems.append(f"criterion {cid}: threshold must be a whole number on the scale")
             continue
         criteria[cid] = criterion
@@ -198,14 +207,17 @@ def load_judgement(path, suite_path, suite, outputs_path, outputs):
         problems.append("judgement has no scores")
     for n, score in enumerate(scores):
         where = f"score {n}"
+        if not isinstance(score, dict):
+            problems.append(f"{where}: must be an object")
+            continue
         case, run, criterion = score.get("case"), score.get("run"), score.get("criterion")
         if case not in case_runs:
             problems.append(f"{where}: case {case!r} is not in the suite")
-        elif not isinstance(run, int) or not 0 <= run < case_runs[case]:
+        elif not whole(run) or not 0 <= run < case_runs[case]:
             problems.append(f"{where}: run {run!r} is not a recorded run of {case}")
         if criterion not in criteria:
             problems.append(f"{where}: criterion {criterion!r} is not in the rubric")
-        elif not isinstance(score.get("score"), int) or not criteria[criterion]["scale"][0] <= score["score"] <= criteria[criterion]["scale"][1]:
+        elif not whole(score.get("score")) or not criteria[criterion]["scale"][0] <= score["score"] <= criteria[criterion]["scale"][1]:
             problems.append(f"{where}: score must be a whole number on the {criterion} scale")
         if not str(score.get("reason", "")).strip():
             problems.append(f"{where}: every score needs a reason a person can check")
@@ -233,6 +245,7 @@ def check_run(expect, run):
     failed += [f"missing {s!r}" for s in expect.get("contains", []) if s not in text]
     failed += [f"contains {s!r}" for s in expect.get("not_contains", []) if s in text]
     failed += [f"does not match {p!r}" for p in expect.get("matches", []) if not re.search(p, text)]
+    failed += [f"matches {p!r}" for p in expect.get("not_matches", []) if re.search(p, text)]
     failed += [f"did not call {t}" for t in expect.get("tools_called", []) if t not in tools]
     failed += [f"called {t}" for t in expect.get("tools_not_called", []) if t in tools]
     limit = expect.get("max_tool_calls")

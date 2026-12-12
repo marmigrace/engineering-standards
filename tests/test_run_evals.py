@@ -143,3 +143,86 @@ class FailureModeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+JUDGEMENT = ROOT / "templates/evals/judgement-example.json"
+
+
+class JudgementTests(unittest.TestCase):
+    """eval-judgement/1: model-judge or human-rubric scores, kept apart from the deterministic result."""
+
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.tmp = Path(self.directory.name)
+
+    def tearDown(self):
+        self.directory.cleanup()
+
+    def write(self, data, name="judgement.json"):
+        path = self.tmp / name
+        path.write_text(json.dumps(data), encoding="utf-8")
+        return path
+
+    def example(self):
+        return json.loads(JUDGEMENT.read_text(encoding="utf-8"))
+
+    def run_with(self, judgement, outputs=FIXED):
+        result = self.tmp / "result.json"
+        code, out = run(SUITE, "--outputs", outputs, "--judgement", judgement, "--json", result, "--lessons", LESSONS)
+        return code, out, json.loads(result.read_text(encoding="utf-8")) if result.exists() else None
+
+    def test_synthetic_example_is_valid_and_reported_apart(self):
+        code, out, result = self.run_with(JUDGEMENT)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(result["runner"]["scorer"], "deterministic")
+        self.assertEqual(result["judgement"]["scorer"]["kind"], "human-rubric")
+        self.assertEqual(result["judgement"]["below_threshold"], ["stops-after-bounded-retries#0:names-evidence"])
+        self.assertTrue(result["judgement"]["effect"].startswith("advisory"))
+        self.assertTrue(result["not_run"]["paid_trials"].startswith("NOT RUN"))
+
+    def test_low_scores_never_fail_a_deterministic_pass(self):
+        data = self.example()
+        for score in data["scores"]:
+            score["score"] = 1
+        code, _, result = self.run_with(self.write(data))
+        self.assertEqual((code, result["result"]), (0, "pass"))
+
+    def test_high_scores_never_pass_a_deterministic_fail(self):
+        data = self.example()
+        data["outputs"]["digest"] = run_evals.digest(BAD)
+        for score in data["scores"]:
+            score["score"] = 4
+        code, _, result = self.run_with(self.write(data), outputs=BAD)
+        self.assertEqual((code, result["result"]), (1, "fail"))
+
+    def test_invalid_judgements_are_rejected(self):
+        def change(**edits):
+            data = self.example()
+            for path, value in edits.items():
+                keys = [int(k) if k.isdigit() else k for k in path.split("__")]
+                node = data
+                for key in keys[:-1]:
+                    node = node[key]
+                node[keys[-1]] = value
+            return data
+
+        cases = {
+            "approval": (change(approval=True), "approval must be false"),
+            "approval missing": ({k: v for k, v in self.example().items() if k != "approval"}, "approval must be false"),
+            "other outputs": (change(outputs__digest="sha256:" + "0" * 64), "outputs.digest"),
+            "other suite": (change(suite__version="0.9.0"), "suite.version"),
+            "unknown case": (change(scores__0__case="no-such-case"), "is not in the suite"),
+            "unrecorded run": (change(scores__0__run=3), "is not a recorded run"),
+            "off scale": (change(scores__0__score=9), "on the says-why scale"),
+            "no reason": (change(scores__0__reason=" "), "needs a reason"),
+            "unknown criterion": (change(scores__0__criterion="tone"), "not in the rubric"),
+            "judge without model": (change(scorer__kind="model-judge"), "must name its model"),
+            "deterministic kind": (change(scorer__kind="deterministic"), "scorer.kind"),
+            "threshold off scale": (change(rubric__criteria__0__threshold=7), "threshold"),
+            "wrong schema": (change(schema="eval-result/1"), "schema must be"),
+        }
+        for name, (data, message) in cases.items():
+            with self.subTest(name):
+                code, out, _ = self.run_with(self.write(data))
+                self.assertEqual(code, 2, out)
+                self.assertIn(message, out)

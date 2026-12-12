@@ -158,6 +158,37 @@ class BootstrapTests(unittest.TestCase):
         run(self.repo, "--apply")
         self.assertEqual(outside.read_text(), "secret\n")
 
+    def test_symlinked_parent_folder_is_never_followed(self):
+        outside = self.tmp / "outside"
+        outside.mkdir()
+        (self.repo / ".github").symlink_to(outside)
+        self.commit()
+        for extra in ((), ("--apply",)):
+            code, out = run(self.repo, *extra)
+            self.assertEqual(code, 2, out)
+            self.assertIn(".github is a symbolic link", out)
+        self.assertEqual(list(outside.iterdir()), [])
+
+    def test_symlinked_lock_file_is_refused(self):
+        target = self.tmp / "elsewhere.toml"
+        target.write_text("[files]\n")
+        (self.repo / ".github").mkdir()
+        (self.repo / bootstrap.LOCK).symlink_to(target)
+        self.commit()
+        code, out = run(self.repo, "--apply")
+        self.assertEqual(code, 2, out)
+        self.assertIn("must be a plain file", out)
+        self.assertEqual(target.read_text(), "[files]\n")
+        self.assertFalse((self.repo / "CLAUDE.md").exists())
+
+    def test_parent_that_is_a_file_is_refused_before_any_write(self):
+        (self.repo / ".github").write_text("not a folder\n")
+        self.commit()
+        code, out = run(self.repo, "--apply")
+        self.assertEqual(code, 2, out)
+        self.assertIn(".github is a file, not a folder", out)
+        self.assertFalse((self.repo / "CLAUDE.md").exists())
+
 
 class ManifestTests(unittest.TestCase):
     def write(self, text):
@@ -182,6 +213,8 @@ class ManifestTests(unittest.TestCase):
             "missing source": (self.good.replace("templates/repo/CLAUDE.md", "templates/repo/NOPE.md"), "source file does not exist"),
             "escaping target": (self.good.replace('target = "CLAUDE.md"', 'target = "../CLAUDE.md"'), "relative path inside"),
             "into .git": (self.good.replace('target = "CLAUDE.md"', 'target = ".git/hooks/pre-commit"'), "relative path inside"),
+            "dot": (self.good.replace('target = "CLAUDE.md"', 'target = "."'), "relative path inside"),
+            "into .GIT": (self.good.replace('target = "CLAUDE.md"', 'target = ".GIT/config"'), "relative path inside"),
             "absolute": (self.good.replace('target = "CLAUDE.md"', 'target = "/etc/passwd"'), "relative path inside"),
             "the lock": (self.good.replace('target = "CLAUDE.md"', f'target = "{bootstrap.LOCK}"'), "relative path inside"),
             "duplicate": (self.good.replace('target = "CLAUDE.md"', 'target = "AGENTS.md"'), "listed twice"),

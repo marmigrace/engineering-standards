@@ -49,8 +49,22 @@ def digest(data):
 def safe_target(target):
     """A relative path inside the repository, never into .git or upwards."""
     path = PurePosixPath(target)
-    return bool(target) and not path.is_absolute() and ".." not in path.parts and path.parts[0] != ".git" \
-        and "\\" not in target
+    return bool(target) and bool(path.parts) and path.parts != (".",) and not path.is_absolute() \
+        and ".." not in path.parts and path.parts[0].lower() != ".git" and "\\" not in target
+
+
+def blocked(target_dir, target):
+    """Why writing TARGET would leave the plain folders of TARGET_DIR, or None. Every part of the
+    path is checked with lstat: a symlink anywhere, or a parent that is a file, blocks the write."""
+    path = target_dir
+    parts = PurePosixPath(target).parts
+    for index, part in enumerate(parts):
+        path = path / part
+        if path.is_symlink():
+            return f"{path.relative_to(target_dir).as_posix()} is a symbolic link"
+        if index < len(parts) - 1 and path.exists() and not path.is_dir():
+            return f"{path.relative_to(target_dir).as_posix()} is a file, not a folder"
+    return None
 
 
 def load_manifest(path=MANIFEST, root=ROOT):
@@ -92,6 +106,9 @@ def load_manifest(path=MANIFEST, root=ROOT):
 
 def read_lock(target_dir):
     path = target_dir / LOCK
+    why = blocked(target_dir, LOCK)
+    if why:
+        raise Refused(f"{path}: {why}; the lock file must be a plain file in the repository")
     if not path.is_file():
         return {}
     try:
@@ -110,8 +127,9 @@ def plan(target_dir, manifest, include=(), root=ROOT):
             continue
         wanted = (root / entry["source"]).read_bytes()
         path = target_dir / target
-        if path.is_symlink() or (path.exists() and not path.is_file()):
-            items.append({"target": target, "status": "keep", "reason": "not a regular file", "data": wanted})
+        why = blocked(target_dir, target)
+        if why or (path.exists() and not path.is_file()):
+            items.append({"target": target, "status": "keep", "reason": why or "not a regular file", "data": wanted})
             continue
         if not path.exists():
             status, reason = "create", "missing"
@@ -139,6 +157,10 @@ def clean_git(target_dir):
 
 def apply(target_dir, manifest, items):
     lock = read_lock(target_dir)
+    for item in items:  # check every path again before the first write, so nothing is half applied
+        why = blocked(target_dir, item["target"]) if item["status"] in ("create", "update") else None
+        if why:
+            raise Refused(f"{item['target']}: {why}; nothing was written")
     for item in items:
         if item["status"] in ("create", "update"):
             path = target_dir / item["target"]

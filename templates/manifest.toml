@@ -1,0 +1,62 @@
+# Compatibility manifest for the repository template set (issue #65).
+# scripts/bootstrap.py reads it to propose and apply template files, and check.py validates it.
+# Bump `version` whenever a template file changes: patch for wording, minor for a new file,
+# major for a removed or renamed file or a change a consuming repository must act on.
+
+schema = "template-manifest/1"
+version = "2027.01.0"
+baseline = "2027.01"        # must equal docs/baseline/controls.toml `version`
+python = "3.11"             # oldest Python the checkers and bootstrap support
+upgrade = "Run bootstrap.py again: untouched files update, edited files are kept and shown with --diff. Roll back with git."
+
+[[file]]
+source = "templates/repo/.editorconfig"
+target = ".editorconfig"
+controls = ["BL-11"]
+
+[[file]]
+source = "templates/repo/.env.example"
+target = ".env.example"
+controls = ["BL-05"]
+
+[[file]]
+source = "templates/repo/.github/dependabot.yml"
+target = ".github/dependabot.yml"
+controls = ["BL-10"]
+
+[[file]]
+source = "templates/repo/.github/workflows/checks.yml"
+target = ".github/workflows/checks.yml"
+controls = ["BL-04", "BL-07", "BL-08", "BL-09", "BL-22", "BL-23"]
+
+[[file]]
+source = "templates/repo/AGENTS.md"
+target = "AGENTS.md"
+controls = ["BL-03"]
+
+[[file]]
+source = "templates/repo/CLAUDE.md"
+target = "CLAUDE.md"
+controls = ["BL-03"]
+
+[[file]]
+source = "templates/repo/.github/copilot-instructions.md"
+target = ".github/copilot-instructions.md"
+controls = ["BL-03"]
+
+[[file]]
+source = "templates/repo/claude-settings.json"
+target = ".claude/settings.json"
+controls = ["BL-44"]
+
+[[file]]
+source = "templates/repo/.github/CODEOWNERS"
+target = ".github/CODEOWNERS"
+controls = ["BL-13"]
+optional = true
+
+[[file]]
+source = "templates/repo/.pre-commit-config.yaml"
+target = ".pre-commit-config.yaml"
+controls = ["BL-06", "BL-22", "BL-23"]
+optional = true

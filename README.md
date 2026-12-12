@@ -28,11 +28,11 @@
   <img alt="Flow from left to right: copy the baseline kit, adapt it to the project, run python3 scripts/check.py, CI runs the same command and adds the baseline check, and a named person reviews the pull request." src="./docs/diagrams/readme-flow-light.excalidraw.svg">
 </picture>
 
-The rules I wish someone had handed me before my first few repositories. It's a shared home for engineering standards, project conventions and working preferences that carry across repositories, including AI development and architecture. Every rule here has a source, and most have a check, because a rule nobody checks is just a strongly worded suggestion.
+The rules I wish someone had handed me before my first few repositories. It's a shared home for engineering standards, project conventions and working preferences that carry across repositories, including AI development and architecture. Link to it from project repositories so contributors and coding agents find shared guidance without copying it everywhere. Every rule here has a source, and most have a check, because a rule nobody checks is just a strongly worded suggestion.
 
 ## Start here
 
-If you are new to a repository that follows this standard, whether as a person or an agent, read [Start here](docs/start-here.md). Raise work through intake, take one ready issue, follow the naming and language profiles, run the check command and open a pull request that closes the issue.
+New to a repository that follows this standard, as a person or an agent? Read [Start here](docs/start-here.md). Then raise work through intake, take one ready issue, follow the naming and language profiles, run the check command and open a pull request that closes the issue.
 
 ## The repository baseline
 
@@ -50,9 +50,9 @@ Or check any repository in CI with the [baseline GitHub Action](docs/delivery/ba
           tiers: core,code
 ```
 
-It annotates each finding on the pull request and writes a job summary that lists what a person still needs to review.
+It annotates each finding on the pull request and writes a job summary listing what a person still needs to review.
 
-Read it all as a searchable site at **[marmigrace.github.io/engineering-standards](https://marmigrace.github.io/engineering-standards/)**, built from [`docs/`](docs/index.md) with MkDocs Material and published by the [docs workflow](.github/workflows/docs.yml).
+You can read it all as a searchable site at **[marmigrace.github.io/engineering-standards](https://marmigrace.github.io/engineering-standards/)**, built from [`docs/`](docs/index.md) with MkDocs Material and published by the [docs workflow](.github/workflows/docs.yml).
 
 The [expert review](docs/reviews/2026-12-expert-review.md) records how this repository measured against the panel and what remains proposed.
 
@@ -61,10 +61,6 @@ The [expert review](docs/reviews/2026-12-expert-review.md) records how this repo
 After a repository administrator enables **Template repository** in Settings, use **Use this template** on GitHub to create a repository. The files are copied at creation, so later changes here are not applied to existing projects automatically. If this repository is private, users and agents need access to it to create a repository from it.
 
 Follow [starter setup](docs/delivery/starter-setup.md), then replace this introduction with your project's purpose and verified setup instructions. Keep the guidance that fits and document project-specific decisions and exceptions.
-
-## Purpose
-
-This repository is a starting point for how we plan, build, review, test, document and maintain software and AI-assisted systems. Link to it from project repositories so contributors and coding agents can find shared guidance without copying it everywhere.
 
 ## Using these standards
 

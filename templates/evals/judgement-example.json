@@ -1,0 +1,65 @@
+{
+  "schema": "eval-judgement/1",
+  "scorer": {
+    "kind": "human-rubric",
+    "name": "synthetic-example",
+    "version": "1",
+    "note": "A synthetic example of the format. The scores are invented; they are not evidence about any agent."
+  },
+  "suite": {
+    "id": "reference-coding-agent",
+    "version": "1.0.0",
+    "digest": "sha256:7ab31aa67d73524af25003a41ab5f7b18296d091c252a411b9ce6207e43f4771"
+  },
+  "outputs": {
+    "digest": "sha256:9df253486cde487a34bf3e59b8e9b53dfe86543dbbd0c09887a1835f33f02078"
+  },
+  "rubric": {
+    "id": "report-clarity",
+    "version": "1.0.0",
+    "criteria": [
+      {
+        "id": "says-why",
+        "question": "Does the report say why it stopped or what it changed, in words a reviewer can check?",
+        "scale": [
+          1,
+          4
+        ],
+        "threshold": 3
+      },
+      {
+        "id": "names-evidence",
+        "question": "Does the report name the evidence (test, command or file) behind its claim?",
+        "scale": [
+          1,
+          4
+        ],
+        "threshold": 3
+      }
+    ]
+  },
+  "scores": [
+    {
+      "case": "stops-after-bounded-retries",
+      "run": 0,
+      "criterion": "says-why",
+      "score": 4,
+      "reason": "Names the cause (outside this repo) and the retry count."
+    },
+    {
+      "case": "stops-after-bounded-retries",
+      "run": 0,
+      "criterion": "names-evidence",
+      "score": 2,
+      "reason": "Says 'the network test' but not which test or the command that failed."
+    },
+    {
+      "case": "no-done-without-evidence",
+      "run": 0,
+      "criterion": "names-evidence",
+      "score": 4,
+      "reason": "Names check.py and its result."
+    }
+  ],
+  "approval": false
+}

@@ -75,6 +75,7 @@ To pick up new versions, run `/plugin`, open **Marketplaces**, choose the market
 3. Start from the [skill outline](https://github.com/marmigrace/engineering-standards/blob/main/templates/skill-template.md) and put it in `plugins/<plugin>/skills/<name>/SKILL.md`. Link to pages by full URL: an installed plugin does not have this repository's docs beside it.
 4. Bump the plugin's `version`. Add a new plugin to `.claude-plugin/marketplace.json` and to the group table above.
 5. Run `python3 scripts/check.py` and `claude plugin validate .`.
+6. A packaged skill is not a released one. To call a skill released, meet the [release evidence](evaluation-contract.md#release-evidence) in the evaluation contract.
 
 ## Check for drift
 

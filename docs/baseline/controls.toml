@@ -6,7 +6,7 @@
 # status = "retired". `check` names one or more of Auto, Review and Setting.
 
 version = "2027.01"
-status = "Draft"
+status = "Released"
 
 [[tier]]
 id = "core"

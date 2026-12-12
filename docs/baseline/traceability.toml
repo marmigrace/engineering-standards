@@ -1,0 +1,177 @@
+# Traceability: each automated (Auto) baseline control, the checker that produces its
+# result, the tests that prove the checker fails and passes, and what the checker
+# cannot see. `python3 scripts/check_traceability.py` checks this file against
+# controls.toml, scripts/check_baseline.py and tests/, and builds traceability.md.
+#
+# checker: a function in scripts/check_baseline.py's CHECKS that yields the control.
+# fails:   tests (module.Class.method) that expect the control's finding; each names the ID.
+# passes:  tests that expect no finding for the control.
+# limits:  what an Auto pass does not prove.
+
+[[trace]]
+id = "BL-01"
+checker = "check_documents"
+fails = ["test_check_baseline.BaselineTests.test_missing_documents"]
+passes = ["test_check_baseline.BaselineTests.test_compliant_repository_passes"]
+limits = "Checks that a README file exists. Its content is a Review item; BL-59 checks its sections."
+
+[[trace]]
+id = "BL-02"
+checker = "check_documents"
+fails = ["test_check_baseline.BaselineTests.test_missing_documents"]
+passes = ["test_check_baseline.BaselineTests.test_compliant_repository_passes"]
+limits = "Checks that SECURITY.md exists in the root, .github/ or docs/. It does not test that the reporting route works."
+
+[[trace]]
+id = "BL-03"
+checker = "check_documents"
+fails = ["test_check_baseline.BaselineTests.test_missing_documents", "test_check_baseline.ReadmeAndStructureTests.test_agents_file_size_limit"]
+passes = ["test_check_baseline.BaselineTests.test_compliant_repository_passes"]
+limits = "Checks AGENTS.md exists and has at most 150 lines, and that CLAUDE.md and .github/copilot-instructions.md mention AGENTS.md. It does not read the commands or the do-not-touch list."
+
+[[trace]]
+id = "BL-04"
+checker = "check_documents"
+fails = ["test_check_baseline.BaselineTests.test_missing_documents"]
+passes = ["test_check_baseline.BaselineTests.test_compliant_repository_passes", "test_check_baseline.BaselineTests.test_stack_check_entry_points_satisfy_bl04"]
+limits = "Checks that a check entry point exists. It does not run it, or check that CI runs it."
+
+[[trace]]
+id = "BL-05"
+checker = "check_gitignore"
+fails = ["test_check_baseline.BaselineTests.test_gitignore_must_hide_env_but_not_example"]
+passes = ["test_check_baseline.BaselineTests.test_compliant_repository_passes"]
+limits = "Asks Git whether five sample paths are ignored and .env.example is not. Other secret file names are BL-06."
+
+[[trace]]
+id = "BL-06"
+checker = "check_secrets"
+fails = ["test_check_baseline.BaselineTests.test_secret_file_names", "test_check_baseline.BaselineTests.test_secret_patterns", "test_check_baseline.BaselineTests.test_modern_openai_keys_with_dashes_and_underscores"]
+passes = ["test_check_baseline.BaselineTests.test_env_example_is_allowed", "test_check_baseline.BaselineTests.test_placeholders_are_not_secrets"]
+limits = "A pattern scan of tracked files, not a full secret scanner. It skips files over 1 MB and files that are not UTF-8 text, and never reads Git history. Turn on GitHub secret scanning as well."
+
+[[trace]]
+id = "BL-07"
+checker = "check_workflows"
+fails = ["test_check_baseline.BaselineTests.test_workflow_needs_read_only_top_level_permissions"]
+passes = ["test_check_baseline.BaselineTests.test_job_level_write_is_allowed", "test_check_baseline.BaselineTests.test_comment_inside_permissions_block_does_not_end_it"]
+limits = "Reads the top-level permissions block line by line, not as parsed YAML. It does not judge job-level grants."
+
+[[trace]]
+id = "BL-08"
+checker = "check_workflows"
+fails = ["test_check_baseline.BaselineTests.test_actions_must_be_sha_pinned", "test_check_baseline.BaselineTests.test_action_metadata_must_pin_its_actions"]
+passes = ["test_check_baseline.BaselineTests.test_compliant_repository_passes"]
+limits = "Checks that each uses: names a 40-character SHA. It does not check that the SHA belongs to the named version or to the action's own repository."
+
+[[trace]]
+id = "BL-09"
+checker = "check_workflows"
+fails = ["test_check_baseline.BaselineTests.test_risky_triggers"]
+passes = ["test_check_baseline.BaselineTests.test_risky_trigger_in_comment_is_ignored"]
+limits = "Finds the trigger names outside comments. Whether a documented exception is safe is a Review item."
+
+[[trace]]
+id = "BL-10"
+checker = "check_config"
+fails = ["test_check_baseline.BaselineTests.test_dependency_updates", "test_check_baseline.BaselineTests.test_commented_out_actions_ecosystem_does_not_count"]
+passes = ["test_check_baseline.BaselineTests.test_compliant_repository_passes"]
+limits = "Checks that Dependabot covers github-actions, or that a Renovate file exists. Other ecosystems are a Review item, and Renovate's content is not read."
+
+[[trace]]
+id = "BL-11"
+checker = "check_config"
+fails = ["test_check_baseline.BaselineTests.test_editorconfig"]
+passes = ["test_check_baseline.BaselineTests.test_compliant_repository_passes"]
+limits = "Checks that .editorconfig sets root, end_of_line and insert_final_newline. It does not check indentation per file type."
+
+[[trace]]
+id = "BL-12"
+checker = "check_documents"
+fails = ["test_check_baseline.BaselineTests.test_missing_documents"]
+passes = ["test_check_baseline.BaselineTests.test_compliant_repository_passes"]
+limits = "Checks that a pull request template exists. It does not read whether it asks for validation evidence."
+
+[[trace]]
+id = "BL-17"
+checker = "check_data_files"
+fails = ["test_check_baseline.BaselineTests.test_captures_dumps_and_build_output", "test_check_baseline.BaselineTests.test_large_files"]
+passes = ["test_check_baseline.BaselineTests.test_compliant_repository_passes"]
+limits = "Matches file names and sizes over 10 MB. It does not look inside files for personal or sensitive data."
+
+[[trace]]
+id = "BL-18"
+checker = "check_alt_text"
+fails = ["test_check_baseline.BaselineTests.test_images_need_alt_text"]
+passes = ["test_check_baseline.BaselineTests.test_images_with_alt_text_or_in_code_pass"]
+limits = "Checks Markdown images and HTML img tags in Markdown only. SVG titles, Office files, contrast and alt text quality are Review items."
+
+[[trace]]
+id = "BL-19"
+checker = "check_readme"
+fails = ["test_check_baseline.ReadmeAndStructureTests.test_readme_needs_lifecycle_status_near_the_top"]
+passes = ["test_check_baseline.ReadmeAndStructureTests.test_lifecycle_status_forms_that_pass"]
+limits = "Checks a Status line near the top of the README. Whether the status is true, and the scheduled-workflow rule, are Review items."
+
+[[trace]]
+id = "BL-27"
+checker = "check_containers"
+fails = ["test_check_baseline.BaselineTests.test_container_base_images_and_user"]
+passes = ["test_check_baseline.BaselineTests.test_good_container_passes", "test_check_baseline.BaselineTests.test_user_inherited_from_an_earlier_stage"]
+limits = "Checks base image tags and the final stage's USER. Digests, image scans and SBOMs are Review items."
+
+[[trace]]
+id = "BL-35"
+checker = "check_iac"
+fails = ["test_check_baseline.BaselineTests.test_iac_state_and_plan_files", "test_check_baseline.BaselineTests.test_iac_git_sources_must_be_pinned"]
+passes = ["test_check_baseline.BaselineTests.test_iac_pinned_local_and_registry_sources_pass"]
+limits = "Matches state and plan file names, and Git module sources in .tf and .hcl files. Registry module versions are not checked."
+
+[[trace]]
+id = "BL-46"
+checker = "check_mcp_pins"
+fails = ["test_check_baseline.BaselineTests.test_mcp_servers_must_pin_packages"]
+passes = ["test_check_baseline.BaselineTests.test_pinned_and_remote_mcp_servers_pass"]
+limits = "Reads the four known MCP configuration file names. Remote servers, and whether a pinned package is trustworthy, are not checked."
+
+[[trace]]
+id = "BL-47"
+checker = "check_hidden_characters"
+fails = ["test_check_baseline.BaselineTests.test_hidden_characters_in_agent_instructions"]
+passes = ["test_check_baseline.BaselineTests.test_hidden_characters_elsewhere_or_leading_bom_pass"]
+limits = "Scans agent instruction files for invisible and bidirectional characters. It skips files that are not UTF-8 text and cannot judge visible prompt injection."
+
+[[trace]]
+id = "BL-48"
+checker = "check_skills"
+fails = ["test_check_baseline.BaselineTests.test_skill_metadata", "test_check_baseline.BaselineTests.test_skill_copies_must_match"]
+passes = ["test_check_baseline.BaselineTests.test_compliant_repository_passes"]
+limits = "Checks skill front matter and that copies match; check_marketplace also checks plugin manifests. Whether a skill works is an evaluation, not this check."
+
+[[trace]]
+id = "BL-59"
+checker = "check_readme"
+fails = ["test_check_baseline.ReadmeAndStructureTests.test_readme_needs_title_and_sections", "test_check_baseline.ReadmeAndStructureTests.test_long_readme_needs_a_table_of_contents"]
+passes = ["test_check_baseline.ReadmeAndStructureTests.test_html_title_and_heading_aliases_pass"]
+limits = "Checks the title, the three sections by heading and a contents list in long READMEs. Order and content are Review items."
+
+[[trace]]
+id = "BL-60"
+checker = "check_structure"
+fails = ["test_check_baseline.ReadmeAndStructureTests.test_document_in_two_formats"]
+passes = ["test_check_baseline.BaselineTests.test_compliant_repository_passes"]
+limits = "Finds a document kept in two text formats with the same name. The layout for the repository type is a Review item."
+
+[[trace]]
+id = "BL-62"
+checker = "check_workflow_conventions"
+fails = ["test_check_baseline.BaselineTests.test_workflow_conventions_are_reported_as_bl62"]
+passes = ["test_check_baseline.BaselineTests.test_compliant_repository_passes"]
+limits = "Report only. Runs the Auto rules of the GitHub Actions standard (GA-01 to GA-09) in scripts/check_workflows.py; see its own tests."
+
+[[trace]]
+id = "BL-63"
+checker = "check_lessons"
+fails = ["test_check_baseline.BaselineTests.test_lessons_register_is_reported_as_bl63"]
+passes = ["test_check_baseline.BaselineTests.test_compliant_repository_passes"]
+limits = "Report only. Runs only where docs/lessons.toml exists, through scripts/check_lessons.py."

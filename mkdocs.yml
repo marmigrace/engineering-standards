@@ -88,6 +88,7 @@ nav:
       - Expert panel: baseline/expert-panel.md
       - Review personas: baseline/personas.md
       - Releases: baseline/releases.md
+      - Traceability: baseline/traceability.md
       - Expert review, December 2026: reviews/2026-12-expert-review.md
   - AI:
       - ai/index.md

@@ -19,8 +19,15 @@ In GitHub Actions it also writes:
 
 With --json FILE it also writes a machine-readable report (schema
 baseline-report/1): one entry per control of the selected tiers with its
-methods and a result per method (PASS, FAIL, NOT RUN, N/A or APPROVED
-EXCEPTION), plus the exception records. See docs/delivery/baseline-action.md.
+methods and a result per method (PASS, FAIL, BLOCKED, NOT RUN, N/A or APPROVED
+EXCEPTION), the exception records, and the standard it ran from (repository, ref
+and baseline version) so a reader can check the pinned release.
+See docs/delivery/baseline-action.md.
+
+A check that cannot read its input is BLOCKED: its Auto controls (found through
+docs/baseline/traceability.toml) are BLOCKED, never PASS, and the run fails.
+An unknown tier or a path that is not a Git repository is BLOCKED as a whole:
+with --json the report says so, and the exit code is 2.
 
 Exit codes: 0 when there are no findings (or --no-fail), 1 when there are
 findings, 2 when the input is invalid. Needs Python 3.11+ (tomllib) and Git.
@@ -41,6 +48,8 @@ sys.path.insert(0, str(HERE))
 import check_baseline  # noqa: E402
 
 DEFAULT_CONTROLS = HERE.parent / "docs/baseline/controls.toml"
+TRACEABILITY = HERE.parent / "docs/baseline/traceability.toml"
+PUBLIC_REPOSITORY = "marmigrace/engineering-standards"
 DOCS_URL = "https://github.com/marmigrace/engineering-standards/blob/main/"
 RELATIVE_LINK = re.compile(r"\]\((?!https?://|#)([^)\s]+)\)")
 ALWAYS = "core"
@@ -53,7 +62,10 @@ class InputError(Exception):
 
 
 def load_controls(path):
-    data = tomllib.loads(Path(path).read_text(encoding="utf-8"))
+    try:
+        data = tomllib.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
+        raise InputError(f"cannot read the baseline controls {path}: {error}") from error
     controls = [c for c in data.get("control", []) if c.get("status") != "retired"]
     return data, data.get("tier", []), controls
 
@@ -73,8 +85,31 @@ def select_tiers(requested, tiers):
     return [t for t in known if t in chosen]
 
 
+def checker_of():
+    """{BL-NN: checker function name} from the traceability register, or {} without one."""
+    try:
+        data = tomllib.loads(TRACEABILITY.read_text(encoding="utf-8"))
+    except (OSError, tomllib.TOMLDecodeError):
+        return {}
+    return {e["id"]: e.get("checker", "") for e in data.get("trace", [])}
+
+
+def standard_source(env):
+    """Where this report's rules came from: repository, ref and how the ref was found."""
+    ref = env.get("ACTION_REF", "").strip()
+    how = "action ref" if ref else ""
+    if not ref:
+        head = check_baseline.git(HERE.parent, "rev-parse", "HEAD")
+        ref = head.stdout.strip() if head.returncode == 0 else ""
+        how = "git checkout" if ref else "unknown"
+    return {"repository": env.get("ACTION_REPOSITORY", "").strip() or PUBLIC_REPOSITORY,
+            "ref": ref or None, "ref_source": how}
+
+
 def annotation(rule, where, message):
     """A GitHub workflow command that marks the finding on its file and line."""
+    if rule == check_baseline.BLOCKED:
+        return f"::error title={rule} {escape(where, True)}::{escape(f'{rule} {message}', False)}"
     path, _, line = where.partition(":")
     props = f"file={escape(path, True)},title={rule}"
     if line.isdigit():
@@ -112,7 +147,10 @@ def summary(repo_name, data, tiers, controls, chosen, results, exceptions):
     tier_names = {t["id"]: t["name"] for t in tiers}
     blocking = [r for r in results if r[0] not in check_baseline.REPORT_ONLY]
     manual = manual_controls(controls, chosen, exceptions)
-    status = ("automated checks passed" if not results else f"found {len(blocking)} issue(s)" if blocking
+    blocked = [r for r in results if r[0] == check_baseline.BLOCKED]
+    status = ("automated checks passed" if not results
+              else f"{len(blocked)} check(s) BLOCKED and {len(blocking) - len(blocked)} issue(s)" if blocked
+              else f"found {len(blocking)} issue(s)" if blocking
               else f"automated checks passed, with {len(results)} report-only finding(s)")
     if not blocking and manual:
         status += f"; {len(manual)} Review or Setting item(s) need a person"
@@ -125,7 +163,8 @@ def summary(repo_name, data, tiers, controls, chosen, results, exceptions):
     if results:
         lines += ["| Control | Where | Finding |", "| --- | --- | --- |"]
         for rule, where, message in results:
-            title = by_id.get(rule, {}).get("title", "Exceptions file")
+            title = by_id.get(rule, {}).get("title", "Check could not run" if rule == check_baseline.BLOCKED
+                                            else "Exceptions file")
             note = " (report only)" if rule in check_baseline.REPORT_ONLY else ""
             lines.append(f"| {rule} {cell(title)}{note} | `{cell(where)}` | {cell(message)} |")
         lines.append("")
@@ -145,11 +184,13 @@ def summary(repo_name, data, tiers, controls, chosen, results, exceptions):
     return "\n".join(lines) + "\n"
 
 
-def json_report(repo_name, data, controls, chosen, results, exceptions):
+def json_report(repo_name, data, controls, chosen, results, exceptions, source=None):
     """A machine-readable report: one entry per control of the chosen tiers, a result per method."""
     found = {}
     for rule, where, message in results:
         found.setdefault(rule, []).append({"where": where, "message": message})
+    blocked_checks = {where for rule, where, _ in results if rule == check_baseline.BLOCKED}
+    checkers = checker_of() if blocked_checks else {}
     entries = []
     for c in controls:
         if c["tier"] not in chosen:
@@ -159,6 +200,9 @@ def json_report(repo_name, data, controls, chosen, results, exceptions):
         for method in methods(c):
             if excused:
                 result[method] = "APPROVED EXCEPTION"
+            elif method == "Auto" and (checkers.get(c["id"], "") in blocked_checks
+                                       or (blocked_checks and c["id"] not in checkers)):
+                result[method] = "BLOCKED"
             elif method == "Auto":
                 result[method] = "FAIL" if c["id"] in found else "PASS"
             else:
@@ -172,11 +216,13 @@ def json_report(repo_name, data, controls, chosen, results, exceptions):
     return {
         "schema": JSON_SCHEMA,
         "baseline": {"version": data.get("version", ""), "status": data.get("status", "")},
+        "standard": source or standard_source({}),
         "repository": repo_name,
         "date": datetime.date.today().isoformat(),
         "tiers": chosen,
-        "automated_result": "fail" if blocking else "pass",
-        "conformance": ("not met" if blocking else
+        "automated_result": "blocked" if blocked_checks else "fail" if blocking else "pass",
+        "blocked": [{"check": w, "message": m} for r, w, m in results if r == check_baseline.BLOCKED],
+        "conformance": ("not known: a check could not run" if blocked_checks else "not met" if blocking else
                         f"automated checks only; {not_run} Review or Setting part(s) not run" if not_run
                         else "automated checks only"),
         "controls": entries,
@@ -213,12 +259,13 @@ def run(args, env):
         with open(env["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
             handle.write(summary(repo_name, data, tiers, controls, chosen, results, exceptions))
     if args.json:
-        Path(args.json).write_text(json.dumps(json_report(repo_name, data, controls, chosen, results, exceptions),
-                                              indent=2) + "\n", encoding="utf-8")
+        report = json_report(repo_name, data, controls, chosen, results, exceptions, standard_source(env))
+        Path(args.json).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     blocking = [r for r in results if r[0] not in check_baseline.REPORT_ONLY]
+    blocked = any(r[0] == check_baseline.BLOCKED for r in results)
     if env.get("GITHUB_OUTPUT"):
         write_outputs(env["GITHUB_OUTPUT"], {
-            "result": "fail" if blocking else "pass",
+            "result": "blocked" if blocked else "fail" if blocking else "pass",
             "findings": len(blocking),
             "exceptions": ",".join(sorted(exceptions)),
             "tiers": ",".join(chosen),
@@ -241,12 +288,36 @@ def main(argv=None, env=None):
     parser.add_argument("--json", default="", help="also write a machine-readable report to this file")
     parser.add_argument("--no-fail", dest="fail", action="store_false", help="exit 0 even with findings")
     args = parser.parse_args(argv)
+    env = os.environ if env is None else env
     try:
-        return run(args, os.environ if env is None else env)
+        return run(args, env)
     except InputError as error:
-        print(f"::error title=Standards baseline::{escape(str(error), False)}"
-              if (os.environ if env is None else env).get("GITHUB_ACTIONS") == "true" else f"error: {error}")
+        print(f"::error title=Standards baseline::BLOCKED {escape(str(error), False)}"
+              if env.get("GITHUB_ACTIONS") == "true" else f"BLOCKED: {error}")
+        if args.json:
+            Path(args.json).write_text(json.dumps(blocked_report(str(error), args, env), indent=2) + "\n",
+                                       encoding="utf-8")
+        if env.get("GITHUB_OUTPUT"):
+            write_outputs(env["GITHUB_OUTPUT"], {"result": "blocked", "findings": 0, "exceptions": "", "tiers": ""})
         return 2
+
+
+def blocked_report(reason, args, env):
+    """The JSON report when the run could not start: nothing was checked, so nothing passed."""
+    return {
+        "schema": JSON_SCHEMA,
+        "baseline": {"version": "", "status": ""},
+        "standard": standard_source(env),
+        "repository": env.get("GITHUB_REPOSITORY") or Path(args.path).name,
+        "date": datetime.date.today().isoformat(),
+        "tiers": [],
+        "automated_result": "blocked",
+        "blocked": [{"check": "input", "message": reason}],
+        "conformance": "not known: the check could not run",
+        "controls": [],
+        "exceptions": [],
+        "exception_findings": [],
+    }
 
 
 if __name__ == "__main__":

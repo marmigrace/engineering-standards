@@ -12,7 +12,13 @@ added it) and expires (a date). An exception with a missing field, an unknown or
 retired ID, or a past expiry date is itself an error (BL-00) and excuses nothing.
 The legacy .github/baseline-exceptions.txt (or FILE, relative to the repository
 root), one "BL-NN: reason" per line, still works in baseline 2027.01 but each
-line is reported (BL-00L, report only) until it moves to the TOML file.
+line is reported (BL-00L, report only) until it moves to the TOML file. From
+LEGACY_FAILS_FROM (31 March 2027) a legacy line is a BL-00 error and excuses nothing.
+An exception may also give compensating_controls (a list of what else limits the
+risk) and review (the date of its next review, on or before expires).
+
+A check that cannot read its input (for example a file that is not UTF-8 text)
+is reported as BLOCKED, never as a pass, and fails the run.
 """
 
 import argparse
@@ -38,6 +44,10 @@ EXCEPTIONS_TOML = ".github/baseline-exceptions.toml"
 CONTROLS_FILE = Path(__file__).resolve().parents[1] / "docs/baseline/controls.toml"
 LEGACY_EXCEPTION = "BL-00L"
 EXCEPTION_FIELDS = ("id", "reason", "owner", "approved_in", "expires")
+OPTIONAL_EXCEPTION_FIELDS = ("compensating_controls", "review")
+# Proposed by the board review on 12 Dec 2026; the owner may move it (docs/baseline/releases.md).
+LEGACY_FAILS_FROM = datetime.date(2027, 3, 31)
+BLOCKED = "BLOCKED"
 PULL_REQUEST_URL = re.compile(r"^https://github\.com/[^/\s]+/[^/\s]+/pull/\d+$")
 # Controls whose findings are reported but do not fail the check yet.
 REPORT_ONLY = {"BL-62", "BL-63", LEGACY_EXCEPTION}
@@ -695,17 +705,33 @@ def load_toml_exceptions(root, name, statuses, today):
             problem = "expires must be a date such as 2027-06-30"
         elif not problem and expires < today:
             problem = f"{control} expired on {expires.isoformat()}; renew it in a new pull request or fix the finding"
+        compensating = record.get("compensating_controls", [])
+        review = as_date(record["review"]) if "review" in record else None
+        if not problem and (not isinstance(compensating, list)
+                            or not all(isinstance(c, str) and c.strip() for c in compensating)):
+            problem = "compensating_controls must be a list of non-empty strings"
+        elif not problem and "review" in record and (review is None or review > expires):
+            problem = "review must be a date on or before expires"
         if problem:
             errors.append(("BL-00", where, f"{problem}; this exception excuses nothing"))
             continue
         exceptions[control] = {"id": control, "reason": str(record["reason"]).strip(),
                                "owner": str(record["owner"]).strip(), "approved_in": record["approved_in"],
-                               "expires": expires.isoformat(), "source": name}
+                               "expires": expires.isoformat(), "source": name,
+                               "compensating_controls": [c.strip() for c in compensating],
+                               "review": review.isoformat() if review else None}
     return exceptions, errors
 
 
-def load_legacy_exceptions(root, name, statuses):
+def load_legacy_exceptions(root, name, statuses, today):
     exceptions, errors = {}, []
+    if today >= LEGACY_FAILS_FROM:
+        for number, line in enumerate((root / name).read_text(encoding="utf-8").splitlines(), 1):
+            if line.strip() and not line.strip().startswith("#"):
+                errors.append(("BL-00", f"{name}:{number}", f"legacy exception lines stopped counting on "
+                               f"{LEGACY_FAILS_FROM.isoformat()}; move it to {EXCEPTIONS_TOML} with an owner, "
+                               "approval and expiry. This exception excuses nothing"))
+        return exceptions, errors
     for number, line in enumerate((root / name).read_text(encoding="utf-8").splitlines(), 1):
         line = line.strip()
         if not line or line.startswith("#"):
@@ -720,9 +746,11 @@ def load_legacy_exceptions(root, name, statuses):
             errors.append(("BL-00", where, f"{problem}; this exception excuses nothing"))
             continue
         exceptions[match.group(1)] = {"id": match.group(1), "reason": match.group(2).strip(), "owner": None,
-                                      "approved_in": None, "expires": None, "source": name}
+                                      "approved_in": None, "expires": None, "source": name,
+                                      "compensating_controls": [], "review": None}
         errors.append((LEGACY_EXCEPTION, where, f"legacy exception without owner, approval or expiry; "
-                       f"move it to {EXCEPTIONS_TOML}"))
+                       f"move it to {EXCEPTIONS_TOML} before {LEGACY_FAILS_FROM.isoformat()}, "
+                       "when legacy lines stop counting"))
     return exceptions, errors
 
 
@@ -738,7 +766,7 @@ def load_exceptions(root, exceptions_file=EXCEPTIONS_FILE, today=None, controls_
         if name.endswith(".toml"):
             found, problems = load_toml_exceptions(root, name, statuses, today)
         else:
-            found, problems = load_legacy_exceptions(root, name, statuses)
+            found, problems = load_legacy_exceptions(root, name, statuses, today)
         for control, record in found.items():
             exceptions.setdefault(control, record)
         errors.extend(problems)
@@ -746,10 +774,17 @@ def load_exceptions(root, exceptions_file=EXCEPTIONS_FILE, today=None, controls_
 
 
 def findings(root, exceptions_file=EXCEPTIONS_FILE, today=None):
+    """Return (results, exceptions). A check that cannot read its input adds a BLOCKED result."""
     files = repo_files(root)
     exceptions, results = load_exceptions(root, exceptions_file, today)
     for check in CHECKS:
-        results.extend(f for f in check(root, files) if f[0] not in exceptions)
+        try:
+            found = list(check(root, files))
+        except (OSError, UnicodeDecodeError, ValueError) as error:
+            results.append((BLOCKED, check.__name__, f"could not run, so its controls are not passed: "
+                            f"{error.__class__.__name__}: {error}"))
+            continue
+        results.extend(f for f in found if f[0] not in exceptions)
     return results, exceptions
 
 

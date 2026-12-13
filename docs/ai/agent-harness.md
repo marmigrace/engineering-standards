@@ -66,6 +66,8 @@ Each voice must cite evidence or say it has none. A person decides and records t
 - Load only the skills a repository needs. Dozens of overlapping skills and agents compete for the same context and make routing less predictable. Remove or merge near-duplicates rather than adding another.
 - Compact or hand over at the end of a phase (research, plan, build, verify), not mid-task. Write the state to the repository's handover file first, so the next session starts from the record rather than a summary.
 
+For testing assistant and MCP discovery, permissions and local development recovery in a real workspace, see [Engineering workspace readiness](../delivery/starter-setup.md#engineering-workspace-readiness). A configuration check does not establish operational readiness.
+
 ## Sources
 
 - [affaan-m/ECC](https://github.com/affaan-m/ECC/tree/4adeee6732a12d1540f49a4d50a38ce8c97f9a53) at commit `4adeee6` (MIT): the verification-loop, eval-harness, mcp-dependency-review, security-scan and council skills and the agentic security guide. Ideas adapted; no code or text copied.

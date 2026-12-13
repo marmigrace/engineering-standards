@@ -52,6 +52,8 @@ grype sbom:sbom.json --only-fixed --fail-on critical
 - Use Docker Compose (`compose.yaml`) for local multi-service stacks, such as an app with PostgreSQL, and keep `.env` files out of Git ([BL-05](../baseline/index.md#bl-05-ignore-local-secrets)).
 - Codespaces on a personal plan include a monthly allowance of core hours and storage; check the current figures on GitHub's billing page. Set the Codespaces spending limit to zero, an idle timeout of 30 minutes or less, delete stopped codespaces you no longer need (they still use storage), and do not enable prebuilds on personal repositories (they consume storage and compute).
 
+For the full discovery, installation and evidence process, see [Engineering workspace readiness](../delivery/starter-setup.md#engineering-workspace-readiness). The plan owner sets compute and storage limits. Do not change organisation policies or billing settings from an installer.
+
 ## Sources
 
 Read on 2026-12-09.

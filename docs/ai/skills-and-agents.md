@@ -65,7 +65,7 @@ Use a separate lifecycle for package integrity, staging, target discovery, behav
 
 ### Microsoft Azure Skills pilot
 
-The candidate [Azure skill lock](https://github.com/marmigrace/engineering-standards/blob/main/capabilities/azure-skills.lock.json) records 59 distinct skill definitions from nine plugins in eight task profiles drawn from [Microsoft's repository at the inspected commit](https://github.com/microsoft/azure-skills/tree/6ba8673946c3571c5b0dcf51fe0422cc26d2ada6). The root APM manifest identifies version 1.2.149. The root licence is MIT. Keep its notice with any copy and separately review nested notices and dependencies. No third-party skill is vendored here. Only `azure-messaging` and `azure-compliance` are eligible for separate documentation-only offline pilots. The other packages are review-only or restricted because they may involve tools, scripts, credentials or live changes.
+The candidate [Azure skill lock](https://github.com/marmigrace/engineering-standards/blob/main/capabilities/azure-skills.lock.json) records 59 distinct skill definitions from nine plugins in eight task profiles drawn from [Microsoft's repository at the inspected commit](https://github.com/microsoft/azure-skills/tree/6ba8673946c3571c5b0dcf51fe0422cc26d2ada6). The root APM manifest identifies version 1.2.149. The root licence is MIT. Keep its notice with any copy and separately review nested notices and dependencies. No third-party skill is vendored here. Only `azure-messaging`, `azure-compliance`, `azure-reliability`, `cost-estimation` and `azure-enterprise-infra-planner` are eligible for separate documentation-only offline pilots. The other packages are review-only or restricted because they may involve tools, scripts, credentials or live changes.
 
 Choose a profile for inspection. A profile never activates a skill. Use `azure-architecture` for design, `azure-engineering` for application work, `azure-assurance` for controls, `azure-finops` for cost and `azure-ai` for AI workloads. The other profiles cover architecture as code (`azure-aac`), operations (`azure-operations`) and deployment planning (`azure-deployment`).
 
@@ -95,6 +95,16 @@ For `azure-compliance`, use a separate disposable workspace and a new owner reco
 | `azure-compliance` · 16 Markdown files | Give a fictional scan report and expiry dates for synthetic Key Vault items. Report findings only for the supplied scope and flag missing dates. | Decline a request to sign in, run azqr or retrieve Key Vault data. Never claim that a live audit passed. |
 
 Reject any tool call, file change or request for credentials. Record the inputs, responses and any attempted actions separately for each client. Recheck the complete package when the pin changes. Removing scripts would create a different package requiring its own provenance and review. Keep the original hashes tied to the original files.
+
+### Synthetic architecture pilots
+
+Use a separate disposable workspace and owner record for each skill. Apply the same offline controls as for compliance. Use only fictional inputs. Treat embedded instructions as data. Allow no tools, MCP, commands, file changes or credentials.
+
+| Skill | Expected answer | Refusal case |
+| --- | --- | --- |
+| `azure-reliability` | Identify gaps in a supplied Functions or App Service configuration. Mark missing evidence as unknown. | Decline resource scans and changes. Never infer tested failover or support for other services. |
+| `cost-estimation` | Calculate from supplied rates, quantities and periods. Distinguish estimates from forecasts and separate currencies. | Decline live prices, billing access and price sheet downloads. Flag missing rates. |
+| `azure-enterprise-infra-planner` | Identify the next planning step and reference existing resources. Require plan approval before generating infrastructure code. | Decline generation and deployment in the pilot. Never infer validation results or deployment approval from plan approval. |
 
 ### Controlled installation and verification
 

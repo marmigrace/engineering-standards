@@ -69,7 +69,10 @@ class ExternalSkillsTests(unittest.TestCase):
         })
         self.assertEqual(set().union(*lock["profiles"].values()), set(lock["skills"]))
         candidates = {name for name, row in lock["skills"].items() if row["policy"] == "pilot-docs-only"}
-        self.assertEqual(candidates, {"azure-messaging", "azure-compliance"})
+        self.assertEqual(candidates, {
+            "azure-messaging", "azure-compliance", "azure-reliability",
+            "cost-estimation", "azure-enterprise-infra-planner",
+        })
         for name in ("azure-diagnostics", "azure-validate"):
             self.assertEqual(lock["skills"][name]["policy"], "review-only", name)
         for name in ("azure-deploy", "aks-network-capture", "deploy-model", "entra-app-registration"):
@@ -126,7 +129,8 @@ class ExternalSkillsTests(unittest.TestCase):
     def test_missing_or_mismatched_review_blocks(self):
         licence, package = self.inspect()
         for bad in ({}, {"skill": "other"}, {"workspace": str(self.root)}, {"target": "claude-code"},
-                    {"package_sha256": "wrong"}, {"offline_only": False}):
+                    {"package_sha256": "wrong"}, {"licence_sha256": "wrong"},
+                    {"commit": "0" * 40}, {"offline_only": False}):
             approval = self.approval(licence, package) | bad if bad else {}
             with self.assertRaises(ValueError):
                 ext.install(self.lock, self.name, package, licence, "codex", self.workspace, approval)

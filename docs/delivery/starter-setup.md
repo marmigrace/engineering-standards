@@ -55,6 +55,8 @@ Keep shared project rules in AGENTS.md. Use small, verified adapters for Copilot
 
 Choose native capabilities before adding MCP servers. Inventory the publisher, version or reviewed remote endpoint, transport, scopes, exposed tools, data destination, trust decision and owner approval. Review workspace trust before starting local servers. A trusted workspace or a read-only tool annotation is not an access boundary. Pin executable packages and image digests; use scoped credentials and restrict egress and writes server-side. Verify a harmless read and an unauthorised operation denial in a synthetic test environment, not a live destructive action. Unavailable servers stay disabled. Use the existing BL-46 check for supported configuration files and review the remaining cases by hand.
 
+The [shared MCP catalogue](../ai/agent-harness.md#shared-mcp-catalogue) describes how to pin the public inventory, apply stricter project rules and verify each client. It does not enable servers.
+
 ### Starter kit acceptance
 
 A starter kit is accepted after a clean build from a pinned source, frozen dependency install, working application and health check, a critical user journey, automated positive and negative tests, secret and dependency checks, structured redacted logs and a repeatable local/mock demo. Record supported runtimes, component licences, source commit, dependencies, known limitations, start/stop/reset commands and recovery instructions. Use synthetic data and show simulated results as simulated. For imported assets, obtain source ownership, licence and target-environment approval first. A template alone is not a working solution.

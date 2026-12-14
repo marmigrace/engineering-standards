@@ -20,7 +20,7 @@
       "tree": "6a82cbd081dc48dd74d5f726e2c032f8092fa3e4",
       "skill_blob": "5bc6f5c5a894507b7f89d0d96edc57927780c690",
       "files": 41,
-      "policy": "review-only"
+      "policy": "pilot-docs-only"
     },
     "azure-validate": {
       "path": "skills/azure-validate",
@@ -41,7 +41,7 @@
       "tree": "c8a5908072ff561e648b8436ce0be5a6f3a30941",
       "skill_blob": "b692b5f1812e5b76332604e659eac0ed33b956b9",
       "files": 13,
-      "policy": "review-only"
+      "policy": "pilot-docs-only"
     },
     "azure-messaging": {
       "path": "skills/azure-messaging",
@@ -125,7 +125,7 @@
       "tree": "a21080854fecab8e15014121bcfd328bf4cbe5df",
       "skill_blob": "756ad958d176e212254dff123bfdbf2294fdf4d0",
       "files": 8,
-      "policy": "review-only"
+      "policy": "pilot-docs-only"
     },
     "aks-cost-optimization": {
       "path": ".github/plugins/aks-skills/skills/aks-cost-optimization",

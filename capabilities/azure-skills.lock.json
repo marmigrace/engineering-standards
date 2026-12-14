@@ -34,7 +34,7 @@
       "tree": "83ec452ff0bb131e41363be040ad22251d7bcb5a",
       "skill_blob": "5f133e417691b7b4bf91ae44cc046c4d667821f2",
       "files": 16,
-      "policy": "review-only"
+      "policy": "pilot-docs-only"
     },
     "azure-reliability": {
       "path": "skills/azure-reliability",

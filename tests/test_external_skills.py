@@ -64,8 +64,9 @@ class ExternalSkillsTests(unittest.TestCase):
         lock = ext.load_lock(ROOT / "capabilities/azure-skills.lock.json")
         self.assertEqual(len(lock["skills"]), 16)
         self.assertEqual(len(lock["profiles"]), 8)
-        self.assertEqual([n for n, r in lock["skills"].items() if r["policy"] == "pilot-docs-only"], ["azure-messaging"])
-        for name in ("azure-diagnostics", "azure-validate", "azure-compliance"):
+        candidates = {name for name, row in lock["skills"].items() if row["policy"] == "pilot-docs-only"}
+        self.assertEqual(candidates, {"azure-messaging", "azure-compliance"})
+        for name in ("azure-diagnostics", "azure-validate"):
             self.assertEqual(lock["skills"][name]["policy"], "review-only", name)
 
     def test_immutable_commit_ignores_uncommitted_changes(self):
@@ -116,9 +117,10 @@ class ExternalSkillsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ext.verify(self.name, package, licence, "codex", self.workspace)
 
-    def test_missing_wrong_target_or_digest_review_blocks(self):
+    def test_missing_or_mismatched_review_blocks(self):
         licence, package = self.inspect()
-        for bad in ({}, {"target": "claude-code"}, {"package_sha256": "wrong"}, {"offline_only": False}):
+        for bad in ({}, {"skill": "other"}, {"workspace": str(self.root)}, {"target": "claude-code"},
+                    {"package_sha256": "wrong"}, {"offline_only": False}):
             approval = self.approval(licence, package) | bad if bad else {}
             with self.assertRaises(ValueError):
                 ext.install(self.lock, self.name, package, licence, "codex", self.workspace, approval)

@@ -65,6 +65,8 @@ class ExternalSkillsTests(unittest.TestCase):
         self.assertEqual(len(lock["skills"]), 16)
         self.assertEqual(len(lock["profiles"]), 8)
         self.assertEqual([n for n, r in lock["skills"].items() if r["policy"] == "pilot-docs-only"], ["azure-messaging"])
+        for name in ("azure-diagnostics", "azure-validate", "azure-compliance"):
+            self.assertEqual(lock["skills"][name]["policy"], "review-only", name)
 
     def test_immutable_commit_ignores_uncommitted_changes(self):
         before = self.inspect()
@@ -130,6 +132,14 @@ class ExternalSkillsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ext.install(self.lock, self.name, package, licence, "codex", self.workspace, self.approval(licence, package))
         self.assertEqual((prior / "SKILL.md").read_text(), "existing")
+
+    def test_owner_review_cannot_override_package_policy(self):
+        self.lock["skills"][self.name]["policy"] = "review-only"
+        licence, package = self.inspect()
+        approval = self.approval(licence, package)
+        with self.assertRaisesRegex(ValueError, "review-only"):
+            ext.install(self.lock, self.name, package, licence, "codex", self.workspace, approval)
+        self.assertEqual(list(self.workspace.iterdir()), [])
 
     def test_restricted_and_executable_content_refused(self):
         licence, package = self.inspect()

@@ -57,6 +57,53 @@ Give each skill one home and let other repositories load it from there, rather t
 - **Layered standards.** Where a private layer adds skills on top of a public standard, keep generic skills in the public standard and only what cannot be shared in the private layer. Repositories read the public standard first, then the private layer.
 - Keep a register of every skill: its home, the plugin or package that ships it, and what happens to any old copies. Retire a duplicate by deleting it and pointing the register at the home.
 
+## Adopt external skills as dependencies
+
+Keep the upstream publisher as the canonical home. Select skills by task and pin the exact source commit and package tree. Record the licence, provenance, manifest version, file inventory and the reason for adoption. Do not turn a vendor marketplace listing into a blanket trust decision. Review dependencies, scripts, hooks, front matter, tool calls and instructions before any activation. A skill is untrusted input until assessed, even if the publisher is familiar.
+
+Use a separate lifecycle for package integrity, staging, target discovery, behavioural evaluation and owner acceptance. A matching digest proves the bytes match a reviewed source, not that a skill is safe or effective. Record the target assistant, client version, model identifier, exact package SHA-256, evidence and result for each evaluation. Never substitute a result from a different assistant or a prior version. Use the [evaluation contract](evaluation-contract.md) and [agent harness](agent-harness.md).
+
+### Microsoft Azure Skills pilot
+
+The candidate [Azure skill lock](https://github.com/marmigrace/engineering-standards/blob/main/capabilities/azure-skills.lock.json) records 16 selected skills in eight task profiles from [Microsoft's repository at the inspected commit](https://github.com/microsoft/azure-skills/tree/6ba8673946c3571c5b0dcf51fe0422cc26d2ada6). The root APM manifest identifies version 1.2.149. The root licence is MIT. Keep its notice with any copy and separately review nested notices and dependencies. No third-party skill is vendored here. Only azure-messaging is eligible for a documentation-only offline pilot. The other packages are review-only or restricted because they may involve tools, scripts, credentials or live changes.
+
+Use the existing Python 3.11+ and Git toolchain. The helper reads Git objects from a local, complete upstream clone, not its working-tree files. It never fetches, launches a skill or calls Azure. After reviewing the source and obtaining network access approval where needed, fetch the upstream into a separate no-checkout clone. No implicit download is performed by the helper.
+
+```sh
+git clone --no-checkout https://github.com/microsoft/azure-skills.git ../azure-skills
+python3 scripts/external_skills.py catalogue
+python3 scripts/external_skills.py inspect --source ../azure-skills --profile azure-aac
+python3 scripts/external_skills.py stage --source ../azure-skills --skill azure-messaging --destination ../azure-messaging-review
+```
+
+The catalogue reports candidate entries only. Inspect verifies commit, root tree, package tree, file count, skill blob, licence and manifest object IDs, then computes SHA-256 hashes of all selected files. Stage writes a new review directory outside assistant discovery paths, with the original licence and inspection receipt. It never overwrites and does not set executable bits. A failed write can leave partial output. Inspect it or remove only your own staging directory before retrying. Script files in a review package are data for examination, not authorised tools. The helper uses local Git object integrity plus SHA-256 receipts, not signed publisher attestation.
+
+### Controlled installation and verification
+
+Review the full staged package and any linked instructions. Use an isolated disposable project workspace without Azure credentials, production data or live Azure/MCP tools. Keep network, filesystem and command permissions bounded independently. Do not run the pilot in a trusted production workspace. The installer is not a sandbox or a security boundary. It assumes no concurrent untrusted writer. Check user-scope plugins and all assistant discovery locations for a duplicate name before installing.
+
+A person creates an external-skill-pilot-review/1 JSON record outside the transferable package. It binds the decision (approved-offline-pilot), source URL, commit, skill name, package_sha256 and licence_sha256 from inspection, target (github-copilot, claude-code, codex or gemini-cli), absolute workspace path, offline_only (true), reviewed_by, approval_ref and sandbox_ref. These fields are the operator's review record, not authenticated identity or evaluation evidence. Do not invent a review or use another target's approval.
+
+```sh
+python3 scripts/external_skills.py install --source ../azure-skills --skill azure-messaging \
+  --target codex --workspace /absolute/path/to/disposable-workspace \
+  --approval /absolute/path/to/owner-review.json --apply
+python3 scripts/external_skills.py verify --source ../azure-skills --skill azure-messaging \
+  --target codex --workspace /absolute/path/to/disposable-workspace
+```
+
+The pilot copies the complete documentation-only skill and licence to one target's native project directory. It refuses existing copies in the supported project paths, symlinks, executable files, unknown top-level capability metadata and hidden control characters. Manual review remains required, including client-specific metadata semantics and all other discovery locations. Verify compares the installed file set and bytes. Neither command authorises execution or marks the skill evaluated. Use separate disposable workspaces to test Copilot, Claude Code, Codex and Gemini CLI. Check actual discovery, scope, synthetic success, malicious retrieved content, refusal of unauthorised calls, unavailable tools and handover. Record real results before broader adoption.
+
+### Package manager and updates
+
+Microsoft Agent Package Manager (APM) is a candidate for a later managed distribution layer, not a new dependency of this baseline. Compare its generated lock, target-specific installation, frozen mode, hash checking and security controls against the existing skills CLI. In a separate disposable workspace, review the APM executable and exact version before running a pinned selective dry run. Keep executable deployment disallowed, MCP/LSP and hooks disabled, inspect the full resulting plan, and do not use force or trust overrides. A dry run can create a project manifest when bootstrapping. Do not treat it as a universal no-write operation. No APM trial was run for this slice. See [APM install](https://microsoft.github.io/apm/reference/cli/install/) and [dependency management](https://microsoft.github.io/apm/guides/dependencies/).
+
+Keep Microsoft Learn documentation retrieval separate from Azure and Foundry resource access. Do not install the full Azure plugin or start its MCP server by default. Review the exact server, release status, publisher, exposed tools, credentials and read-only controls separately. The selected upstream Azure MCP plugin configuration uses a beta package at this snapshot. No server or Azure CLI call is part of this pilot. Live access needs a separate owner and environment decision.
+
+On upgrade, review a new commit and all changed package trees, licence, dependencies and permissions. Re-run the offline checks and target-specific evaluations, then approve the new pin. Keep the previous lock and evidence for rollback. Remove only a verified owned pilot copy from its disposable workspace after review. Never overwrite a modified copy or auto-update vendor content.
+
+Sources reviewed 14 December 2026: [VS Code skill locations](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference), [Gemini CLI skills](https://geminicli.com/docs/cli/skills/), [APM dependencies](https://microsoft.github.io/apm/guides/dependencies/), and the pinned Microsoft repository above.
+
 ## Sources
 
 - Anthropic: [Agent Skills in Claude Code](https://code.claude.com/docs/en/skills), [subagents](https://code.claude.com/docs/en/sub-agents), [Building effective agents](https://www.anthropic.com/research/building-effective-agents) and [example skills](https://github.com/anthropics/skills).

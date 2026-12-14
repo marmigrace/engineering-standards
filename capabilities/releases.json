@@ -1,0 +1,36 @@
+{
+  "schema": "capability-releases/1",
+  "source": "https://github.com/marmigrace/engineering-standards",
+  "contracts": [
+    "external-skills-lock/1",
+    "external-skill-inspection/1",
+    "external-skill-pilot-review/1"
+  ],
+  "releases": {
+    "2026.12": {
+      "revision": "8bde2b50b270ca20aa5beac23d173f14fb35718a",
+      "files": {
+        "scripts/external_skills.py": "sha256:2f9bb66241bad68817a5369ad347c8cf4fd4c63ae6d287b4f64bb9f2f92dc3d5",
+        "capabilities/azure-skills.lock.json": "sha256:4482760c88528a28a092b16e1c0f030390f2922bd31e32489c58a65d0fbf79b7"
+      },
+      "pilots": [
+        "azure-compliance",
+        "azure-messaging"
+      ]
+    },
+    "2026.12.1": {
+      "revision": "d2b0321ab2241eda019cb455e712ba110d24d76e",
+      "files": {
+        "scripts/external_skills.py": "sha256:2f9bb66241bad68817a5369ad347c8cf4fd4c63ae6d287b4f64bb9f2f92dc3d5",
+        "capabilities/azure-skills.lock.json": "sha256:6d4093f940c62bfea99a4af8a73b5951cc07f106e3d8e32ce979fc36331c5df4"
+      },
+      "pilots": [
+        "azure-compliance",
+        "azure-enterprise-infra-planner",
+        "azure-messaging",
+        "azure-reliability",
+        "cost-estimation"
+      ]
+    }
+  }
+}

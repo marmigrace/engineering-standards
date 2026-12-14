@@ -2,7 +2,7 @@
 
 The one page to read before you change a repository that follows this standard, whether you are a person or an agent. Each repository's `AGENTS.md` has a short "Start here" block that points to this page, so the route lives in one place and does not go stale in each repository.
 
-Follow the steps in order.
+Follow the steps in order. Apply the [engineering discipline](delivery/development-workflow.md#engineering-discipline) to every task and delegated subtask, including work delivered without a skill.
 
 ## 1. Raise the work through intake
 

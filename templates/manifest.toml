@@ -4,7 +4,7 @@
 # major for a removed or renamed file or a change a consuming repository must act on.
 
 schema = "template-manifest/1"
-version = "2027.01.0"
+version = "2027.02.0"
 baseline = "2027.01"        # must equal docs/baseline/controls.toml `version`
 python = "3.11"             # oldest Python the checkers and bootstrap support
 upgrade = "Run bootstrap.py again: untouched files update, edited files are kept and shown with --diff. Roll back with git."
@@ -37,6 +37,11 @@ controls = ["BL-03"]
 [[file]]
 source = "templates/repo/CLAUDE.md"
 target = "CLAUDE.md"
+controls = ["BL-03"]
+
+[[file]]
+source = "templates/repo/GEMINI.md"
+target = "GEMINI.md"
 controls = ["BL-03"]
 
 [[file]]

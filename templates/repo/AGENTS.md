@@ -43,6 +43,17 @@ Add no new third-party dependency without approval. Keep this file under 150 lin
 - Ask before irreversible or outward-facing actions (deploys, deletes, force-pushes, messages).
 - Report what you ran and what failed. Never describe an unrun check as passing.
 
+<!-- delivery-discipline:1:start -->
+## Engineering discipline
+
+- Understand the problem before editing. Read the relevant implementation, requirements and tests; state material assumptions and resolve ambiguity that affects scope, safety or correctness.
+- Prefer the smallest complete solution. Reuse working components and conventions before adding abstractions, configuration or dependencies. Keep required safety, reliability and accessibility controls.
+- Keep changes within the approved issue. Trace changed paths to acceptance criteria, protect existing user and agent work, and report unrelated defects separately. Remove only unused items introduced by your own change.
+- Set verifiable outcomes before implementation. Reproduce defects where practical, test normal and failure paths, fix confirmed failures and record commands, results and the tested revision. Never count missing evidence as a pass.
+
+Give delegated agents the same rules, approved scope, write boundaries and success criteria. Review their output before relying on it. Scale planning and review to the risk; do not add ceremony to a trivial fix.
+<!-- delivery-discipline:1:end -->
+
 ## Checks
 
 Run `python3 scripts/check.py` before you finish. CI runs the same command.

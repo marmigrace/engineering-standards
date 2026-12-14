@@ -14,6 +14,10 @@ Closes #
 
 <!-- What you ran locally and the result, for example `python3 scripts/check.py`. Say what you did not run and why. -->
 
+## Engineering discipline
+
+<!-- Material assumptions and decisions; why the solution is proportionate and what it reuses; changed paths mapped to issue acceptance criteria; actual checks and tested revision (see Validation above). State unresolved gates and unrelated findings. Independent reviewer challenges these before owner acceptance. -->
+
 ## AI assistance
 
 <!-- "None", or which tool drafted what, for example "Claude Code drafted the checker and tests; I reviewed every line." -->

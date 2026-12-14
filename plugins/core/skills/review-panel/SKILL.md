@@ -29,6 +29,7 @@ Someone asks for a review of a pull request, a document, a design, a standard or
 3. Run each persona in a fresh context, read only, where your tool allows it. Otherwise review one persona at a time and finish each before starting the next.
 4. Merge the findings. Drop duplicates, keep the best-evidenced version and sort by severity.
 5. Check each Error-type finding yourself before you report it, and mark anything you could not confirm.
+6. For a delivery review, challenge the [engineering discipline](https://marmigrace.github.io/engineering-standards/delivery/development-workflow/#engineering-discipline) at the actual revision: unresolved assumptions, unnecessary complexity, out-of-scope changes and insufficient verification. Return confirmed defects to the implementation lead; do not edit their branch.
 
 ## Output
 

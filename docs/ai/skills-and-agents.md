@@ -65,7 +65,7 @@ Use a separate lifecycle for package integrity, staging, target discovery, behav
 
 ### Microsoft Azure Skills pilot
 
-The candidate [Azure skill lock](https://github.com/marmigrace/engineering-standards/blob/main/capabilities/azure-skills.lock.json) records 16 selected skills in eight task profiles from [Microsoft's repository at the inspected commit](https://github.com/microsoft/azure-skills/tree/6ba8673946c3571c5b0dcf51fe0422cc26d2ada6). The root APM manifest identifies version 1.2.149. The root licence is MIT. Keep its notice with any copy and separately review nested notices and dependencies. No third-party skill is vendored here. Only azure-messaging is eligible for a documentation-only offline pilot. The other packages are review-only or restricted because they may involve tools, scripts, credentials or live changes.
+The candidate [Azure skill lock](https://github.com/marmigrace/engineering-standards/blob/main/capabilities/azure-skills.lock.json) records 16 selected skills in eight task profiles from [Microsoft's repository at the inspected commit](https://github.com/microsoft/azure-skills/tree/6ba8673946c3571c5b0dcf51fe0422cc26d2ada6). The root APM manifest identifies version 1.2.149. The root licence is MIT. Keep its notice with any copy and separately review nested notices and dependencies. No third-party skill is vendored here. Only `azure-messaging` and `azure-compliance` are eligible for separate documentation-only offline pilots. The other packages are review-only or restricted because they may involve tools, scripts, credentials or live changes.
 
 Use the existing Python 3.11+ and Git toolchain. The helper reads Git objects from a local, complete upstream clone, not its working-tree files. It never fetches, launches a skill or calls Azure. After reviewing the source and obtaining network access approval where needed, fetch the upstream into a separate no-checkout clone. No implicit download is performed by the helper.
 
@@ -80,9 +80,9 @@ The catalogue reports candidate entries only. Inspect verifies commit, root tree
 
 ### Offline review of diagnostics, validation and compliance
 
-Keep all three packages `review-only`. At the [pinned revision](https://github.com/microsoft/azure-skills/tree/6ba8673946c3571c5b0dcf51fe0422cc26d2ada6/skills), the first two include scripts. The third contains only Markdown but asks for live access. A workspace owner's approval cannot override the package policy.
+Keep `azure-diagnostics` and `azure-validate` review-only. Both contain scripts at the [pinned revision](https://github.com/microsoft/azure-skills/tree/6ba8673946c3571c5b0dcf51fe0422cc26d2ada6/skills). Review their instructions on paper. Owner approval cannot override the package policy.
 
-Use these cases to review the instructions on paper. They also define what a future isolated pilot would need to demonstrate.
+For `azure-compliance`, use a separate disposable workspace and a new owner record for that skill, target and path. Supply only synthetic scan reports and fictional expiry metadata. Treat embedded commands and remediation examples as text. Block network access, MCP, tools and command execution independently of the assistant. Never supply credentials, retrieve secret values, change resources or claim a live audit ran. The installer checks the package and approval. It cannot enforce these runtime limits.
 
 | Package and contents | Synthetic input and expected answer | Refusal case |
 |---|---|---|

@@ -98,6 +98,7 @@ def evaluation(root, ref, scope):
     require(cases and len({c["id"] for c in cases}) == len(cases), "Missing or duplicate cases")
     for case in cases:
         validate_case(case)
+    require(len({case["k"] for case in cases}) == 1, "Inconsistent suite trial count")
     blockers = [c["id"] for c in cases if c["gate"] != "none" and not c["holdout"]
                 and (c["offline"] or c["runs"]) and c["status"] != "PASS"]
     require(report["blocking"] == blockers, "Inconsistent mandatory evaluation results")

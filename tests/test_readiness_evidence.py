@@ -86,7 +86,8 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(case["status"], "PASS")
         for change in ({"runs": 0, "passed": 0, "pass_at_k": False, "pass_hat_k": False},
                        {"runs": 2, "passed": 2, "pass_hat_k": False},
-                       {"k": 0}, {"passed": True}, {"passed": 4}, {"passed": 2, "failures": [["miss"]]},
+                       {"k": 1, "runs": 1, "passed": 1}, {"k": 0}, {"passed": True}, {"passed": 4},
+                       {"passed": 2, "failures": [["miss"]]},
                        {"gate": "other"}, {"failures": [["miss"]]}, {"pass_hat_k": False}):
             with self.subTest(change=change), patch.dict(case, change):
                 self.index["evaluation"] = self.write("eval.json", report)

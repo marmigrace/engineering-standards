@@ -1,0 +1,121 @@
+"""Synthetic handovers exercise consistency only. No approvals or live checks."""
+import json
+import sys
+import tempfile
+import unittest
+from datetime import date, timedelta
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import readiness_evidence as evidence
+import workspace_doctor
+
+
+class ReadinessTests(unittest.TestCase):
+    def write(self, name, data):
+        path = self.root / name
+        path.write_text(json.dumps(data), encoding="utf-8")
+        return {"path": name, "digest": evidence.sha(path.read_bytes())}
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.path = self.root / "index.json"
+        self.subject = {"name": "azure-skills", "revision": "a" * 40, "digest": "sha256:" + "b" * 64}
+        scope = dict(subject=self.subject, target="codex", environment="test", client="1.0", date=date.today().isoformat())
+        with patch.object(workspace_doctor.shutil, "which", return_value="/example"):
+            self.inventory = workspace_doctor.collect(self.root, min_free_gib=0)
+        self.observed = dict(scope, schema="core-observations/1", checks={
+            key: dict(result="PASS", method="manual", detail="Synthetic observation for " + key)
+            for key in workspace_doctor.MANUAL["core"]})
+        self.owner = dict(scope, schema="core-decision/1", decision="approved", approval_ref="synthetic-example")
+        self.index = dict(scope, schema="core-evidence/1")
+        self.bind()
+
+    def bind(self):
+        self.observed["inventory"] = self.write("inventory.json", self.inventory)
+        self.owner["observations"] = self.write("observed.json", self.observed)
+        self.index["decision"] = self.write("decision.json", self.owner)
+
+    def assess(self):
+        self.write(self.path.name, self.index)
+        return evidence.assess(self.path, self.subject)
+
+    def test_core_only_with_optional_results(self):
+        result = self.assess()
+        self.assertTrue(result["ready"], result)
+        self.assertEqual(result["checks"][-1]["result"], "NOT RUN")
+        self.index["evaluation"] = {"result": "N/A", "reason": "No assistant in scope"}
+        self.assertEqual(self.assess()["checks"][-1]["result"], "N/A")
+        self.index["evaluation"] = self.write("eval.json", dict(
+            schema="eval-result/1", date=self.index["date"], result="fail", suite={"subject": "skill:demo"},
+            outputs={"config": {"target": "codex", "client_version": "1.0"}}))
+        result = self.assess()
+        self.assertTrue(result["ready"])
+        self.assertEqual(result["checks"][-1]["result"], "FAIL")
+        self.index["target"] = "other"
+        self.assertFalse(self.assess()["ready"])
+
+    def test_missing_stale_or_relabelled(self):
+        self.assertFalse(evidence.assess(self.path, self.subject)["ready"])
+        for key, value in (("decision", None), ("subject", dict(self.subject, revision="c" * 40)),
+                           ("client", ""), ("environment", "other"), ("ready", True)):
+            with self.subTest(key=key), patch.dict(self.index, {key: value}):
+                self.assertFalse(self.assess()["ready"])
+        for delta in (-1, 1):
+            for record in (self.index, self.owner, self.observed):
+                record["date"] = (date.today() + timedelta(days=delta)).isoformat()
+            self.bind()
+            self.assertFalse(self.assess()["ready"])
+
+    def test_manual_evidence_and_owner_are_separate(self):
+        checks = self.observed["checks"]
+        for status in ("NOT RUN", "BLOCKED", "N/A", "FAIL"):
+            with self.subTest(status=status), patch.dict(checks["rebuild-recovery"], result=status):
+                self.bind()
+                self.assertFalse(self.assess()["ready"])
+        for change in ({"approval_ref": " "}, {"decision": "pending"}, {"environment": "other"}):
+            with patch.dict(self.owner, change):
+                self.bind()
+                self.assertFalse(self.assess()["ready"])
+        gate = checks.pop("approved-installation")
+        self.bind()
+        self.assertFalse(self.assess()["ready"])
+        checks["approved-installation"] = gate
+        checks["unknown"] = gate
+        self.bind()
+        self.assertFalse(self.assess()["ready"])
+
+    def test_do_not_trust_inventory_summary(self):
+        for change in ({"status": "FAIL"}, {"required": False}, {"id": "unknown"}, {"manual": True}):
+            with patch.dict(self.inventory["checks"][0], change):
+                self.bind()
+                self.assertFalse(self.assess()["ready"])
+
+    def test_invalid_evidence_cannot_supply_new_requirements_or_override_results(self):
+        for record, change in ((self.owner, {"required": False}), (self.observed, {"ready": True}),
+                               (self.observed["checks"]["rebuild-recovery"], {"method": ""}),
+                               (self.observed["checks"]["repository-authentication"], {"required": False})):
+            with patch.dict(record, change):
+                self.bind()
+                self.assertFalse(self.assess()["ready"])
+        self.bind()
+        self.index["evaluation"] = {"result": "NOT RUN", "reason": ""}
+        self.assertFalse(self.assess()["ready"])
+        del self.index["evaluation"]
+        self.assertTrue(self.assess()["ready"])
+        self.path.write_text('{"schema":"x",' + json.dumps(self.index)[1:], encoding="utf-8")
+        self.assertFalse(evidence.assess(self.path, self.subject)["ready"])
+
+    def test_artifacts_are_bound_and_local(self):
+        for file in ("decision.json", "inventory.json", "observed.json"):
+            path = self.root / file
+            path.write_bytes(path.read_bytes() + b" ")
+            self.assertFalse(self.assess()["ready"])
+            self.bind()
+        (self.root / "link").symlink_to(self.root / "decision.json")
+        for name in ("link", "../decision.json", str(self.root / "decision.json"), "missing"):
+            self.index["decision"]["path"] = name
+            self.assertFalse(self.assess()["ready"])

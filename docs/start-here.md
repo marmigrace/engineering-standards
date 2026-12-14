@@ -27,6 +27,7 @@ Work from the board, one issue at a time.
 
 ## 3. Follow the naming and coding profile
 
+- For optional external skills, [verify the selected capability release](ai/skills-and-agents.md#verify-a-capability-release) separately from your baseline.
 - Names: [naming and versioning](delivery/naming-and-versioning.md) covers files, documents, code identifiers per language, branches, commits and releases. Azure resources follow [Azure naming and tagging](cloud/azure-naming-and-tagging.md).
 - Code: use the profile for each language in the repository: Python in [starter setup](delivery/starter-setup.md), and TypeScript, JavaScript, Java, C++, Bash, PowerShell and KQL in [language and runtime profiles](delivery/language-profiles.md).
 - Infrastructure: Terraform and Terragrunt follow the [Terraform and Terragrunt code standard](cloud/terraform-terragrunt-standard.md).

@@ -63,6 +63,48 @@ Keep the upstream publisher as the canonical home. Select skills by task and pin
 
 Use a separate lifecycle for package integrity, staging, target discovery, behavioural evaluation and owner acceptance. A matching digest proves the bytes match a reviewed source, not that a skill is safe or effective. Record the target assistant, client version, model identifier, exact package SHA-256, evidence and result for each evaluation. Never substitute a result from a different assistant or a prior version. Use the [evaluation contract](evaluation-contract.md) and [agent harness](agent-harness.md).
 
+### Verify a capability release
+
+Use a trusted checkout of the verifier and its [release manifest](https://github.com/marmigrace/engineering-standards/blob/main/capabilities/releases.json). Review that pair together and pin its commit in your handover. The manifest names earlier payload commits to avoid a self-reference. Release IDs are selectors in this manifest, independent of baseline tags. No tag, install or automatic upgrade is implied.
+
+| Selector | Payload | Documentation pilot candidates |
+| --- | --- | --- |
+| `2026.12` | [8bde2b5](https://github.com/marmigrace/engineering-standards/commit/8bde2b50b270ca20aa5beac23d173f14fb35718a) | Messaging and compliance |
+| `2026.12.1` | [d2b0321](https://github.com/marmigrace/engineering-standards/commit/d2b0321ab2241eda019cb455e712ba110d24d76e) | Also reliability, cost estimation and infrastructure planning |
+
+Both payloads have the same tool, 59 definitions and upstream source. Their lock digests differ because the later release changes three policies. Select the consumer's reviewed revision and digest. A different policy requires a separate review.
+
+Run from the verifier checkout. Replace `.` with a local standards repository containing the selected Git objects if needed.
+
+```sh
+python3 scripts/capability_release.py --source . --release 2026.12
+python3 scripts/capability_release.py --source . --release 2026.12.1
+python3 scripts/capability_release.py --source . --release 2026.12 --evidence /path/to/index.json
+```
+
+The first two commands check the committed tool and lock bytes. They ignore working files and never fetch. Compare `source_head` (current checkout), `revision` (selected commit) and both file digests in the JSON receipt. Inventory PASS leaves `ready` false. To read the exact lock, use `git show 8bde2b50b270ca20aa5beac23d173f14fb35718a:capabilities/azure-skills.lock.json` in the source repository for the earlier selector. Verify its SHA-256 against the reviewed record before consumption.
+
+A missing object or mismatch returns BLOCKED and a nonzero exit. Supply the correct local history or restore the last reviewed selection and rerun its check. Do not substitute HEAD or update the recorded hash to silence a mismatch. The final command also requires core workspace evidence. A consumer still has to test its own integration separately.
+
+### Core workspace evidence
+
+Only a verified release supplies the subject. Readiness here covers the core workspace profile for one named environment, target and client on the checker's local date. It grants no skill, model, release or deployment rights. It cannot authenticate execution or the owner's identity. Review the evidence and the owner reference independently.
+
+Use four adjacent UTF-8 JSON files in a trusted, stable directory. A reference is an object with a plain file name in `path` and `digest` equal to `sha256:` followed by the lower-case SHA-256 of the exact file bytes. Do not use symlinks. The three handover records share five fields.
+
+- `subject` is the selected release's exact object with `name`, `revision` and `digest`.
+- `target`, `client` (version) and `environment` identify the tested setup. Use non-empty strings.
+- `date` is today's local date in YYYY-MM-DD format. Retake observations on a different day.
+
+Build the chain from the inventory outwards. Each record uses its own `schema`.
+
+1. Save `python3 scripts/workspace_doctor.py PATH --inventory-only --json` as the inventory (`workspace-doctor/1`). The automatic core checks must pass. Its manual rows remain NOT RUN.
+2. In `core-observations/1`, add `inventory` (reference) and `checks` (object). The exact keys are `repository-authentication`, `approved-installation` and `rebuild-recovery`. Each value contains only `method`, `detail` (sanitised observation and limitations), and `result` (PASS, FAIL, BLOCKED, NOT RUN or N/A). Every core check requires PASS.
+3. In `core-decision/1`, add `observations` (reference), `decision` (`approved` or `declined`) and `approval_ref` (non-empty owner decision reference). Only a recorded approval satisfies this gate.
+4. In `core-evidence/1`, add `decision` (reference). Omit `evaluation` for NOT RUN, give it `{"result":"N/A","reason":"No assistant in scope"}`, or reference an existing same-day `eval-result/1` with matching `outputs.config.target` and `client_version`. This adapter reports the suite subject and recorded score only. It does not authenticate the run or contribute to core readiness. Invalid supplied evidence blocks the handover.
+
+The `core-readiness/1` result carries shared scope and freshness, separate check results, and any blocking input error. Missing or unexpected mandatory checks cannot produce readiness.
+
 ### Microsoft Azure Skills pilot
 
 The candidate [Azure skill lock](https://github.com/marmigrace/engineering-standards/blob/main/capabilities/azure-skills.lock.json) records 59 distinct skill definitions from nine plugins in eight task profiles drawn from [Microsoft's repository at the inspected commit](https://github.com/microsoft/azure-skills/tree/6ba8673946c3571c5b0dcf51fe0422cc26d2ada6). The root APM manifest identifies version 1.2.149. The root licence is MIT. Keep its notice with any copy and separately review nested notices and dependencies. No third-party skill is vendored here. Only `azure-messaging`, `azure-compliance`, `azure-reliability`, `cost-estimation` and `azure-enterprise-infra-planner` are eligible for separate documentation-only offline pilots. The other packages are review-only or restricted because they may involve tools, scripts, credentials or live changes.

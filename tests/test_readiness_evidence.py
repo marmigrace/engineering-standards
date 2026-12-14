@@ -10,6 +10,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import readiness_evidence as evidence
 import workspace_doctor
+import run_evals
 
 
 class ReadinessTests(unittest.TestCase):
@@ -27,7 +28,7 @@ class ReadinessTests(unittest.TestCase):
         scope = dict(subject=self.subject, target="codex", environment="test", client="1.0", date=date.today().isoformat())
         with patch.object(workspace_doctor.shutil, "which", return_value="/example"):
             self.inventory = workspace_doctor.collect(self.root, min_free_gib=0)
-        self.inventory.update(scope)
+        self.inventory.update(scope, release="2026.12", source_head="a" * 40)
         self.observed = dict(scope, schema="core-observations/1", checks={
             key: dict(result="PASS", method="manual", detail="Synthetic observation for " + key)
             for key in workspace_doctor.MANUAL["core"]})
@@ -42,7 +43,7 @@ class ReadinessTests(unittest.TestCase):
 
     def assess(self):
         self.write(self.path.name, self.index)
-        return evidence.assess(self.path, self.subject)
+        return evidence.assess(self.path, self.subject, "2026.12")
 
     def test_core_only_with_optional_results(self):
         result = self.assess()
@@ -50,28 +51,35 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(result["checks"][-1]["result"], "NOT RUN")
         self.index["evaluation"] = {"result": "N/A", "reason": "No assistant in scope"}
         self.assertEqual(self.assess()["checks"][-1]["result"], "N/A")
-        self.index["evaluation"] = self.write("eval.json", dict(
-            schema="eval-result/1", date=self.index["date"], result="fail", blocking=["case"], suite={"subject": "skill:demo"},
-            outputs={"config": {"target": "codex", "client_version": "1.0"}}))
+        self.index["evaluation"] = self.write("eval.json", self.failed_report())
         result = self.assess()
         self.assertTrue(result["ready"])
         self.assertEqual(result["checks"][-1]["result"], "FAIL")
         self.index["target"] = "other"
         self.assertFalse(self.assess()["ready"])
 
+    def failed_report(self):
+        base = Path(__file__).resolve().parents[1] / "templates/evals"
+        sp, op = base / "agent-suite.toml", base / "fake-outputs-bad.json"
+        suite, outputs = run_evals.load_suite(sp), run_evals.load_outputs(op)
+        report = run_evals.receipt(sp, suite, op, outputs, *run_evals.evaluate(suite, outputs))
+        report["outputs"]["config"].update(target="codex", client_version="1.0", environment="test")
+        return report
+
     def test_contradictory_optional_report(self):
-        config = dict(target="codex", client_version="1.0", environment="other")
-        report = dict(schema="eval-result/1", date=self.index["date"], result="pass", blocking=[],
-                      suite={"subject": "skill:demo"}, outputs={"config": config})
-        self.index["evaluation"] = self.write("eval.json", report)
-        self.assertFalse(self.assess()["ready"])
-        config["environment"] = "test"
-        report["blocking"] = ["failed-case"]
-        self.index["evaluation"] = self.write("eval.json", report)
-        self.assertFalse(self.assess()["ready"])
+        report = self.failed_report()
+        config = report["outputs"]["config"]
+        with patch.dict(config, environment="other"):
+            self.index["evaluation"] = self.write("eval.json", report)
+            self.assertFalse(self.assess()["ready"])
+        report["result"] = "pass"
+        for blockers in (report["blocking"], []):
+            report["blocking"] = blockers
+            self.index["evaluation"] = self.write("eval.json", report)
+            self.assertFalse(self.assess()["ready"])
 
     def test_missing_stale_or_relabelled(self):
-        self.assertFalse(evidence.assess(self.path, self.subject)["ready"])
+        self.assertFalse(evidence.assess(self.path, self.subject, "2026.12")["ready"])
         for key, value in (("decision", None), ("subject", dict(self.subject, revision="c" * 40)),
                            ("client", ""), ("environment", "other"), ("ready", True)):
             with self.subTest(key=key), patch.dict(self.index, {key: value}):
@@ -102,7 +110,7 @@ class ReadinessTests(unittest.TestCase):
 
     def test_inventory_scope_survives_rebinding(self):
         for change in ({"date": "2020-12-01"}, {"target": "other"}, {"client": "other"},
-                       {"environment": "other"}, {"revision": "x"}, {"subject": {}}):
+                       {"environment": "other"}, {"revision": "x"}, {"release": "other"}, {"subject": {}}):
             with self.subTest(change=change), patch.dict(self.inventory, change):
                 self.bind()
                 self.assertFalse(self.assess()["ready"])
@@ -126,7 +134,7 @@ class ReadinessTests(unittest.TestCase):
         del self.index["evaluation"]
         self.assertTrue(self.assess()["ready"])
         self.path.write_text('{"schema":"x",' + json.dumps(self.index)[1:], encoding="utf-8")
-        self.assertFalse(evidence.assess(self.path, self.subject)["ready"])
+        self.assertFalse(evidence.assess(self.path, self.subject, "2026.12")["ready"])
 
     def test_artifacts_are_bound_and_local(self):
         for file in ("decision.json", "inventory.json", "observed.json"):

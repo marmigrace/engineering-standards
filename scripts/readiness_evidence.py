@@ -2,7 +2,7 @@
 from datetime import date
 
 import workspace_doctor
-from external_skills import read_json, relative, sha
+from external_skills import OID, read_json, relative, sha
 
 CORE = workspace_doctor.MANUAL["core"]
 INVENTORY = {"workspace-directory", "free-storage", "python-runtime",
@@ -30,9 +30,11 @@ def artifact(root, ref, schema):
     return data
 
 
-def inventory_ok(report, scope):
+def inventory_ok(report, scope, release):
     """Adapt the core-only workspace doctor. Manual results come from separate observations."""
-    require(set(report) == set(scope) | {"schema", "profiles", "checks", "inventory_ready", "ready"}
+    require(report["release"] == release and OID.fullmatch(report["source_head"]), "Missing capture provenance")
+    require(set(report) == set(scope) | {"schema", "profiles", "checks", "inventory_ready", "ready",
+                                         "release", "source_head"}
             and all(report[k] == v for k, v in scope.items()), "Stale or mismatched inventory")
     require(report["profiles"] == ["core"], "Expected only the core profile")
     rows = {row["id"]: row for row in report["checks"]}
@@ -61,13 +63,25 @@ def evaluation(root, ref, scope):
     require(report["date"] == scope["date"] and config["target"] == scope["target"]
             and config["client_version"] == scope["client"]
             and config.get("environment", scope["environment"]) == scope["environment"], "Evaluation scope mismatch")
+    cases = report["cases"]
+    require(cases and len({c["id"] for c in cases}) == len(cases), "Missing or duplicate cases")
+    blockers = [c["id"] for c in cases if c["gate"] != "none" and not c["holdout"]
+                and (c["offline"] or c["runs"]) and c["status"] != "PASS"]
+    require(report["blocking"] == blockers, "Inconsistent mandatory evaluation results")
+    for holdout in (False, True):
+        rows = [c for c in cases if c["holdout"] is holdout]
+        summary = report["summary"]["holdout"] if holdout else report["summary"]
+        require(summary["cases"] == len(rows) and all(
+            summary[key] == sum(c["status"] == status for c in rows)
+            for key, status in (("pass", "PASS"), ("fail", "FAIL"), ("not_run", "NOT RUN"))),
+            "Inconsistent evaluation counts")
     require(isinstance(report["blocking"], list) and text(report["suite"]["subject"])
             and report["result"] == ("fail" if report["blocking"] else "pass"), "Invalid evaluation")
     return check("evaluation", report["result"].upper(), "eval-result/1", ref,
                  "Reported score only for " + report["suite"]["subject"] + ". No execution or release proof.", False)
 
 
-def assess(path, subject):
+def assess(path, subject, release):
     """Subject is supplied by the release verifier. Fail closed on malformed or incomplete evidence."""
     checks = []
     output = dict(schema="core-readiness/1", scope="core workspace only", subject=subject,
@@ -89,7 +103,7 @@ def assess(path, subject):
                 and set(observed) == fields | {"schema", "inventory", "checks"}, "Unknown or missing evidence fields")
         for record in (decision, observed):
             require(all(record[key] == value for key, value in scope.items()), "Evidence scope mismatch")
-        inventory_ok(artifact(path.parent, observed["inventory"], "workspace-doctor/1"), scope)
+        inventory_ok(artifact(path.parent, observed["inventory"], "workspace-doctor/1"), scope, release)
         checks.append(check("inventory", "PASS", "workspace-doctor/1", observed["inventory"], "Presence only"))
         require(set(observed["checks"]) == set(CORE), "Missing or unknown manual check")
         for key in CORE:

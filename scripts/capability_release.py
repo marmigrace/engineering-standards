@@ -78,14 +78,19 @@ def main():
         from datetime import date
         from workspace_doctor import collect
         path, target, client, environment = args.inventory
+        if not all(field.strip() for field in args.inventory):
+            report.update(result="BLOCKED", reason="Incomplete inventory scope")
+            print(json.dumps(report, indent=2))
+            return 1
         inventory = collect(Path(path))
+        inventory.update(source_head=report["source_head"], release=args.release)
         inventory.update(subject=report["subject"], date=date.today().isoformat(),
                          target=target, client=client, environment=environment)
         print(json.dumps(inventory, indent=2))
         return 0 if inventory["inventory_ready"] else 1
     if args.evidence and report["result"] == "PASS":
         from readiness_evidence import assess
-        report["core"] = assess(args.evidence, report["subject"])
+        report["core"] = assess(args.evidence, report["subject"], args.release)
         report["ready"] = report["core"]["ready"]
         if not report["ready"]:
             report["result"] = "BLOCKED"

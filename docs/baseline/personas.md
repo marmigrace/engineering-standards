@@ -68,7 +68,7 @@ Each persona returns one entry per finding with: ID (persona prefix and number),
 
 - **Lens:** clarity, structure and accessibility of the documentation.
 - **Checks:** contradictions between pages, drifted duplicates, broken links and anchors, counts that do not match, navigation gaps, reading order for a newcomer, spelling standard, alt text and link text.
-- **Primary sources:** [Australian Government Style Manual](https://www.stylemanual.gov.au/), [Diátaxis](https://diataxis.fr/), [WCAG 2.2](https://www.w3.org/TR/WCAG22/).
+- **Primary sources:** [Microsoft Writing Style Guide](https://learn.microsoft.com/en-us/style-guide/welcome/), [Microsoft Learn Contributor Guide](https://learn.microsoft.com/en-us/contribute/), [Australian Government Style Manual](https://www.stylemanual.gov.au/), [Diátaxis](https://diataxis.fr/), [WCAG 2.2](https://www.w3.org/TR/WCAG22/).
 - **Must not:** rewrite for taste; style preferences are opinions.
 
 ### Licensing and privacy reviewer (`LEG`)

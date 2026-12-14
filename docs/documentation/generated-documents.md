@@ -33,7 +33,7 @@ Never commit a PNG without the source it came from. Check Excalidraw sources in 
 
 ## Accessibility: WCAG 2.2 AA basics
 
-- **Alternative text:** every image has alt text that says what it shows or why it is there: `![Request flow from browser to API](flow.svg)` in Markdown, `alt` on HTML `<img>`, `<title>` (and `<desc>` where useful) inside SVGs, and alt text in Word and PowerPoint. A purely decorative HTML image takes `alt=""`; the BL-18 check accepts that but not a missing attribute or an empty Markdown alt.
+- **Alternative text:** every image has alt text that says what it shows or why it is there: `![Request flow from browser to API](flow.svg)` in Markdown, `alt` on HTML `<img>`, `<title>` (and `<desc>` where useful) inside SVGs, and alt text in Word and PowerPoint. Keep alt text concise (`<= 150` characters) and skip redundant prefixes such as "Image of" ([Microsoft Writing Style Guide — Art](https://learn.microsoft.com/en-us/style-guide/art/)). A purely decorative HTML image takes `alt=""`; the BL-18 check accepts that but not a missing attribute or an empty Markdown alt.
 - **Contrast:** at least 4.5:1 for body text and 3:1 for large text, diagram lines and icons that carry meaning. Keep dark text on pastel fills.
 - **Colour is never the only signal:** pair it with a label, pattern or icon.
 - **Structure:** headings in order without skipped levels, tables with header rows, descriptive link text (never "click here"), and tagged PDFs.
@@ -45,6 +45,7 @@ Automated checks for Office files and SVGs on Linux are incomplete. Run Word's a
 Read on 2026-12-09.
 
 - W3C [WCAG 2.2](https://www.w3.org/TR/WCAG22/) (Recommendation, 2023): success criteria 1.1.1 non-text content, 1.4.3 and 1.4.11 contrast, 1.4.1 use of colour.
-- Microsoft Support, [make your Word documents accessible](https://support.microsoft.com/en-us/office/make-your-word-documents-accessible-to-people-with-disabilities-d9bf3683-87ac-47ea-b91a-78dcacb3c66d).
+- Microsoft Support, [make your Word documents accessible](https://support.microsoft.com/en-us/office/make-your-word-documents-accessible-to-people-with-disabilities-d9bf3683-87ac-47ea-b91a-78dcacb3c66d) and [make your PowerPoint presentations accessible](https://support.microsoft.com/en-us/office/make-your-powerpoint-presentations-accessible-to-people-with-disabilities-6f7772b2-2f33-4bd2-8ca7-dae3b2b3ef25).
+- [Microsoft Writing Style Guide — Art](https://learn.microsoft.com/en-us/style-guide/art/) and [Colors and patterns in text, graphics, and design](https://learn.microsoft.com/en-us/style-guide/color-patterns-text-graphics/).
 - [Excalidraw CLI](https://github.com/excalidraw/cli), [draw.io](https://www.drawio.com/doc/), [Structurizr DSL](https://docs.structurizr.com/dsl), [D2](https://d2lang.com/) and [Pandoc manual](https://pandoc.org/MANUAL.html).
 - [markdownlint rules](https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md) (MD001, MD045).

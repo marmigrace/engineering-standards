@@ -38,11 +38,11 @@ Add a supporting view only when the main views leave its question unanswered. Ke
 These meanings are the same in every figure and every tool, so a reader learns them once.
 
 - **Boxes** are named for the job they do, in plain words the reader will recognise. Use the same name and the same icon for the same thing in every figure of a set.
-- **Arrows** carry a short label that says what happens, such as "Sends order event" or "Pulls approved image". Spell out an unfamiliar abbreviation the first time it appears.
-- **Direction.** In a data flow, the arrow points the way the data moves, not the way the call goes. When both directions matter, draw two labelled arrows.
+- **Arrows** carry a short label that says what happens, such as "Sends order event" or "Pulls approved image". Use single-headed arrows pointing from the initiator to the dependency ([Azure Well-Architected design diagrams](https://learn.microsoft.com/en-us/azure/well-architected/architect-role/design-diagrams)). Spell out an unfamiliar abbreviation the first time it appears.
+- **Direction.** In a data flow, the arrow points the way the data moves, not the way the call goes. When both directions matter, draw two labelled arrows instead of a double-headed arrow.
 - **Solid lines** carry every flow that always happens, including monitoring, logging and token checks.
 - **Dashed lines** mean optional or asynchronous, and nothing else. Put the condition beside a dashed arrow, such as "On failure" or "Nightly".
-- **Boundaries** (trust zone, network, account, environment) are labelled containers. A boundary that shows hosting looks different from one that only groups by function.
+- **Boundaries** (trust zone, network, account, environment) are labelled containers. A boundary that shows hosting looks different from one that only groups by function. Keep Azure PaaS services outside a subnet when reached through a private endpoint, and place only the private endpoint inside the subnet.
 - **State tags.** Mark anything that isn't current and required with a short text tag on the shape, such as "Proposed", "Optional" or "Later", and give it a dashed border. Current, required items are solid and untagged.
 - **Legend.** Add a compact legend for each line style, tag and colour the figure uses. Leave it out when the figure uses none.
 
@@ -73,7 +73,7 @@ Mermaid is no longer used for new diagrams, because its automatic layout and sty
 - Keep one editable source per figure, in the repository, next to the document that uses it or under `docs/diagrams/`. If both a script and a hand-edited file exist, say which one governs. Reconcile hand edits before you regenerate.
 - Name files in lower case with hyphens, after the view and subject: `context-order-service.drawio`, `sequence-checkout.excalidraw`. Give an exported image the same base name as its source.
 - Export from the source for each destination, and update every embedded copy in the same pull request. A flattened PNG isn't editable, so never call it the source.
-- Add alt text and a caption in the destination. Write one or two sentences above the figure that say what the reader is looking at and which flow or boundary to follow. Don't assume alt text survives an export.
+- Add alt text and a caption in the destination. Write one or two sentences above the figure that say what the reader is looking at and which flow or boundary to follow, and pair architecture diagrams with numbered workflow or dataflow steps in surrounding prose ([Azure Architecture Center](https://github.com/MicrosoftDocs/architecture-center)). Keep alt text concise (`<= 150` characters) without "Image of" or "Diagram of" prefixes ([Microsoft Writing Style Guide — Art](https://learn.microsoft.com/en-us/style-guide/art/)). Don't assume alt text survives an export.
 
 ## Review checklist
 
@@ -93,4 +93,7 @@ Check each figure at the size the reader will see it, and say which checks you c
 - [C4 model](https://c4model.com/) for levels of detail and view names.
 - [WCAG 2.2](https://www.w3.org/TR/WCAG22/) for contrast and text alternatives.
 - [draw.io documentation](https://www.drawio.com/doc/) and [Excalidraw documentation](https://docs.excalidraw.com), as cited in the tool guides.
-- [Azure architecture icons](https://learn.microsoft.com/azure/architecture/icons/) and their terms, for vendor icons.
+- [Azure Well-Architected Framework: Design diagrams](https://learn.microsoft.com/en-us/azure/well-architected/architect-role/design-diagrams) ([MicrosoftDocs/well-architected](https://github.com/MicrosoftDocs/well-architected)) and [Azure Architecture Center](https://github.com/MicrosoftDocs/architecture-center) for progressive disclosure, directional flows and numbered workflow prose.
+- [Microsoft HVE Core](https://github.com/microsoft/hve-core) for agent-authored diagram instructions and syntax checks.
+- [Microsoft Writing Style Guide — Art](https://learn.microsoft.com/en-us/style-guide/art/), [Colors and patterns in text, graphics, and design](https://learn.microsoft.com/en-us/style-guide/color-patterns-text-graphics/) and the [Fluent 2 Design System](https://fluent2.microsoft.design) for illustrations, contrast and alt text.
+- Official Microsoft icon sets and terms: [Azure architecture icons](https://learn.microsoft.com/azure/architecture/icons/), [Microsoft Entra](https://learn.microsoft.com/en-us/entra/architecture/architecture-icons), [Microsoft 365](https://learn.microsoft.com/en-us/microsoft-365/solutions/architecture-icons-templates), [Microsoft Fabric](https://learn.microsoft.com/en-us/fabric/fundamentals/icons), [Power Platform](https://learn.microsoft.com/en-us/power-platform/guidance/icons) and [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons).

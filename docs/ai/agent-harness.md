@@ -37,6 +37,48 @@ Agent configuration is code that runs with the agent's permissions, so it gets t
 
 A dedicated agent-configuration scanner, such as ECC's AgentShield, can add checks for risky hooks and permissions. Treat it as a new dependency: pin an exact version, run it in CI with a read-only token and no secrets, and record a decision before you add it to a shared baseline.
 
+## Shared MCP catalogue
+
+This catalogue is an inventory to review, not a list of approved or enabled servers. A repository owner decides which entries are needed and records the reviewed version or endpoint, tools, identity, data destination and permissions. A private layer may add restrictions; a project may be stricter. Neither the catalogue nor a configuration file grants access or overrides an existing deny rule.
+
+| Capability | Source or provider | Review before use |
+| --- | --- | --- |
+| Microsoft Learn | [Microsoft Learn MCP](https://learn.microsoft.com/en-us/training/support/mcp) | Review the endpoint, named tools and what data queries may send to Microsoft. |
+| GitHub | [GitHub MCP server](https://github.com/github/github-mcp-server); also built into Copilot cloud agent | Verify the actual tool set, repository scope and token permissions. Do not assume every client or installation is read-only. |
+| Azure | [Microsoft MCP servers](https://github.com/microsoft/mcp) | Review the server version, Azure identity, resource scope and enabled tools; read and write capabilities differ. |
+| GitKraken | [GitLens extension](https://marketplace.visualstudio.com/items?itemName=eamodio.gitlens) or a separately reviewed provider | Identify the installed provider, version, tools and repository access. Do not assume all tools are read-only. |
+| Pylance | [Pylance extension](https://marketplace.visualstudio.com/items?itemName=ms-python.vscode-pylance) | Verify the extension version, supported client and workspace access. |
+| Computer use | Host-provided; identify the actual provider | Review screen, input, application and network access. Availability and controls depend on the host. |
+
+Listing a server here does not install it or approve its use. For each selected server, follow the [workspace readiness review](../delivery/starter-setup.md#assistants-skills-and-mcp), including a harmless read and an unauthorised-operation denial in a synthetic environment. Keep unknown or unreviewed servers disabled. An extension-provided server is not necessarily available to another client.
+
+### Inherit and verify
+
+1. Review this catalogue and record the full commit SHA of this standard in the consuming repository. A private layer can pin the same public commit and add its own restrictions at a separate pinned commit.
+2. Select only servers and tools permitted by both the inherited policy and the project's own policy. Record the decision, endpoint or pinned implementation, identity scope and permitted data. More restrictive project rules win; an exception needs the relevant owner's approval.
+3. Configure each supported client using its own documented format. Keep credentials in the appropriate secret store, not in this catalogue, a repository file or a copied configuration. Do not automatically start servers or widen access when updating a pin.
+4. Check the effective configuration in each target environment and record the observed server, tool names, identity scope, harmless read and denied action. A pin or a passing configuration check alone does not prove a running connection or authorisation.
+
+For example, from a consuming repository beside a reviewed clone of this standard, inspect the catalogue at an exact commit. Replace `REVIEWED_COMMIT` with the recorded full SHA; the command fails if the commit or file is unavailable.
+
+```sh
+git -C ../engineering-standards cat-file -e REVIEWED_COMMIT:docs/ai/agent-harness.md
+git -C ../engineering-standards show REVIEWED_COMMIT:docs/ai/agent-harness.md | grep -Fx '## Shared MCP catalogue'
+git -C ../engineering-standards show REVIEWED_COMMIT:docs/ai/agent-harness.md
+```
+
+Compare the selected server and tools with that reviewed catalogue and the project's stricter policy before configuring a client. This is a manual adoption example: Git does not apply the catalogue, and these commands do not configure or test an MCP server. Review pin updates and repeat the checks. If the commit, approval or effective permissions cannot be verified, do not enable the server.
+
+### Client destinations
+
+| Client | Configuration and verification |
+| --- | --- |
+| VS Code with the Copilot harness | Use the supported [Copilot MCP configuration](https://code.visualstudio.com/docs/agents/reference/mcp-configuration): user scope for personal use or workspace-root `.mcp.json` for a shared workspace. Existing editor-managed configurations have different formats; verify the active harness and whether they are forwarded. |
+| Claude Code | Use [Claude Code MCP configuration](https://code.claude.com/docs/en/mcp): `.mcp.json` for a project or user scope for personal use. Project trust and approval still apply. |
+| GitHub Copilot cloud agent | A repository administrator uses [GitHub repository MCP settings](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/configure-mcp-servers), with named tools. These settings are separate from local files, and configured tools can run autonomously. Check the current built-in tools and effective token scope. |
+
+The client-specific settings are reviewed adapters, not automatic inheritance. A supported format in one client is not proof another client reads it, and local editor extensions are not automatically available in cloud sessions. No setup here changes live settings.
+
 ## Minimum safety bar for an agent
 
 Use this list when you design or review an agent that reads untrusted content or can write. It extends [AI development and agents](ai-development.md#agent-instructions-and-security).

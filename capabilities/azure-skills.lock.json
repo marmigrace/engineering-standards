@@ -126,6 +126,307 @@
       "skill_blob": "756ad958d176e212254dff123bfdbf2294fdf4d0",
       "files": 8,
       "policy": "review-only"
+    },
+    "aks-cost-optimization": {
+      "path": ".github/plugins/aks-skills/skills/aks-cost-optimization",
+      "tree": "580f1d035c75743a246c7330ad666d8c32f9b05b",
+      "skill_blob": "c55949588a6f391d00aa6f3387a9ba1f42eddee3",
+      "files": 14,
+      "policy": "review-only"
+    },
+    "aks-gpu-inference": {
+      "path": ".github/plugins/aks-skills/skills/aks-gpu-inference",
+      "tree": "5b797fd877111afa34a811ffe4545de4789e7964",
+      "skill_blob": "42a952599c484f1a437056310e93d7ef273ea252",
+      "files": 5,
+      "policy": "review-only"
+    },
+    "aks-known-issues": {
+      "path": ".github/plugins/aks-skills/skills/aks-known-issues",
+      "tree": "0642cbfede48e571a698325dccdf9c29ac6650e8",
+      "skill_blob": "a0d46fac012c39520a351eb2fdcb8bc915e05228",
+      "files": 2,
+      "policy": "review-only"
+    },
+    "aks-network-capture": {
+      "path": ".github/plugins/aks-skills/skills/aks-network-capture",
+      "tree": "bd71608b467949a7b33fcebbecccd56ebc4002ff",
+      "skill_blob": "cffcb7322710cd1f02db709aa6d504ae61ac2772",
+      "files": 13,
+      "policy": "restricted"
+    },
+    "aks-troubleshooting": {
+      "path": ".github/plugins/aks-skills/skills/aks-troubleshooting",
+      "tree": "bbed91bfbf8c43aab4bd5f0272b71ce713eb5f33",
+      "skill_blob": "b6d2a1e2f762ce0e5f3fb6b2f3551fc44a7e7e3e",
+      "files": 20,
+      "policy": "review-only"
+    },
+    "azure-search-nav": {
+      "path": ".github/plugins/aks-skills/skills/azure-search-nav",
+      "tree": "8c7c7f9e294b3117fa320527ced55fe22ac17362",
+      "skill_blob": "d4d3d2cedf6bf399613682ae918e20ef25dd2bc3",
+      "files": 4,
+      "policy": "review-only"
+    },
+    "azure-advisor-actionability": {
+      "path": ".github/plugins/azure-advisor/skills/azure-advisor-actionability",
+      "tree": "ee067a2ae1216c4bfcf315c8470b11ee4c2e64ae",
+      "skill_blob": "b51942d4737097d0c0b10ef1dfe567ea8d9f347f",
+      "files": 1,
+      "policy": "restricted"
+    },
+    "azure-advisor-cost-optimization": {
+      "path": ".github/plugins/azure-advisor/skills/azure-advisor-cost-optimization",
+      "tree": "575f65e201ef1255d4a2ceeff4db57b2d0690bda",
+      "skill_blob": "3a574ec50c802f18f32a5bb58d8999f6ff993259",
+      "files": 11,
+      "policy": "restricted"
+    },
+    "azure-advisor": {
+      "path": ".github/plugins/azure-advisor/skills/azure-advisor",
+      "tree": "720f747199a2b4467c85397268414dfa2a70df49",
+      "skill_blob": "9c00fc4b3ac22ba738a542fd6365458e0efcc992",
+      "files": 2,
+      "policy": "review-only"
+    },
+    "cost-analysis": {
+      "path": ".github/plugins/azure-cost/skills/cost-analysis",
+      "tree": "2f969bc500fa45abd8f634133601c3aa1cee3e19",
+      "skill_blob": "91541abbb4c1c578a82a448798ddc03f6fe86a40",
+      "files": 13,
+      "policy": "review-only"
+    },
+    "cost-governance": {
+      "path": ".github/plugins/azure-cost/skills/cost-governance",
+      "tree": "dd006778491a957cd453b02ca0dcda6fb06f337b",
+      "skill_blob": "4902a03e2b7950bcb7e84b6bfe799b4c92927d9b",
+      "files": 5,
+      "policy": "restricted"
+    },
+    "cost-optimization": {
+      "path": ".github/plugins/azure-cost/skills/cost-optimization",
+      "tree": "c0d54f36cab591167a90a2572de41a1e9e698a71",
+      "skill_blob": "89a2deffe6c0bc48ae593ead1d1f098904882afb",
+      "files": 9,
+      "policy": "restricted"
+    },
+    "azure-kusto-graph": {
+      "path": ".github/plugins/azure-kusto-graph-skills/skills/azure-kusto-graph",
+      "tree": "9d9ea93a2ffb1148a36c62d1e1a6cdc8fb731de7",
+      "skill_blob": "c178ce599f816bf6cb35a749582fd71dab5d5f69",
+      "files": 4,
+      "policy": "review-only"
+    },
+    "azure-kusto-irql-graph": {
+      "path": ".github/plugins/azure-kusto-graph-skills/skills/azure-kusto-irql-graph",
+      "tree": "0a36fe4d04e0075da9cada150482a42f661db155",
+      "skill_blob": "285dc22f943a9b1bdf4f48bd2b861fbaba2273bf",
+      "files": 4,
+      "policy": "review-only"
+    },
+    "azure-kusto-irql": {
+      "path": ".github/plugins/azure-kusto-graph-skills/skills/azure-kusto-irql",
+      "tree": "916cc9b4930dffc25b549b647fb08abf97a4503d",
+      "skill_blob": "3af32cdbe307d0d23ea884dead1a0a9a09334390",
+      "files": 3,
+      "policy": "review-only"
+    },
+    "azure-local-multi-rack": {
+      "path": ".github/plugins/azure-local-skills/skills/azure-local-multi-rack",
+      "tree": "6f0c6e65c070ac687c140a434472a722a2062698",
+      "skill_blob": "99a6561714f5d49f229c1bd6da8f1a057c7523a2",
+      "files": 9,
+      "policy": "restricted"
+    },
+    "azure-local": {
+      "path": ".github/plugins/azure-local-skills/skills/azure-local",
+      "tree": "0fe5c431fd9766e39c086bd2ea6583a7579f1105",
+      "skill_blob": "a81dc6fe1006b9de54e4740d41fd525d16ca0360",
+      "files": 10,
+      "policy": "restricted"
+    },
+    "assess-observability-health": {
+      "path": ".github/plugins/azure-observability/skills/assess-observability-health",
+      "tree": "3403c5c72fc53de85bc8764c789303af220e1f5b",
+      "skill_blob": "ca9af3bdf7aef95151890577abf33f69feddd9cb",
+      "files": 13,
+      "policy": "review-only"
+    },
+    "connect-observability": {
+      "path": ".github/plugins/azure-observability/skills/connect-observability",
+      "tree": "68fa72af66ea1c72ebce4063a0c4f214793f4482",
+      "skill_blob": "4e44df4da9ee7ebabbef252d3f5704b4cd537b7d",
+      "files": 25,
+      "policy": "restricted"
+    },
+    "troubleshoot-observability": {
+      "path": ".github/plugins/azure-observability/skills/troubleshoot-observability",
+      "tree": "f782712402bd651b9ffc8a38b63281d570649c79",
+      "skill_blob": "09779b88cdad49aba4d3bb8607f97a0958699924",
+      "files": 24,
+      "policy": "review-only"
+    },
+    "verify-observability-fix": {
+      "path": ".github/plugins/azure-observability/skills/verify-observability-fix",
+      "tree": "15c81f17842fa5f9e32009a236968e0ee34e3003",
+      "skill_blob": "9e7aa297767aad88c7d0596bd3e40e8ab2082bdf",
+      "files": 23,
+      "policy": "review-only"
+    },
+    "airunway-aks-setup": {
+      "path": "skills/airunway-aks-setup",
+      "tree": "95e82ec3ab30578a7398e72230e1e887d0850767",
+      "skill_blob": "a5757163bad37ef651608202f0badfbcc75971f5",
+      "files": 12,
+      "policy": "restricted"
+    },
+    "azure-aigateway": {
+      "path": "skills/azure-aigateway",
+      "tree": "8529348e07a31f48a46f0345a34fcaae9b27e7d0",
+      "skill_blob": "2a02dbfc3871846ede816112878cf65f7c8427ca",
+      "files": 9,
+      "policy": "review-only"
+    },
+    "azure-app-onboard-prereq": {
+      "path": "skills/azure-app-onboard-prereq",
+      "tree": "d5956fa11fd677115d28cc64444febb4cb996756",
+      "skill_blob": "b917360833321750ca5c5e8c08822e8e60eb0061",
+      "files": 16,
+      "policy": "review-only"
+    },
+    "azure-app-onboard": {
+      "path": "skills/azure-app-onboard",
+      "tree": "20a566c94a4c8ce0cfe445e1f3fa6da33b39e8b9",
+      "skill_blob": "5d81399c5b834b8bd3459083105066b150080a5e",
+      "files": 68,
+      "policy": "restricted"
+    },
+    "azure-appservice-deploy": {
+      "path": "skills/azure-appservice-deploy",
+      "tree": "14aa03f3897719aa4c4de465fa69c0f8e6f0ae32",
+      "skill_blob": "75906bc90056ec390b191d2cb94e7a9a13be0ba5",
+      "files": 26,
+      "policy": "restricted"
+    },
+    "azure-cloud-migrate": {
+      "path": "skills/azure-cloud-migrate",
+      "tree": "376d66c200eebe003aaca28b54bb3372f43058c4",
+      "skill_blob": "e371b8297b7e2be0a5521bc8bbbb4fb50aff6a5b",
+      "files": 31,
+      "policy": "restricted"
+    },
+    "azure-kubernetes-app-deploy": {
+      "path": "skills/azure-kubernetes/azure-kubernetes-app-deploy",
+      "tree": "580e5d0cffde99b0b4e571721570f282d5930d9a",
+      "skill_blob": "e3e148299871832471b4b056093e386a132e8d4a",
+      "files": 42,
+      "policy": "restricted"
+    },
+    "azure-kubernetes-automatic-readiness": {
+      "path": "skills/azure-kubernetes/azure-kubernetes-automatic-readiness",
+      "tree": "c8ffe7bbfd195951701a5514cbdad6263c817e7a",
+      "skill_blob": "c5618c53ef11a5e392f02dddc4e70501df1b3297",
+      "files": 6,
+      "policy": "review-only"
+    },
+    "azure-kusto": {
+      "path": "skills/azure-kusto",
+      "tree": "8a2191fbf1dd17fc72fc3cc0429977215e2b55fb",
+      "skill_blob": "5037190f2739a5d58d2130142571e940a01dde0d",
+      "files": 1,
+      "policy": "review-only"
+    },
+    "azure-quotas": {
+      "path": "skills/azure-quotas",
+      "tree": "9abe51b3cbdf48bcb9783700021c78063c0b020b",
+      "skill_blob": "00eb182af5ceb6861ee0df92d8c3c9986af652ad",
+      "files": 5,
+      "policy": "review-only"
+    },
+    "azure-resource-lookup": {
+      "path": "skills/azure-resource-lookup",
+      "tree": "ba9b018e96ff88bd68d6bfd120eac1f281e4248e",
+      "skill_blob": "896c1114e1e6f2b07550037056ed1467ef3e558b",
+      "files": 2,
+      "policy": "review-only"
+    },
+    "azure-upgrade": {
+      "path": "skills/azure-upgrade",
+      "tree": "a6d9570e0e6d239a624592fd6eb667e20bb7e02d",
+      "skill_blob": "4d60fedcaa037dafd098d9ca3c4f8302c7520f1c",
+      "files": 50,
+      "policy": "restricted"
+    },
+    "discover-azure-skills": {
+      "path": "skills/discover-azure-skills",
+      "tree": "544369f4e39325131d74fff56709b16958d32756",
+      "skill_blob": "abee049349692e8bcb0f71970db3de7559bf7ec5",
+      "files": 4,
+      "policy": "restricted"
+    },
+    "entra-agent-id": {
+      "path": "skills/entra-agent-id",
+      "tree": "2757439372801955542e909dc218f74914811203",
+      "skill_blob": "ec3318657c9709665e9f22c70e4820cb5bacb986",
+      "files": 7,
+      "policy": "restricted"
+    },
+    "entra-app-registration": {
+      "path": "skills/entra-app-registration",
+      "tree": "051071c18ecb38347076f857819987e3ec37685e",
+      "skill_blob": "f7f472ade6f8ce489f3efae8bb8533dd0be6b3f0",
+      "files": 17,
+      "policy": "restricted"
+    },
+    "finetuning": {
+      "path": "skills/microsoft-foundry/finetuning",
+      "tree": "bb758462bd2b21c1ff95b1b38dc0ffe997625fe0",
+      "skill_blob": "428b2f3648500aede49730c5e233b7c5dd554ac5",
+      "files": 34,
+      "policy": "restricted"
+    },
+    "deploy-model": {
+      "path": "skills/microsoft-foundry/models/deploy-model",
+      "tree": "5e60a08596808fd2dc6209ab309d682664d2e03c",
+      "skill_blob": "fd954ccf1ed94a451cf37a4770dff6f375ccb00e",
+      "files": 17,
+      "policy": "restricted"
+    },
+    "capacity": {
+      "path": "skills/microsoft-foundry/models/deploy-model/capacity",
+      "tree": "547adfbf066ba49a8e748a4cb0bbd827c2ab6cbd",
+      "skill_blob": "46935315ebdf18fbc93771efb72e7f8f9e9980ac",
+      "files": 5,
+      "policy": "review-only"
+    },
+    "customize": {
+      "path": "skills/microsoft-foundry/models/deploy-model/customize",
+      "tree": "118035ed1dad47d2389464e2968c92923dc2c7b5",
+      "skill_blob": "eb4887175301b4751cca679e11863d1ba6f34bc9",
+      "files": 4,
+      "policy": "restricted"
+    },
+    "preset": {
+      "path": "skills/microsoft-foundry/models/deploy-model/preset",
+      "tree": "643a38ce95fbe3e737002335bd52cb2b164b4380",
+      "skill_blob": "61fc18b28031388c58e8e517b1fb93dae491cca5",
+      "files": 4,
+      "policy": "restricted"
+    },
+    "azure-support": {
+      "path": ".github/plugins/azure-support/skills/azure-support",
+      "tree": "c21925a8853daa0224027ff1e3bea3b820065bc3",
+      "skill_blob": "96007deb9031c011924df24b26a1c832c011ab32",
+      "files": 12,
+      "policy": "restricted"
+    },
+    "foundry-iq": {
+      "path": ".github/plugins/foundry-iq-skills/skills/foundry-iq",
+      "tree": "e907563309c2d1a13db3c7be4efb9cdcc5a71bbc",
+      "skill_blob": "61b3f95d462dd2d8b9006f8c805685e095d34f44",
+      "files": 74,
+      "policy": "restricted"
     }
   },
   "profiles": {
@@ -134,7 +435,12 @@
       "azure-reliability",
       "cost-estimation",
       "azure-compute",
-      "azure-storage"
+      "azure-storage",
+      "azure-resource-visualizer",
+      "azure-local",
+      "azure-local-multi-rack",
+      "azure-cloud-migrate",
+      "azure-quotas"
     ],
     "azure-aac": [
       "azure-messaging",
@@ -142,7 +448,8 @@
       "azure-compliance",
       "azure-reliability",
       "cost-estimation",
-      "azure-validate"
+      "azure-validate",
+      "azure-resource-visualizer"
     ],
     "azure-engineering": [
       "azure-prepare",
@@ -151,30 +458,73 @@
       "azure-storage",
       "azure-messaging",
       "azure-kubernetes",
-      "appinsights-instrumentation"
+      "appinsights-instrumentation",
+      "azure-upgrade",
+      "azure-app-onboard-prereq",
+      "azure-app-onboard",
+      "azure-kubernetes-automatic-readiness",
+      "entra-app-registration",
+      "entra-agent-id",
+      "discover-azure-skills"
     ],
     "azure-assurance": [
       "azure-compliance",
       "azure-reliability",
-      "azure-validate"
+      "azure-validate",
+      "azure-advisor",
+      "azure-advisor-actionability",
+      "assess-observability-health",
+      "verify-observability-fix"
     ],
     "azure-finops": [
-      "cost-estimation"
+      "cost-estimation",
+      "cost-analysis",
+      "cost-governance",
+      "cost-optimization",
+      "aks-cost-optimization",
+      "azure-advisor-cost-optimization"
     ],
     "azure-operations": [
       "azure-diagnostics",
       "azure-messaging",
       "azure-resource-visualizer",
-      "appinsights-instrumentation"
+      "appinsights-instrumentation",
+      "aks-gpu-inference",
+      "aks-known-issues",
+      "aks-network-capture",
+      "aks-troubleshooting",
+      "azure-search-nav",
+      "azure-kusto",
+      "azure-kusto-graph",
+      "azure-kusto-irql",
+      "azure-kusto-irql-graph",
+      "azure-resource-lookup",
+      "azure-support",
+      "connect-observability",
+      "troubleshoot-observability",
+      "assess-observability-health",
+      "verify-observability-fix",
+      "azure-advisor"
     ],
     "azure-ai": [
       "azure-ai",
-      "microsoft-foundry"
+      "microsoft-foundry",
+      "azure-aigateway",
+      "foundry-iq",
+      "finetuning",
+      "deploy-model",
+      "capacity",
+      "customize",
+      "preset",
+      "airunway-aks-setup"
     ],
     "azure-deployment": [
       "azure-deploy",
       "azure-prepare",
-      "azure-validate"
+      "azure-validate",
+      "azure-appservice-deploy",
+      "azure-kubernetes-app-deploy",
+      "deploy-model"
     ]
   }
 }

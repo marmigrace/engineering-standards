@@ -62,12 +62,18 @@ class ExternalSkillsTests(unittest.TestCase):
 
     def test_catalogue_pins_and_profiles(self):
         lock = ext.load_lock(ROOT / "capabilities/azure-skills.lock.json")
-        self.assertEqual(len(lock["skills"]), 16)
-        self.assertEqual(len(lock["profiles"]), 8)
+        self.assertEqual(len(lock["skills"]), 59)
+        self.assertEqual(set(lock["profiles"]), {
+            "azure-architecture", "azure-aac", "azure-engineering", "azure-assurance",
+            "azure-finops", "azure-operations", "azure-ai", "azure-deployment",
+        })
+        self.assertEqual(set().union(*lock["profiles"].values()), set(lock["skills"]))
         candidates = {name for name, row in lock["skills"].items() if row["policy"] == "pilot-docs-only"}
         self.assertEqual(candidates, {"azure-messaging", "azure-compliance"})
         for name in ("azure-diagnostics", "azure-validate"):
             self.assertEqual(lock["skills"][name]["policy"], "review-only", name)
+        for name in ("azure-deploy", "aks-network-capture", "deploy-model", "entra-app-registration"):
+            self.assertEqual(lock["skills"][name]["policy"], "restricted", name)
 
     def test_immutable_commit_ignores_uncommitted_changes(self):
         before = self.inspect()

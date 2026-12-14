@@ -1,0 +1,180 @@
+{
+  "schema": "external-skills-lock/1",
+  "source": "https://github.com/microsoft/azure-skills",
+  "commit": "6ba8673946c3571c5b0dcf51fe0422cc26d2ada6",
+  "tree": "ed02f0cafd243b509d05c51a7123a46a69b45815",
+  "manifest": {
+    "path": "apm.yml",
+    "blob": "df4eed8ccc4558b1f0677450a774f24321d2ad23",
+    "version": "1.2.149"
+  },
+  "licence": {
+    "spdx": "MIT",
+    "path": "LICENSE",
+    "blob": "356b112bcc4f07e03b6e57569eedf9d79978d2d5"
+  },
+  "reviewed_on": "2026-12-14",
+  "skills": {
+    "azure-enterprise-infra-planner": {
+      "path": "skills/azure-enterprise-infra-planner",
+      "tree": "6a82cbd081dc48dd74d5f726e2c032f8092fa3e4",
+      "skill_blob": "5bc6f5c5a894507b7f89d0d96edc57927780c690",
+      "files": 41,
+      "policy": "review-only"
+    },
+    "azure-validate": {
+      "path": "skills/azure-validate",
+      "tree": "1d5f9d7413a5e38ece4fa37da60e196ae0bce69d",
+      "skill_blob": "7aca2090d92c3bc4b7618b8ac702af306bb6325b",
+      "files": 27,
+      "policy": "review-only"
+    },
+    "azure-compliance": {
+      "path": "skills/azure-compliance",
+      "tree": "83ec452ff0bb131e41363be040ad22251d7bcb5a",
+      "skill_blob": "5f133e417691b7b4bf91ae44cc046c4d667821f2",
+      "files": 16,
+      "policy": "review-only"
+    },
+    "azure-reliability": {
+      "path": "skills/azure-reliability",
+      "tree": "c8a5908072ff561e648b8436ce0be5a6f3a30941",
+      "skill_blob": "b692b5f1812e5b76332604e659eac0ed33b956b9",
+      "files": 13,
+      "policy": "review-only"
+    },
+    "azure-messaging": {
+      "path": "skills/azure-messaging",
+      "tree": "ea4f43fba357f1cdffec81e0db9415da05dea16a",
+      "skill_blob": "9a92df2d9548d268548d22d3f4b2cfd705c96a4c",
+      "files": 1,
+      "policy": "pilot-docs-only"
+    },
+    "azure-diagnostics": {
+      "path": "skills/azure-diagnostics",
+      "tree": "8125278b1d1e010f686c157307ee86502fd92474",
+      "skill_blob": "2065c17715b474d23663c8622741d05a313eac4c",
+      "files": 54,
+      "policy": "review-only"
+    },
+    "azure-compute": {
+      "path": "skills/azure-compute",
+      "tree": "eac48d13e7b19366050bd7a176c7b5189ad34cdb",
+      "skill_blob": "8a1d1eabfe5c336f7977afc34439779f76612189",
+      "files": 41,
+      "policy": "review-only"
+    },
+    "azure-storage": {
+      "path": "skills/azure-storage",
+      "tree": "cd4501d0ccdd0b7a01f969513c7ce7e8cf759414",
+      "skill_blob": "41632d055b2effe33c75347636fc8bef55354cb9",
+      "files": 14,
+      "policy": "review-only"
+    },
+    "azure-kubernetes": {
+      "path": "skills/azure-kubernetes",
+      "tree": "587eba8258d3f18087c0b9683e3bf3a98e2d4286",
+      "skill_blob": "c5b7d501c1f08a1fa64d9f9ea9c34133fd346a41",
+      "files": 56,
+      "policy": "review-only"
+    },
+    "appinsights-instrumentation": {
+      "path": "skills/appinsights-instrumentation",
+      "tree": "2bb1307f9a0f22a26c6efbd8c795caf353be9d72",
+      "skill_blob": "7e0ade1b244f12f6828eaf15b86b7099482c3f3e",
+      "files": 13,
+      "policy": "review-only"
+    },
+    "azure-resource-visualizer": {
+      "path": "skills/azure-resource-visualizer",
+      "tree": "766da0d5907e804ef1bb1245e306e3f99b598f92",
+      "skill_blob": "24aa2ca9ce042b70cba745c50ae5a198db4a9a46",
+      "files": 4,
+      "policy": "review-only"
+    },
+    "azure-ai": {
+      "path": "skills/azure-ai",
+      "tree": "991132c173847a5e54a6594f72dee147a3494e25",
+      "skill_blob": "9cc2c3349832276022b392b29df378df5510a647",
+      "files": 93,
+      "policy": "review-only"
+    },
+    "microsoft-foundry": {
+      "path": "skills/microsoft-foundry",
+      "tree": "671d89f05543bf91e2e875b91aed608987033c99",
+      "skill_blob": "0469991b5e295dd2b30bdc4e95f98f332db919d0",
+      "files": 232,
+      "policy": "review-only"
+    },
+    "azure-prepare": {
+      "path": "skills/azure-prepare",
+      "tree": "2d57b5294c5c7b1a01b2c7a3786dbf199d4ca3fd",
+      "skill_blob": "b4d729b52c946fa85c87ad758cb103fa5bcc53e3",
+      "files": 166,
+      "policy": "review-only"
+    },
+    "azure-deploy": {
+      "path": "skills/azure-deploy",
+      "tree": "782b021717e199423ed37720a6ba5436b2951aa7",
+      "skill_blob": "187e0206cdff0e0af4324761a0eca8aed2fc5ab6",
+      "files": 41,
+      "policy": "restricted"
+    },
+    "cost-estimation": {
+      "path": ".github/plugins/azure-cost/skills/cost-estimation",
+      "tree": "a21080854fecab8e15014121bcfd328bf4cbe5df",
+      "skill_blob": "756ad958d176e212254dff123bfdbf2294fdf4d0",
+      "files": 8,
+      "policy": "review-only"
+    }
+  },
+  "profiles": {
+    "azure-architecture": [
+      "azure-enterprise-infra-planner",
+      "azure-reliability",
+      "cost-estimation",
+      "azure-compute",
+      "azure-storage"
+    ],
+    "azure-aac": [
+      "azure-messaging",
+      "azure-enterprise-infra-planner",
+      "azure-compliance",
+      "azure-reliability",
+      "cost-estimation",
+      "azure-validate"
+    ],
+    "azure-engineering": [
+      "azure-prepare",
+      "azure-validate",
+      "azure-compute",
+      "azure-storage",
+      "azure-messaging",
+      "azure-kubernetes",
+      "appinsights-instrumentation"
+    ],
+    "azure-assurance": [
+      "azure-compliance",
+      "azure-reliability",
+      "azure-validate"
+    ],
+    "azure-finops": [
+      "cost-estimation"
+    ],
+    "azure-operations": [
+      "azure-diagnostics",
+      "azure-messaging",
+      "azure-resource-visualizer",
+      "appinsights-instrumentation"
+    ],
+    "azure-ai": [
+      "azure-ai",
+      "microsoft-foundry"
+    ],
+    "azure-deployment": [
+      "azure-deploy",
+      "azure-prepare",
+      "azure-validate"
+    ]
+  }
+}

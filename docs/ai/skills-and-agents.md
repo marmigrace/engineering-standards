@@ -90,7 +90,7 @@ A missing object or mismatch returns BLOCKED and a nonzero exit. Supply the corr
 
 Only a verified release supplies the subject. Readiness here covers the core workspace profile for one named environment, target and client on the checker's local date. It grants no skill, model, release or deployment rights. It cannot authenticate execution or the owner's identity. Review the evidence and the owner reference independently.
 
-Use four adjacent UTF-8 JSON files in a trusted, stable directory. A reference is an object with a plain file name in `path` and `digest` equal to `sha256:` followed by the lower-case SHA-256 of the exact file bytes. Do not use symlinks. The three handover records share five fields.
+Use four adjacent UTF-8 JSON files in a trusted, stable directory. A reference is an object with a plain file name in `path` and `digest` equal to `sha256:` followed by the lower-case SHA-256 of the exact file bytes. Do not use symlinks. The four records share five fields.
 
 - `subject` is the selected release's exact object with `name`, `revision` and `digest`.
 - `target`, `client` (version) and `environment` identify the tested setup. Use non-empty strings.
@@ -98,7 +98,7 @@ Use four adjacent UTF-8 JSON files in a trusted, stable directory. A reference i
 
 Build the chain from the inventory outwards. Each record uses its own `schema`.
 
-1. Save `python3 scripts/workspace_doctor.py PATH --inventory-only --json` as the inventory (`workspace-doctor/1`). The automatic core checks must pass. Its manual rows remain NOT RUN.
+1. Save `python3 scripts/capability_release.py --source . --release 2026.12 --inventory PATH TARGET CLIENT ENVIRONMENT` as the scoped inventory (`workspace-doctor/1`). The automatic core checks must pass. Its manual rows remain NOT RUN.
 2. In `core-observations/1`, add `inventory` (reference) and `checks` (object). The exact keys are `repository-authentication`, `approved-installation` and `rebuild-recovery`. Each value contains only `method`, `detail` (sanitised observation and limitations), and `result` (PASS, FAIL, BLOCKED, NOT RUN or N/A). Every core check requires PASS.
 3. In `core-decision/1`, add `observations` (reference), `decision` (`approved` or `declined`) and `approval_ref` (non-empty owner decision reference). Only a recorded approval satisfies this gate.
 4. In `core-evidence/1`, add `decision` (reference). Omit `evaluation` for NOT RUN, give it `{"result":"N/A","reason":"No assistant in scope"}`, or reference an existing same-day `eval-result/1` with matching `outputs.config.target` and `client_version`. This adapter reports the suite subject and recorded score only. It does not authenticate the run or contribute to core readiness. Invalid supplied evidence blocks the handover.

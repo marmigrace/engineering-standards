@@ -30,8 +30,10 @@ def artifact(root, ref, schema):
     return data
 
 
-def inventory_ok(report):
+def inventory_ok(report, scope):
     """Adapt the core-only workspace doctor. Manual results come from separate observations."""
+    require(set(report) == set(scope) | {"schema", "profiles", "checks", "inventory_ready", "ready"}
+            and all(report[k] == v for k, v in scope.items()), "Stale or mismatched inventory")
     require(report["profiles"] == ["core"], "Expected only the core profile")
     rows = {row["id"]: row for row in report["checks"]}
     require(len(rows) == len(report["checks"]), "Duplicate inventory check")
@@ -57,8 +59,10 @@ def evaluation(root, ref, scope):
     report = artifact(root, ref, "eval-result/1")
     config = report["outputs"]["config"]
     require(report["date"] == scope["date"] and config["target"] == scope["target"]
-            and config["client_version"] == scope["client"], "Evaluation scope mismatch")
-    require(report["result"] in ("pass", "fail") and text(report["suite"]["subject"]), "Invalid evaluation")
+            and config["client_version"] == scope["client"]
+            and config.get("environment", scope["environment"]) == scope["environment"], "Evaluation scope mismatch")
+    require(isinstance(report["blocking"], list) and text(report["suite"]["subject"])
+            and report["result"] == ("fail" if report["blocking"] else "pass"), "Invalid evaluation")
     return check("evaluation", report["result"].upper(), "eval-result/1", ref,
                  "Reported score only for " + report["suite"]["subject"] + ". No execution or release proof.", False)
 
@@ -85,7 +89,7 @@ def assess(path, subject):
                 and set(observed) == fields | {"schema", "inventory", "checks"}, "Unknown or missing evidence fields")
         for record in (decision, observed):
             require(all(record[key] == value for key, value in scope.items()), "Evidence scope mismatch")
-        inventory_ok(artifact(path.parent, observed["inventory"], "workspace-doctor/1"))
+        inventory_ok(artifact(path.parent, observed["inventory"], "workspace-doctor/1"), scope)
         checks.append(check("inventory", "PASS", "workspace-doctor/1", observed["inventory"], "Presence only"))
         require(set(observed["checks"]) == set(CORE), "Missing or unknown manual check")
         for key in CORE:
@@ -102,6 +106,6 @@ def assess(path, subject):
         checks.append(evaluation(path.parent, optional, scope))
         output["ready"] = all(row["result"] == "PASS" for row in checks if row["required"])
         output["result"] = "PASS" if output["ready"] else "BLOCKED"
-    except (ValueError, KeyError, TypeError, OSError, RecursionError) as error:
+    except (ValueError, KeyError, TypeError, AttributeError, OSError, RecursionError) as error:
         output["reason"] = f"Invalid readiness evidence: {error}"
     return output

@@ -68,9 +68,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--release", required=True)
-    parser.add_argument("--evidence", type=Path, help="also require core workspace evidence")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--inventory", nargs=4, metavar=("PATH", "TARGET", "CLIENT", "ENVIRONMENT"),
+                      help="emit a dated core inventory for this release and environment")
+    mode.add_argument("--evidence", type=Path, help="also require core workspace evidence")
     args = parser.parse_args()
     report = verify(args.source, args.release)
+    if args.inventory and report["result"] == "PASS":
+        from datetime import date
+        from workspace_doctor import collect
+        path, target, client, environment = args.inventory
+        inventory = collect(Path(path))
+        inventory.update(subject=report["subject"], date=date.today().isoformat(),
+                         target=target, client=client, environment=environment)
+        print(json.dumps(inventory, indent=2))
+        return 0 if inventory["inventory_ready"] else 1
     if args.evidence and report["result"] == "PASS":
         from readiness_evidence import assess
         report["core"] = assess(args.evidence, report["subject"])

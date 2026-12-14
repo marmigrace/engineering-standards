@@ -27,6 +27,7 @@ class ReadinessTests(unittest.TestCase):
         scope = dict(subject=self.subject, target="codex", environment="test", client="1.0", date=date.today().isoformat())
         with patch.object(workspace_doctor.shutil, "which", return_value="/example"):
             self.inventory = workspace_doctor.collect(self.root, min_free_gib=0)
+        self.inventory.update(scope)
         self.observed = dict(scope, schema="core-observations/1", checks={
             key: dict(result="PASS", method="manual", detail="Synthetic observation for " + key)
             for key in workspace_doctor.MANUAL["core"]})
@@ -50,12 +51,23 @@ class ReadinessTests(unittest.TestCase):
         self.index["evaluation"] = {"result": "N/A", "reason": "No assistant in scope"}
         self.assertEqual(self.assess()["checks"][-1]["result"], "N/A")
         self.index["evaluation"] = self.write("eval.json", dict(
-            schema="eval-result/1", date=self.index["date"], result="fail", suite={"subject": "skill:demo"},
+            schema="eval-result/1", date=self.index["date"], result="fail", blocking=["case"], suite={"subject": "skill:demo"},
             outputs={"config": {"target": "codex", "client_version": "1.0"}}))
         result = self.assess()
         self.assertTrue(result["ready"])
         self.assertEqual(result["checks"][-1]["result"], "FAIL")
         self.index["target"] = "other"
+        self.assertFalse(self.assess()["ready"])
+
+    def test_contradictory_optional_report(self):
+        config = dict(target="codex", client_version="1.0", environment="other")
+        report = dict(schema="eval-result/1", date=self.index["date"], result="pass", blocking=[],
+                      suite={"subject": "skill:demo"}, outputs={"config": config})
+        self.index["evaluation"] = self.write("eval.json", report)
+        self.assertFalse(self.assess()["ready"])
+        config["environment"] = "test"
+        report["blocking"] = ["failed-case"]
+        self.index["evaluation"] = self.write("eval.json", report)
         self.assertFalse(self.assess()["ready"])
 
     def test_missing_stale_or_relabelled(self):
@@ -87,6 +99,13 @@ class ReadinessTests(unittest.TestCase):
         checks["unknown"] = gate
         self.bind()
         self.assertFalse(self.assess()["ready"])
+
+    def test_inventory_scope_survives_rebinding(self):
+        for change in ({"date": "2020-12-01"}, {"target": "other"}, {"client": "other"},
+                       {"environment": "other"}, {"revision": "x"}, {"subject": {}}):
+            with self.subTest(change=change), patch.dict(self.inventory, change):
+                self.bind()
+                self.assertFalse(self.assess()["ready"])
 
     def test_do_not_trust_inventory_summary(self):
         for change in ({"status": "FAIL"}, {"required": False}, {"id": "unknown"}, {"manual": True}):

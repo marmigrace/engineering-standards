@@ -51,23 +51,23 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(result["checks"][-1]["result"], "NOT RUN")
         self.index["evaluation"] = {"result": "N/A", "reason": "No assistant in scope"}
         self.assertEqual(self.assess()["checks"][-1]["result"], "N/A")
-        self.index["evaluation"] = self.write("eval.json", self.failed_report())
+        self.index["evaluation"] = self.write("eval.json", self.report("bad"))
         result = self.assess()
         self.assertTrue(result["ready"])
         self.assertEqual(result["checks"][-1]["result"], "FAIL")
         self.index["target"] = "other"
         self.assertFalse(self.assess()["ready"])
 
-    def failed_report(self):
+    def report(self, variant):
         base = Path(__file__).resolve().parents[1] / "templates/evals"
-        sp, op = base / "agent-suite.toml", base / "fake-outputs-bad.json"
+        sp, op = base / "agent-suite.toml", base / f"fake-outputs-{variant}.json"
         suite, outputs = run_evals.load_suite(sp), run_evals.load_outputs(op)
         report = run_evals.receipt(sp, suite, op, outputs, *run_evals.evaluate(suite, outputs))
         report["outputs"]["config"].update(target="codex", client_version="1.0", environment="test")
         return report
 
     def test_contradictory_optional_report(self):
-        report = self.failed_report()
+        report = self.report("bad")
         config = report["outputs"]["config"]
         with patch.dict(config, environment="other"):
             self.index["evaluation"] = self.write("eval.json", report)
@@ -77,6 +77,69 @@ class ReadinessTests(unittest.TestCase):
             report["blocking"] = blockers
             self.index["evaluation"] = self.write("eval.json", report)
             self.assertFalse(self.assess()["ready"])
+
+    def test_report_must_match_run_counts(self):
+        report = self.report("fixed")
+        self.index["evaluation"] = self.write("eval.json", report)
+        self.assertTrue(self.assess()["ready"])
+        case = report["cases"][0]
+        self.assertEqual(case["status"], "PASS")
+        for change in ({"runs": 0, "passed": 0, "pass_at_k": False, "pass_hat_k": False},
+                       {"runs": 2, "passed": 2, "pass_hat_k": False},
+                       {"k": 0}, {"passed": True}, {"passed": 4}, {"passed": 2, "failures": [["miss"]]},
+                       {"gate": "other"}, {"failures": [["miss"]]}, {"pass_hat_k": False}):
+            with self.subTest(change=change), patch.dict(case, change):
+                self.index["evaluation"] = self.write("eval.json", report)
+                self.assertFalse(self.assess()["ready"])
+
+    def test_report_respects_each_runner_gate(self):
+        base = Path(__file__).resolve().parents[1] / "templates/evals"
+        sp, op = base / "agent-suite.toml", base / "fake-outputs-fixed.json"
+        suite, outputs = run_evals.load_suite(sp), run_evals.load_outputs(op)
+        outputs["config"].update(target="codex", client_version="1.0", environment="test")
+        case = suite["case"][0]
+        trials = outputs["runs"][case["id"]]
+        trials[0] = {"output": "", "tools": []}
+        for gate, status in (("pass@k", "PASS"), ("none", "FAIL"), ("pass^k", "FAIL")):
+            with self.subTest(gate=gate):
+                case["gate"] = gate
+                report = run_evals.receipt(sp, suite, op, outputs, *run_evals.evaluate(suite, outputs))
+                self.assertEqual(report["cases"][0]["status"], status)
+                self.index["evaluation"] = self.write("eval.json", report)
+                self.assertTrue(self.assess()["ready"])
+        trials.pop()
+        report = run_evals.receipt(sp, suite, op, outputs, *run_evals.evaluate(suite, outputs))
+        self.assertEqual(report["cases"][0]["status"], "NOT RUN")
+        self.index["evaluation"] = self.write("eval.json", report)
+        self.assertTrue(self.assess()["ready"])
+
+    def test_artifact_hash_and_parse_share_bytes(self):
+        path = self.root / "test.json"
+        ref = self.write(path.name, {"schema": "example", "result": "FAIL"})
+        path.write_text('{"schema":"example","result":"PASS"}')
+        original = Path.open
+
+        def replace_on_second_open(file, *args, **kwargs):
+            if opened.call_count > 1:
+                with original(file, "w") as stream:
+                    json.dump({"schema": "example", "result": "FAIL"}, stream)
+            return original(file, *args, **kwargs)
+
+        with patch.object(Path, "open", autospec=True, side_effect=replace_on_second_open) as opened:
+            with self.assertRaisesRegex(ValueError, "Digest mismatch"):
+                evidence.artifact(self.root, ref, "example")
+            self.assertEqual(opened.call_count, 1)
+
+    def test_verified_json_preserves_bytes_and_rejects_duplicate_keys(self):
+        path = self.root / "test.json"
+        raw = b'{\r\n"schema":"example","result":"PASS"\r\n}'
+        path.write_bytes(raw)
+        ref = dict(path=path.name, digest=evidence.sha(raw))
+        self.assertEqual(evidence.artifact(self.root, ref, "example")["result"], "PASS")
+        path.write_bytes(b'{"schema":"example","case":{"result":"FAIL","result":"PASS"}}')
+        ref["digest"] = evidence.sha(path.read_bytes())
+        with self.assertRaisesRegex(ValueError, "Duplicate JSON key"):
+            evidence.artifact(self.root, ref, "example")
 
     def test_missing_stale_or_relabelled(self):
         self.assertFalse(evidence.assess(self.path, self.subject, "2026.12")["ready"])

@@ -1,7 +1,9 @@
 """Verify a point-in-time core workspace handover, never deployment or skill approval."""
+import json
 from datetime import date
 
 import workspace_doctor
+from run_evals import GATES, whole
 from external_skills import OID, read_json, relative, sha
 
 CORE = workspace_doctor.MANUAL["core"]
@@ -24,8 +26,16 @@ def artifact(root, ref, schema):
     name = relative(ref["path"])
     path = root / name
     require("/" not in name and not path.is_symlink() and path.is_file(), "Unsafe or missing " + schema)
-    data = read_json(path)
-    require(sha(path.read_bytes()) == ref["digest"], "Digest mismatch for " + schema)
+    raw = path.read_bytes()
+    require(sha(raw) == ref["digest"], "Digest mismatch for " + schema)
+
+    def unique(pairs):
+        fields = dict(pairs)
+        require(len(fields) == len(pairs), "Duplicate JSON key")
+        return fields
+
+    data = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+    require(isinstance(data, dict), "Expected JSON object")
     require(data["schema"] == schema, "Expected " + schema)
     return data
 
@@ -53,6 +63,27 @@ def check(key, result, method, ref, limitations, required=True):
                 applicable=result != "N/A", limitations=limitations)
 
 
+def validate_case(case):
+    """Reconcile an eval-result/1 case with the counts emitted by run_evals.evaluate."""
+    k, runs, passed = case["k"], case["runs"], case["passed"]
+    gate = case["gate"]
+    require(all(whole(n) for n in (k, runs, passed)) and k > 0 and 0 <= passed <= runs <= k,
+            "Invalid evaluation run counts")
+    require(gate in GATES and isinstance(case["holdout"], bool) and isinstance(case["offline"], bool),
+            "Invalid evaluation gate or case flags")
+    require(isinstance(case["failures"], list) and len(case["failures"]) == runs - passed,
+            "Inconsistent evaluation failures")
+    # The runner omits both flags when no trials ran.
+    if runs or "pass_at_k" in case or "pass_hat_k" in case:
+        require(case["pass_at_k"] is (passed > 0) and case["pass_hat_k"] is (passed == k),
+                "Inconsistent evaluation pass flags")
+    expected = "NOT RUN"
+    if runs == k:
+        success = passed > 0 if gate == "pass@k" else passed == k
+        expected = "PASS" if success else "FAIL"
+    require(case["status"] == expected, "Inconsistent evaluation case status")
+
+
 def evaluation(root, ref, scope):
     if "result" in ref:
         require(set(ref) == {"result", "reason"} and ref["result"] in ("N/A", "NOT RUN")
@@ -65,6 +96,8 @@ def evaluation(root, ref, scope):
             and config.get("environment", scope["environment"]) == scope["environment"], "Evaluation scope mismatch")
     cases = report["cases"]
     require(cases and len({c["id"] for c in cases}) == len(cases), "Missing or duplicate cases")
+    for case in cases:
+        validate_case(case)
     blockers = [c["id"] for c in cases if c["gate"] != "none" and not c["holdout"]
                 and (c["offline"] or c["runs"]) and c["status"] != "PASS"]
     require(report["blocking"] == blockers, "Inconsistent mandatory evaluation results")

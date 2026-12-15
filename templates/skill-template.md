@@ -1,25 +1,25 @@
 ---
 name: <kebab-case-name>
-description: <what this skill does and when to use it>
+description: <what the skill does and when to use it; 1-1024 characters>
 ---
 
 # <Skill name>
 
 ## Use when
 
-<!-- State the task and triggering conditions. -->
+<!-- State the task and concrete triggering conditions. -->
 
 ## Do not use when
 
-<!-- State exclusions, risks or cases routed elsewhere. -->
+<!-- State exclusions, risks and cases routed elsewhere. -->
 
 ## Inputs and assumptions
 
-<!-- Name required inputs and distinguish assumptions from verified facts. -->
+<!-- Name required inputs; distinguish assumptions from verified facts. -->
 
 ## Procedure
 
-1. <!-- Give bounded, actionable steps. -->
+1. <!-- Give bounded, actionable steps that work from an installed package. -->
 
 ## Output
 
@@ -29,6 +29,11 @@ description: <what this skill does and when to use it>
 
 <!-- State validation, missing-input handling and when to stop or ask. -->
 
+## Examples
+
+- Trigger: <!-- A realistic request -->. Expected result: <!-- What the skill should produce or do -->.
+- Not a trigger: <!-- A nearby request that should not select this skill -->.
+
 ## References
 
-<!-- Link only to sources needed to perform this task. -->
+<!-- Use relative paths for bundled resources; link stable, reviewed external sources. -->

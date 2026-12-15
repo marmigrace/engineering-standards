@@ -28,6 +28,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 try:
     import tomllib
@@ -85,6 +86,7 @@ HIDDEN_CHARS = re.compile("[\u200b-\u200f\u2028-\u202e\u2060-\u2064\u2066-\u2069
 SKILL_ROOTS = ("skills/", ".claude/skills/", ".github/skills/", ".agents/skills/")
 SKILL_NAME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 PLUGIN_SKILL_ROOT = re.compile(r"^plugins/[^/]+/skills/")
+PACKAGE_LINK = re.compile(r"!?\[[^\]]*\]\(\s*(?:<([^>\n]+)>|([^\s)]+))")
 MARKETPLACE = ".claude-plugin/marketplace.json"
 
 # Infrastructure as code (Cloud tier); see docs/cloud/terraform-terragrunt-standard.md.
@@ -429,7 +431,7 @@ def frontmatter(text):
 
 
 def check_skills(root, files):
-    """BL-48: each skill has valid metadata, and a skill kept in two skill folders is the same in both."""
+    """BL-48: validate skill metadata, package references and duplicate copies."""
     skills = {}
     for name in files:
         plugin_root = PLUGIN_SKILL_ROOT.match(name)
@@ -453,6 +455,49 @@ def check_skills(root, files):
             yield "BL-48", name, "missing description"
         elif len(description) > 1024:  # a folded (>) or literal (|) block is not measured
             yield "BL-48", name, f"description is {len(description)} characters; keep it to 1024"
+        package = root / root_dir / folder
+        package_root = package.resolve()
+        if package.is_symlink():
+            yield "BL-48", package.relative_to(root).as_posix(), "skill package directories must not be symlinks"
+        for path in package.rglob("*"):
+            if path.is_symlink():
+                yield "BL-48", path.relative_to(root).as_posix(), "symlinks are not allowed inside a skill package"
+            if not path.is_file() or path.suffix.lower() not in {".md", ".txt"}:
+                continue
+            fence = None
+            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                if path.name != "SKILL.md":
+                    found = HIDDEN_CHARS.findall(line[1:] if number == 1 and line.startswith("\ufeff") else line)
+                    if found:
+                        codes = ", ".join(sorted({f"U+{ord(char):04X}" for char in found}))
+                        yield "BL-47", f"{path.relative_to(root).as_posix()}:{number}", \
+                            f"hidden or bidirectional characters ({codes}) in skill package resource"
+                marker = FENCE.match(line)
+                if marker:
+                    value = marker.group(1)
+                    if fence is None:
+                        fence = value
+                    elif value[0] == fence[0] and len(value) >= len(fence):
+                        fence = None
+                    continue
+                if fence is not None:
+                    continue
+                line = re.sub(r"`+.*?`+", "", line)
+                for match in PACKAGE_LINK.finditer(line):
+                    target = match.group(1) or match.group(2)
+                    parsed = urlsplit(target)
+                    if parsed.scheme or parsed.netloc or not parsed.path:
+                        continue
+                    linked = (path.parent / unquote(parsed.path)).resolve()
+                    try:
+                        linked.relative_to(package_root)
+                    except ValueError:
+                        yield "BL-48", f"{path.relative_to(root).as_posix()}:{number}", \
+                            f"relative reference escapes skill package: {target}"
+                        continue
+                    if not linked.exists():
+                        yield "BL-48", f"{path.relative_to(root).as_posix()}:{number}", \
+                            f"missing in-package reference: {target}"
     for folder, roots in sorted(skills.items()):
         for other in roots[1:]:
             if PLUGIN_SKILL_ROOT.match(roots[0]) and PLUGIN_SKILL_ROOT.match(other):

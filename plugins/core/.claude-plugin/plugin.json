@@ -1,6 +1,6 @@
 {
   "name": "core",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Skills every repository uses: intake, work an issue, review panel, repository sweep and draw a diagram.",
   "author": {
     "name": "marmigrace"

@@ -49,7 +49,7 @@ GOOD = {
 
 
 class BaselineTests(unittest.TestCase):
-    def run_checks(self, changes=None, remove=(), keep_conventions=False):
+    def run_checks(self, changes=None, remove=(), keep_conventions=False, symlinks=()):
         files = {**GOOD, **(changes or {})}
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -60,6 +60,10 @@ class BaselineTests(unittest.TestCase):
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
+            for name, target in symlinks:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.symlink_to(target)
             results, _ = baseline.findings(root)
         # BL-62 (workflow conventions) has its own tests; most fixtures here are minimal workflows.
         return results if keep_conventions else [r for r in results if r[0] != "BL-62"]
@@ -315,6 +319,32 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual(self.rules(changes=other), [])  # two plugins may each ship a skill called demo
         copy = {**good, ".claude/skills/demo/SKILL.md": skill + "Old step.\n"}
         self.assertEqual(self.rules(changes=copy), ["BL-48"])
+
+    def test_skill_package_references_stay_inside_and_exist(self):
+        skill = "---\nname: demo\ndescription: Demo skill.\n---\n# Demo\n\n[Guide](references/guide.md)\n"
+        package = "plugins/core/skills/demo"
+        valid = {f"{package}/SKILL.md": skill, f"{package}/references/guide.md": "# Guide\n"}
+        self.assertEqual(self.rules(changes=valid), [])
+        missing = {f"{package}/SKILL.md": skill.replace("references/guide.md", "references/missing.md")}
+        self.assertEqual(self.rules(changes=missing), ["BL-48"])
+        escaping = {f"{package}/SKILL.md": skill.replace("references/guide.md", "../../../../README.md")}
+        self.assertEqual(self.rules(changes=escaping), ["BL-48"])
+
+    def test_skill_packages_reject_symlinked_resources(self):
+        skill = "---\nname: demo\ndescription: Demo skill.\n---\n"
+        found = self.run_checks(
+            changes={"plugins/core/skills/demo/SKILL.md": skill, "outside.md": "External\n"},
+            symlinks=[("plugins/core/skills/demo/references", "../../../../outside.md")],
+        )
+        self.assertEqual(sorted({rule for rule, _, _ in found}), ["BL-48"])
+
+    def test_skill_package_resources_reject_hidden_controls(self):
+        skill = "---\nname: demo\ndescription: Demo skill.\n---\n"
+        found = self.rules(changes={
+            "plugins/core/skills/demo/SKILL.md": skill,
+            "plugins/core/skills/demo/references/guide.md": "Review\u202e this\n",
+        })
+        self.assertEqual(found, ["BL-47"])
 
     def test_marketplace_plugins_need_a_versioned_manifest(self):
         market = '{"name": "m", "plugins": [{"name": "core", "source": "./plugins/core"}, ' \

@@ -1,8 +1,10 @@
 import importlib.util
+import io
 import json
 import subprocess
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -105,6 +107,12 @@ class ExternalSkillsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ext.load_lock(path)
 
+    def test_missing_lock_fails_closed(self):
+        with redirect_stdout(io.StringIO()) as output:
+            result = ext.main(["catalogue", "--lock", str(self.root / "missing-lock.json")])
+        self.assertEqual(result, 1)
+        self.assertEqual(json.loads(output.getvalue())["status"], "BLOCKED")
+
     def test_symlink_and_escaping_path_block(self):
         (self.skill / "link.md").symlink_to("../../LICENSE")
         self.commit()
@@ -124,6 +132,25 @@ class ExternalSkillsTests(unittest.TestCase):
         self.assertFalse((dest / "SKILL.md").stat().st_mode & 0o111)
         (dest / "SKILL.md").write_text("changed")
         with self.assertRaises(ValueError):
+            ext.verify(self.name, package, licence, "codex", self.workspace)
+
+    def test_verify_covers_nested_and_rejects_untracked_package_files(self):
+        reference = self.skill / "references/guide.md"
+        reference.parent.mkdir()
+        reference.write_text("Reviewed guide\n")
+        self.commit()
+        self.lock = self.make_lock()
+        licence, package = self.inspect()
+        dest = ext.install(self.lock, self.name, package, licence, "codex", self.workspace,
+                           self.approval(licence, package))
+        self.assertIn("references/guide.md", package[1]["files"])
+        self.assertEqual(ext.verify(self.name, package, licence, "codex", self.workspace), dest)
+        (dest / "unexpected.md").write_text("Unreviewed file\n")
+        with self.assertRaises(ValueError):
+            ext.verify(self.name, package, licence, "codex", self.workspace)
+
+        (dest / "untracked.md").write_text("Not in the reviewed package\n")
+        with self.assertRaisesRegex(ValueError, "differs from reviewed source"):
             ext.verify(self.name, package, licence, "codex", self.workspace)
 
     def test_missing_or_mismatched_review_blocks(self):

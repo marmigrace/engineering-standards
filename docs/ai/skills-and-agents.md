@@ -20,6 +20,16 @@ A skill should make its intended use and limits clear to a reader or a routing s
 
 Start from the [skill outline](https://github.com/marmigrace/engineering-standards/blob/main/templates/skill-template.md). Add only what is needed for the task; avoid generic filler, repeated policy and hidden requirements.
 
+### Author a portable skill
+
+For this marketplace, keep one editable source at `plugins/<plugin>/skills/<name>/SKILL.md`. Keep plugin metadata in `plugins/<plugin>/.claude-plugin/plugin.json`; keep the marketplace catalogue at `.claude-plugin/marketplace.json`. Optional `references/`, `scripts/` and `assets/` belong inside the skill directory, not inside `.claude-plugin/`.
+
+Use the portable Agent Skills fields by default. `name` is 1-64 lowercase ASCII letters, digits and single hyphens, and must match the directory name. `description` is 1-1024 characters and says both what the skill does and when to select it. Avoid Claude Code's reserved standalone names `synced` and `anthropic-skills`; keep names unique across this marketplace even though plugins namespace their commands. Use additional Claude-specific frontmatter only when the target needs it and its behaviour has been reviewed.
+
+The body should state when to use and not use the skill, required inputs and assumptions, a bounded procedure, output, checks and stop conditions, and practical examples. Include a realistic trigger and expected result, plus a nearby non-trigger or refusal case where meaningful. Aim for fewer than 500 lines; move optional detail into focused, on-demand package references rather than imposing a token limit.
+
+Every relative resource link must resolve inside the package and work after a clean install. Do not rely on this repository's checkout, another skill's files, absolute paths or unpinned generated copies. Link stable, reviewed external standards. Review scripts, executable bits, hooks, `allowed-tools`, dynamic shell substitutions, network references, licences and transitive dependencies as code; metadata is not a permission boundary. Prefer deterministic scripts for repeatable checks, but do not add dependencies or capabilities without the relevant owner decision.
+
 ## Define an agent
 
 Describe the role and intended users, then make its operating boundary explicit:
@@ -56,6 +66,8 @@ Give each skill one home and let other repositories load it from there, rather t
 - **Pinned copies for other agents.** Assistants that do not read plugins need the files in the repository. Copy them with a tool that records the source and version in a lock file, such as the [skills CLI](https://github.com/vercel-labs/skills) and its `skills-lock.json`, and never edit the copy: fix the skill at its home and update. Add an offline check that hashes the copied files against the lock file, so CI catches drift without needing access to the source repository.
 - **Layered standards.** Where a private layer adds skills on top of a public standard, keep generic skills in the public standard and only what cannot be shared in the private layer. Repositories read the public standard first, then the private layer.
 - Keep a register of every skill: its home, the plugin or package that ships it, and what happens to any old copies. Retire a duplicate by deleting it and pointing the register at the home.
+
+Choose one loading mechanism per target. In particular, do not enable a Claude Code plugin and also install the same package as a native project skill unless a fresh-session test proves the client handles that combination as intended. A symlink or matching hash proves where bytes came from, not that two discovery mechanisms will not expose duplicate routes.
 
 ## Adopt external skills as dependencies
 
@@ -176,7 +188,8 @@ Sources reviewed 14 December 2026: [VS Code skill locations](https://code.visual
 
 ## Sources
 
-- Anthropic: [Agent Skills in Claude Code](https://code.claude.com/docs/en/skills), [subagents](https://code.claude.com/docs/en/sub-agents), [Building effective agents](https://www.anthropic.com/research/building-effective-agents) and [example skills](https://github.com/anthropics/skills).
+- Anthropic: [Agent Skills in Claude Code](https://code.claude.com/docs/en/skills), [plugin overview](https://code.claude.com/docs/en/plugins/overview), [plugin manifest](https://code.claude.com/docs/en/plugins/manifest-reference), [plugin evals](https://code.claude.com/docs/en/plugin-evals), [subagents](https://code.claude.com/docs/en/sub-agents), [Building effective agents](https://www.anthropic.com/research/building-effective-agents) and [example skills](https://github.com/anthropics/skills).
+- [Agent Skills specification](https://agentskills.io/specification).
 - [AGENTS.md](https://agents.md/), an open format for shared agent instructions across tools.
 - [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/) for tool misuse, privilege and memory risks.
 - [AI development and agents](ai-development.md) covers broader AI reliability, security and evaluation practices.

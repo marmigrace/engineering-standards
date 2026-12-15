@@ -12,6 +12,12 @@ Write for the reader's task, and give every project a clear front door.
 
     Clear, accurate writing for the reader's task.
 
+-   :material-file-document-edit-outline: **[House writing style](house-writing-style.md)**
+
+    ---
+
+    Plain rules, phrases to avoid and a reviewer checklist.
+
 -   :material-file-document-edit-outline: **[README standard](readme-standard.md)**
 
     ---

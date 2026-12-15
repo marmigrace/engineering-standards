@@ -155,6 +155,7 @@ nav:
   - Documentation:
       - documentation/index.md
       - documentation/writing-and-documentation.md
+      - documentation/house-writing-style.md
       - documentation/readme-standard.md
       - documentation/generated-documents.md
       - documentation/docs-site-platform.md

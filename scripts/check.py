@@ -16,6 +16,7 @@ PY = sys.executable
 
 CHECKS = [
     ("Local Markdown links", [PY, "scripts/check_local_links.py"]),
+    ("Brand contrast", [PY, "scripts/check_brand_contrast.py"]),
     ("Repository baseline", [PY, "scripts/check_baseline.py"]),
     ("Diagrams", [PY, "scripts/check_diagrams.py"]),
     ("Workflow conventions", [PY, "scripts/check_workflows.py"]),

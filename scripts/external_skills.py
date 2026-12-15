@@ -114,10 +114,45 @@ def inspect(source, lock, names):
         if git(source, "rev-parse", commit + ":" + entry["path"]).decode().strip() != entry["blob"]:
             raise ValueError("Licence or manifest pin mismatch")
     licence = read_blob(source, lock["licence"]["blob"])
-    read_blob(source, lock["manifest"]["blob"])
+    manifest_data = read_blob(source, lock["manifest"]["blob"])
     packages = {}
     for name in names:
         row = lock["skills"][name]
+        plugin = row.get("plugin")
+        plugin_version = row.get("plugin_version")
+        if plugin is not None or plugin_version is not None:
+            if not isinstance(plugin, str) or not isinstance(plugin_version, str):
+                raise ValueError("Incomplete plugin pin")
+            parts = PurePosixPath(row["path"]).parts
+            try:
+                skills_index = parts.index("skills")
+            except ValueError as error:
+                raise ValueError("Plugin skill path has no skills directory") from error
+            if skills_index < 1 or skills_index != len(parts) - 2 or parts[skills_index - 1] != plugin:
+                raise ValueError("Plugin skill path does not match its plugin pin")
+            plugin_root = "/".join(parts[:skills_index])
+            plugin_manifest_path = f"{plugin_root}/.claude-plugin/plugin.json"
+            plugin_blob = git(source, "rev-parse", f"{commit}:{plugin_manifest_path}").decode().strip()
+            try:
+                plugin_manifest = json.loads(read_blob(source, plugin_blob))
+                marketplace = json.loads(manifest_data)
+            except (ValueError, UnicodeDecodeError) as error:
+                raise ValueError("Invalid plugin or marketplace manifest") from error
+            if not isinstance(plugin_manifest, dict) or not isinstance(marketplace, dict):
+                raise ValueError("Invalid plugin or marketplace manifest")
+            if plugin_manifest.get("name") != plugin or plugin_manifest.get("version") != plugin_version:
+                raise ValueError("Plugin pin mismatch")
+            listed_plugins = marketplace.get("plugins") if isinstance(marketplace, dict) else None
+            if listed_plugins is not None:
+                if not isinstance(listed_plugins, list):
+                    raise ValueError("Invalid marketplace plugin list")
+                entries = [entry for entry in listed_plugins
+                           if isinstance(entry, dict) and entry.get("name") == plugin]
+                if len(entries) != 1:
+                    raise ValueError("Marketplace plugin pin mismatch")
+                source_path = entries[0].get("source")
+                if isinstance(source_path, str) and source_path.removeprefix("./").rstrip("/") != plugin_root:
+                    raise ValueError("Marketplace plugin source mismatch")
         if git(source, "rev-parse", commit + ":" + row["path"]).decode().strip() != row["tree"]:
             raise ValueError(f"Skill tree mismatch: {name}")
         entries = git(source, "ls-tree", "-r", "-z", row["tree"]).split(b"\0")
@@ -145,8 +180,113 @@ def inspect(source, lock, names):
             raise ValueError("Package inventory mismatch")
         digest = sha(json.dumps(metadata, sort_keys=True, separators=(",", ":")).encode())
         packages[name] = (files, {"tree": row["tree"], "package_sha256": digest, "files": metadata,
-                                  "policy": row["policy"]})
+                                  "policy": row["policy"], "plugin": row.get("plugin"),
+                                  "plugin_version": row.get("plugin_version")})
     return licence, packages
+
+
+def marketplace_name(source, lock):
+    data = json.loads(read_blob(source, lock["manifest"]["blob"]))
+    name = data.get("name") if isinstance(data, dict) else None
+    if not isinstance(name, str) or not name:
+        raise ValueError("Marketplace manifest has no name")
+    return name
+
+
+def enabled_plugins(workspace):
+    enabled = set()
+    for relative_path in (".claude/settings.json", ".claude/settings.local.json"):
+        path = Path(workspace) / relative_path
+        if not path.is_file():
+            continue
+        try:
+            settings = read_json(path)
+        except (OSError, ValueError) as error:
+            raise ValueError(f"Invalid Claude settings: {relative_path}") from error
+        plugins = settings.get("enabledPlugins", {})
+        if not isinstance(plugins, dict):
+            raise ValueError(f"Invalid enabledPlugins object: {relative_path}")
+        enabled.update(name for name, value in plugins.items() if value)
+    return enabled
+
+
+def skill_routes(name, workspace):
+    routes = []
+    for folder in sorted(set(TARGETS.values())):
+        path = Path(workspace) / folder / name
+        if path.exists() or path.is_symlink():
+            routes.append((folder, path))
+    return routes
+
+
+def check_routes(name, workspace, plugin=None, active_plugins=None):
+    routes = skill_routes(name, workspace)
+    if len(routes) > 1:
+        raise ValueError(f"second loading route for {name}")
+    if plugin and plugin in (active_plugins if active_plugins is not None else enabled_plugins(workspace)) and routes:
+        raise ValueError(f"second loading route for {name}: {plugin} is enabled")
+    return routes
+
+
+def check_source_packages(source, lock, packages):
+    plugin_roots = {}
+    for name, row in lock["skills"].items():
+        if row.get("plugin") is None:
+            continue
+        parts = PurePosixPath(row["path"]).parts
+        skills_index = parts.index("skills")
+        plugin_root = "/".join(parts[:skills_index])
+        plugin_roots.setdefault(plugin_root, set()).add(name)
+
+    for name, (expected, metadata) in packages.items():
+        directory = Path(source) / lock["skills"][name]["path"]
+        if directory.is_symlink() or not directory.is_dir():
+            raise ValueError(f"Missing or unsafe skill package: {name}")
+        actual = {}
+        for path in directory.rglob("*"):
+            if path.is_symlink():
+                raise ValueError(f"Symlink in skill package: {name}")
+            if not path.is_file() and not path.is_dir():
+                raise ValueError(f"Unsafe skill package entry: {name}")
+            if path.is_file():
+                relative_path = relative(path.relative_to(directory).as_posix())
+                mode = "100755" if path.stat().st_mode & 0o111 else "100644"
+                if mode != metadata["files"].get(relative_path, {}).get("mode"):
+                    raise ValueError(f"Skill package mode mismatch: {name}")
+                actual[relative_path] = path.read_bytes()
+        if actual != expected:
+            raise ValueError(f"Working skill package differs from lock: {name}")
+
+    for plugin_root, expected in plugin_roots.items():
+        skills_root = Path(source) / plugin_root / "skills"
+        if skills_root.is_symlink() or not skills_root.is_dir():
+            raise ValueError(f"Missing or unsafe plugin skills directory: {plugin_root}")
+        actual = set()
+        for path in skills_root.iterdir():
+            if path.is_symlink():
+                raise ValueError(f"Symlink in plugin skills directory: {plugin_root}")
+            if path.is_dir() and (path / "SKILL.md").is_file():
+                actual.add(path.name)
+        if actual != expected:
+            raise ValueError(f"Plugin skill inventory mismatch: {plugin_root}")
+
+
+def check(lock, source, workspace=None):
+    git(source, "merge-base", "--is-ancestor", lock["commit"], "HEAD")
+    names = list(lock["skills"])
+    licence, packages = inspect(source, lock, names)
+    check_source_packages(source, lock, packages)
+    if workspace is not None:
+        workspace = clean_path(workspace)
+        active = enabled_plugins(workspace)
+        market = marketplace_name(source, lock)
+        for name in names:
+            plugin = lock["skills"][name].get("plugin")
+            plugin_id = f"{plugin}@{market}" if plugin else None
+            check_routes(name, workspace, plugin_id, active)
+    return {"schema": "external-skill-lock-check/1", "status": "PASS", "commit": lock["commit"],
+            "skills": names, "workspace": str(workspace) if workspace is not None else None,
+            "integrity": "PASS", "evaluation": "NOT RUN"}
 
 
 def clean_path(path):
@@ -214,9 +354,10 @@ def install(lock, name, package, licence, target, workspace, approval):
     return dest
 
 
-def verify(name, package, licence, target, workspace):
+def verify(name, package, licence, target, workspace, plugin=None):
+    workspace = clean_path(workspace)
     expected = pilot_files(name, package, licence)
-    directory = clean_path(Path(workspace) / TARGETS[target] / name)
+    directory = clean_path(workspace / TARGETS[target] / name)
     if not directory.is_dir():
         raise ValueError("Pilot skill is not installed")
     actual = {}
@@ -229,12 +370,13 @@ def verify(name, package, licence, target, workspace):
             actual[path.relative_to(directory).as_posix()] = path.read_bytes()
     if actual != expected:
         raise ValueError("Installed package differs from reviewed source")
+    check_routes(name, workspace, plugin)
     return directory
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("catalogue", "inspect", "stage", "install", "verify"))
+    parser.add_argument("action", choices=("catalogue", "check", "inspect", "stage", "install", "verify"))
     parser.add_argument("--lock", type=Path, default=ROOT / "capabilities/azure-skills.lock.json")
     parser.add_argument("--source", type=Path)
     select = parser.add_mutually_exclusive_group()
@@ -243,6 +385,7 @@ def main(argv=None):
     parser.add_argument("--destination", type=Path)
     parser.add_argument("--workspace", type=Path)
     parser.add_argument("--target", choices=TARGETS)
+    parser.add_argument("--plugin")
     parser.add_argument("--approval", type=Path)
     parser.add_argument("--apply", action="store_true")
     args = parser.parse_args(argv)
@@ -251,6 +394,11 @@ def main(argv=None):
         if args.action == "catalogue":
             print(json.dumps({"schema": lock["schema"], "skills": lock["skills"], "profiles": lock["profiles"],
                               "status": "CANDIDATE", "evaluation": "NOT RUN"}, indent=2))
+            return 0
+        if args.action == "check":
+            if args.source is None:
+                raise ValueError("Specify a local source")
+            print(json.dumps(check(lock, args.source, args.workspace), indent=2))
             return 0
         if args.source is None or not (args.profile or args.skill):
             raise ValueError("Specify a local source and a profile or skill")
@@ -279,7 +427,7 @@ def main(argv=None):
                 dest = install(lock, args.skill, packages[args.skill], licence, args.target,
                                args.workspace, read_json(args.approval))
             else:
-                dest = verify(args.skill, packages[args.skill], licence, args.target, args.workspace)
+                dest = verify(args.skill, packages[args.skill], licence, args.target, args.workspace, args.plugin)
             receipt["workspace_copy"] = str(dest)
         print(json.dumps(receipt, indent=2))
         return 0

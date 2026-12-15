@@ -24,10 +24,12 @@ is reported as BLOCKED, never as a pass, and fails the run.
 import argparse
 import datetime
 import json
+import posixpath
 import re
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 try:
     import tomllib
@@ -36,6 +38,7 @@ except ModuleNotFoundError:  # Python before 3.11: the TOML exceptions file need
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_lessons as lessons_register  # noqa: E402
+import check_local_links as local_links  # noqa: E402
 import check_workflows as workflow_conventions  # noqa: E402
 
 MAX_SCAN_BYTES = 1_000_000
@@ -82,9 +85,12 @@ AGENT_FILES = re.compile(
     r"|^(\.claude|\.github/(agents|prompts|instructions|skills)|\.cursor/rules|agents|skills)/.+\.(md|mdc|json|ya?ml)$"
 )
 HIDDEN_CHARS = re.compile("[\u200b-\u200f\u2028-\u202e\u2060-\u2064\u2066-\u2069\ufeff\U000e0000-\U000e007f]")
-SKILL_ROOTS = ("skills/", ".claude/skills/", ".github/skills/", ".agents/skills/")
+SKILL_ROOTS = ("skills/", ".claude/skills/", ".github/skills/", ".agents/skills/", ".gemini/skills/")
 SKILL_NAME = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 PLUGIN_SKILL_ROOT = re.compile(r"^plugins/[^/]+/skills/")
+# A distributed package, or a folder that holds packages.
+PLUGIN_SKILL_PACKAGE = re.compile(r"^plugins/[^/]+/skills/[^/]+(?=/)")
+PLUGIN_SKILL_PATH = re.compile(r"^plugins/[^/]+(/skills(/.*)?)?$")
 MARKETPLACE = ".claude-plugin/marketplace.json"
 
 # Infrastructure as code (Cloud tier); see docs/cloud/terraform-terragrunt-standard.md.
@@ -145,11 +151,16 @@ def git(root, *args):
     return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True)
 
 
-def repo_files(root):
+def listed_paths(root):
+    """Paths Git tracks or would add, including symlinks to folders."""
     output = subprocess.check_output(
         ["git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"]
     )
-    return sorted({p.decode("utf-8") for p in output.split(b"\0") if p and (root / p.decode("utf-8")).is_file()})
+    return sorted({p.decode("utf-8") for p in output.split(b"\0") if p})
+
+
+def repo_files(root):
+    return [p for p in listed_paths(root) if (root / p).is_file()]
 
 
 def read_text(path):
@@ -407,11 +418,15 @@ def check_hidden_characters(root, files):
             text = (root / name).read_text(encoding="utf-8")
         except UnicodeDecodeError:
             continue
-        for number, line in enumerate(text.splitlines(), 1):
-            found = HIDDEN_CHARS.findall(line[1:] if number == 1 and line.startswith("\ufeff") else line)
-            if found:
-                codes = ", ".join(sorted({f"U+{ord(c):04X}" for c in found}))
-                yield "BL-47", f"{name}:{number}", f"hidden or bidirectional characters ({codes}) in agent instructions"
+        yield from hidden_characters(name, text, "agent instructions")
+
+
+def hidden_characters(name, text, where):
+    for number, line in enumerate(text.splitlines(), 1):
+        found = HIDDEN_CHARS.findall(line[1:] if number == 1 and line.startswith("\ufeff") else line)
+        if found:
+            codes = ", ".join(sorted({f"U+{ord(c):04X}" for c in found}))
+            yield "BL-47", f"{name}:{number}", f"hidden or bidirectional characters ({codes}) in {where}"
 
 
 def frontmatter(text):
@@ -429,7 +444,7 @@ def frontmatter(text):
 
 
 def check_skills(root, files):
-    """BL-48: each skill has valid metadata, and a skill kept in two skill folders is the same in both."""
+    """BL-48: validate skill metadata, package references and duplicate copies."""
     skills = {}
     for name in files:
         plugin_root = PLUGIN_SKILL_ROOT.match(name)
@@ -463,6 +478,136 @@ def check_skills(root, files):
                 (root / f"{roots[0]}{folder}{f}").read_bytes() == (root / f"{other}{folder}{f}").read_bytes() for f in first)
             if not same:
                 yield "BL-48", f"{other}{folder}", f"differs from {roots[0]}{folder}; keep one copy and link the other"
+    yield from check_packages(root, files)
+    yield from check_plugin_skill_aliases(root, files)
+
+
+def check_packages(root, files):
+    """BL-47 and BL-48 for distributed plugins/*/skills packages: what Git ships is self-contained.
+
+    Project skills (.claude/skills and the like) stay in their repository, so they may link into it.
+    """
+    for name in listed_paths(root):
+        if PLUGIN_SKILL_PATH.match(name) and (root / name).is_symlink() \
+                and ("/skills" in name or (root / name / "skills").is_dir()):
+            yield "BL-48", name, "symlinks are not allowed in a distributed skill package"
+    packages = {}
+    for name in files:
+        match = PLUGIN_SKILL_PACKAGE.match(name)
+        if match and not (root / name).is_symlink():
+            packages.setdefault(match.group(0), set()).add(name)
+    for package, members in sorted(packages.items()):
+        shipped = members | {parent.as_posix() for name in members for parent in Path(name).parents}
+        for name in sorted(members):
+            with open(root / name, "rb") as handle:
+                data = handle.read(MAX_SCAN_BYTES)
+            if b"\0" in data:
+                continue  # binary asset
+            text = data.decode("utf-8", errors="replace")
+            if not AGENT_FILES.search(name):  # check_hidden_characters reports those
+                yield from hidden_characters(name, text, "skill package resource")
+            if not name.lower().endswith((".md", ".txt")):
+                continue
+            for number, target in local_links.all_link_targets(text):
+                problem = package_link_problem(root, package, shipped, name, target)
+                if problem:
+                    yield "BL-48", f"{name}:{number}", f"{problem}: {target}"
+
+
+def package_link_problem(root, package, shipped, name, target):
+    """Why a link in a package file would not work from an installed package, or None."""
+    parsed = urlsplit(target)
+    if parsed.scheme == "file" or len(parsed.scheme) == 1:  # one letter is a Windows drive
+        return "absolute path reference"
+    if parsed.scheme or parsed.netloc:
+        return None
+    linked = name
+    if parsed.path:
+        linked = posixpath.normpath(posixpath.join(posixpath.dirname(name), unquote(parsed.path)))
+        if linked != package and not linked.startswith(package + "/"):
+            return "relative reference escapes skill package"
+        if linked not in shipped:  # exact case, and not ignored by Git
+            return "missing in-package reference"
+    if parsed.fragment and linked.lower().endswith(".md") \
+            and unquote(parsed.fragment) not in local_links.anchors(root / linked):
+        return "missing anchor"
+    return None
+
+
+def check_plugin_skill_aliases(root, files):
+    settings_path = ".claude/settings.json"
+    if settings_path not in files:
+        return
+    try:
+        settings = json.loads(read_text(root / settings_path))
+    except ValueError:
+        yield "BL-48", settings_path, "not valid JSON; cannot check enabled plugin skill aliases"
+        return
+    if not isinstance(settings, dict):
+        yield "BL-48", settings_path, "not a JSON object; cannot check enabled plugin skill aliases"
+        return
+    enabled = settings.get("enabledPlugins", {})
+    if not isinstance(enabled, dict):
+        yield "BL-48", settings_path, "enabledPlugins must be an object"
+        return
+    active = {name for name, value in enabled.items() if value}
+    if not active or MARKETPLACE not in files:
+        return
+    try:
+        marketplace = json.loads(read_text(root / MARKETPLACE))
+    except ValueError:
+        return  # check_marketplace reports the malformed marketplace
+    if not isinstance(marketplace, dict) or not isinstance(marketplace.get("name"), str):
+        return
+    plugins = marketplace.get("plugins", [])
+    if not isinstance(plugins, list):
+        return
+
+    native = set()
+    prefix = ".claude/skills/"
+    for path in files:
+        if not path.startswith(prefix):
+            continue
+        relative = path[len(prefix):]
+        if relative.endswith("/SKILL.md") and relative.count("/") == 1:
+            native.add(relative[:-len("/SKILL.md")])
+    aliases = root / prefix.rstrip("/")
+    if aliases.is_dir():
+        for alias in aliases.iterdir():
+            if not alias.is_symlink():
+                continue
+            try:
+                target = alias.resolve(strict=True)
+                target.relative_to(root.resolve())
+            except (OSError, ValueError):
+                yield "BL-48", alias.relative_to(root).as_posix(), \
+                    "Claude skill aliases must resolve inside the repository"
+                continue
+            if target.is_dir() and (target / "SKILL.md").is_file():
+                native.add(alias.name)
+    if not native:
+        return
+
+    for plugin in plugins:
+        if not isinstance(plugin, dict) or not isinstance(plugin.get("name"), str):
+            continue
+        plugin_id = f"{plugin['name']}@{marketplace['name']}"
+        source = plugin.get("source")
+        if plugin_id not in active or not isinstance(source, str):
+            continue
+        source = source.removeprefix("./").rstrip("/")
+        if not source or source.startswith("/") or "\\" in source or ".." in source.split("/"):
+            continue
+        skill_prefix = f"{source}/skills/"
+        packaged = {
+            path[len(skill_prefix):-len("/SKILL.md")]
+            for path in files
+            if path.startswith(skill_prefix) and path.endswith("/SKILL.md")
+            and "/" not in path[len(skill_prefix):-len("/SKILL.md")]
+        }
+        for name in sorted(native & packaged):
+            yield "BL-48", settings_path, \
+                f"{name!r} is exposed by both {plugin_id} and .claude/skills; choose one loading mechanism"
 
 
 def check_marketplace(root, files):
@@ -474,7 +619,13 @@ def check_marketplace(root, files):
     except (ValueError, AttributeError):
         yield "BL-48", MARKETPLACE, "not a JSON object with a plugins list"
         return
+    if not isinstance(plugins, list):
+        yield "BL-48", MARKETPLACE, "plugins must be a list"
+        return
     for plugin in plugins:
+        if not isinstance(plugin, dict):
+            yield "BL-48", MARKETPLACE, "plugin entries must be objects"
+            continue
         name, source = plugin.get("name", ""), plugin.get("source")
         if not isinstance(source, str):
             continue  # a git, GitHub or URL source is fetched, not checked here

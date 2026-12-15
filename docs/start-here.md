@@ -31,7 +31,7 @@ Work from the board, one issue at a time.
 - Names: [naming and versioning](delivery/naming-and-versioning.md) covers files, documents, code identifiers per language, branches, commits and releases. Azure resources follow [Azure naming and tagging](cloud/azure-naming-and-tagging.md).
 - Code: use the profile for each language in the repository: Python in [starter setup](delivery/starter-setup.md), and TypeScript, JavaScript, Java, C++, Bash, PowerShell and KQL in [language and runtime profiles](delivery/language-profiles.md).
 - Infrastructure: Terraform and Terragrunt follow the [Terraform and Terragrunt code standard](cloud/terraform-terragrunt-standard.md).
-- AI, agents and skills: [AI development](ai/ai-development.md), [skills and agents](ai/skills-and-agents.md), [agent harness](ai/agent-harness.md) and [learning from mistakes](ai/learning-from-mistakes.md).
+- AI, agents and skills: [AI development](ai/ai-development.md), the [skill authoring standard](ai/skills-and-agents.md#author-a-portable-skill), [shared-skill distribution](ai/shared-skills.md), [agent harness](ai/agent-harness.md) and [learning from mistakes](ai/learning-from-mistakes.md).
 - Shared skills: turn on the [skill groups](ai/shared-skills.md) for the repository's type in `.claude/settings.json`. The `intake`, `work-an-issue`, `review-panel` and `repo-sweep` skills named on this page come from the core group.
 - Folders and README: put files where the [repository structure](delivery/repository-structure.md) for the repository's type says, and keep the README to the [README standard](documentation/readme-standard.md).
 - Writing: [writing and documentation](documentation/writing-and-documentation.md). Australian English unless the project chooses otherwise.

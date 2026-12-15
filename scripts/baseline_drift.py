@@ -26,7 +26,7 @@ A repository whose issues are disabled (HTTP 404 or 410) is skipped with a
 warning. An issue, open or closed, with the same title counts as already raised.
 
 Exit codes: 0 when nothing drifts or issues were raised, 1 when pins drift and
---open-issues was not given, 2 on bad input or an API error.
+--open-issues was not given, 2 on bad input, an API error or zero repositories checked.
 """
 
 import argparse
@@ -249,6 +249,9 @@ def collect(gh, repos, standard, release, release_sha, open_issues):
             else:
                 warn(row, f"GitHub API error {err.code}")
                 report.append(row._replace(state=f"error: HTTP {err.code}"))
+        except (urllib.error.URLError, TimeoutError, OSError) as err:
+            warn(row, f"cannot reach GitHub: {err.__class__.__name__}")
+            report.append(row._replace(state="error: unreachable"))
     return report
 
 
@@ -298,6 +301,9 @@ def main(argv=None):
     except urllib.error.HTTPError as err:
         print(f"error: GitHub API {err.code}", file=sys.stderr)
         return 2
+    except (urllib.error.URLError, TimeoutError, OSError) as err:
+        print(f"error: cannot reach GitHub: {err.__class__.__name__}", file=sys.stderr)
+        return 2
 
     text = render_report(release, release_sha, report)
     print(text)
@@ -305,6 +311,10 @@ def main(argv=None):
         with open(args.summary, "a", encoding="utf-8") as handle:
             handle.write(text + "\n")
     drifting = [r for r in report if r.state.startswith("drift")]
+    print(f"{len(report)} repositories checked")
+    if not report:
+        print("error: 0 repositories checked; the token may lack access, so this is a failure, not a pass", file=sys.stderr)
+        return 2
     if has_errors(report):
         return 2
     return 1 if drifting and not args.open_issues else 0

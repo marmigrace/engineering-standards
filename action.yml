@@ -55,6 +55,18 @@ runs:
       with:
         python-version: "3.13"
         update-environment: false  # leave the caller's Python untouched
+    - name: Validate inputs
+      shell: bash
+      env:
+        INPUT_FAIL: ${{ inputs.fail-on-findings }}
+      run: |
+        case "$INPUT_FAIL" in
+          true|false) ;;
+          *)
+            echo "::error title=Standards baseline::fail-on-findings must be 'true' or 'false', not '$INPUT_FAIL'"
+            exit 1
+            ;;
+        esac
     - name: Check the baseline
       id: check
       shell: bash
@@ -68,14 +80,23 @@ runs:
         ACTION_REF: ${{ github.action_ref }}  # recorded in the JSON report as the standard's ref
         ACTION_REPOSITORY: ${{ github.action_repository }}
       run: |
+        root=$(git -C "$INPUT_PATH" rev-parse --show-toplevel 2>/dev/null || true)
+        if [ -n "$root" ] && [ -f "$root/$INPUT_EXCEPTIONS" ]; then
+          echo "::warning title=Standards baseline::$INPUT_EXCEPTIONS is deprecated: move each exception to .github/baseline-exceptions.toml with an owner, approval and expiry."
+        fi
         "$PYTHON" "$ACTION_PATH/scripts/baseline_report.py" --no-fail \
           --tiers "$INPUT_TIERS" --exceptions "$INPUT_EXCEPTIONS" --path "$INPUT_PATH" \
           ${INPUT_JSON:+--json "$INPUT_JSON"}
     - name: Fail on findings
-      if: inputs.fail-on-findings != 'false' && steps.check.outputs.result != 'pass'
+      if: inputs.fail-on-findings != 'false'
       shell: bash
       env:
+        RESULT: ${{ steps.check.outputs.result }}
         FINDINGS: ${{ steps.check.outputs.findings }}
       run: |
-        echo "::error title=Standards baseline::$FINDINGS finding(s); see the job summary"
+        # Fail closed: only an explicit pass succeeds. An empty or missing result is a failure.
+        if [ "$RESULT" = "pass" ]; then
+          exit 0
+        fi
+        echo "::error title=Standards baseline::result '${RESULT:-none}' with ${FINDINGS:-unknown} finding(s); see the job summary"
         exit 1

@@ -12,7 +12,7 @@ An agent says a change is done only after the repository's own checks say so. Ru
 2. **Types and lint.** The project's type checker and linter pass.
 3. **Tests.** The full suite passes. New behaviour has a test that failed before the change.
 4. **Security.** `python3 scripts/check.py` passes, including the [baseline](../baseline/index.md) secret and supply-chain checks.
-5. **Diff review.** Read the whole diff. Remove debug output, unrelated edits and anything the task did not ask for.
+5. **Diff review.** Read the whole diff. Remove debug output, unrelated edits and anything the task did not ask for. Running `/code-review` in the session adds a review by a fresh subagent that has not seen your conversation. Run it on the final commit. It uses your plan's usage and is a self-check: it does not replace the independent reviewer or the owner's approval ([local review](https://code.claude.com/docs/en/code-review-local)).
 
 Put steps 1 to 4 in `scripts/check.py` so one command runs them all, locally and in CI. End the pull request with a short report: each step, its command, and pass, fail, blocked, not run or not applicable. Only pass is pass: a step that was blocked or not run is reported as such, never as passed, and the change is not described as verified while any required step is not a pass. When a step catches a mistake that could recur, record it as a [lesson](learning-from-mistakes.md).
 
@@ -92,6 +92,31 @@ Use this list when you design or review an agent that reads untrusted content or
 - [ ] **Kill switch.** A person can stop the agent and revoke its token in one step, and knows how.
 - [ ] **Memory hygiene.** Anything the agent saves for later sessions is reviewable, scoped to one project and free of secrets.
 
+### Sandbox and permission modes
+
+- Turn on Bash sandboxing with `/sandbox` for work on a developer machine. It is off until enabled, and it limits where shell commands can write and which hosts they reach ([sandboxing](https://code.claude.com/docs/en/sandboxing)).
+- The sandbox is not a security boundary. A malicious repository can get a command rerun outside it. It also does not cover the built-in Read, Edit and Write tools, command hooks or local MCP servers. For untrusted input, use a container or virtual machine.
+- Do not use `--dangerously-skip-permissions` or `bypassPermissions` mode. The official page limits it to isolated containers and VMs, and this standard does not adopt it as a workflow ([permission modes](https://code.claude.com/docs/en/permission-modes)). Deny rules still apply in every mode, so keep them.
+
+### Optional formatter hook
+
+A `PostToolUse` hook can run a deterministic formatter after each edit, so formatting never depends on the model remembering. It is optional: add it only if the project already uses the formatter. The example is the official one, with Prettier; swap in the project's own formatter ([hooks guide](https://code.claude.com/docs/en/hooks-guide)).
+
+```json
+"hooks": {
+  "PostToolUse": [
+    {
+      "matcher": "Edit|Write",
+      "hooks": [
+        { "type": "command", "command": "f=$(jq -r '.tool_input.file_path') && npx prettier --write --ignore-unknown \"$f\"" }
+      ]
+    }
+  ]
+}
+```
+
+It needs `jq` and the formatter on the machine. Hooks run outside the sandbox with your access, so review one like code. Merge it into the existing `hooks` object of `.claude/settings.json`, next to the `Stop` hook in the [settings template](https://github.com/marmigrace/engineering-standards/blob/main/templates/repo/claude-settings.json).
+
 ## Decide go or no-go with structured disagreement
 
 For a gate decision, such as a release, a design approval or adopting a tool, ask for the case from several fixed viewpoints before choosing, rather than one balanced answer. A useful set is four voices:
@@ -106,7 +131,14 @@ Each voice must cite evidence or say it has none. A person decides and records t
 ## Keep sessions focused
 
 - Load only the skills a repository needs. Dozens of overlapping skills and agents compete for the same context and make routing less predictable. Remove or merge near-duplicates rather than adding another.
-- Compact or hand over at the end of a phase (research, plan, build, verify), not mid-task. Write the state to the repository's handover file first, so the next session starts from the record rather than a summary.
+- Start a new session for each unrelated task (`/clear`). The next task then does not carry the last one's history ([best practices](https://code.claude.com/docs/en/best-practices)).
+- If a correction has failed twice, do not try a third in the same conversation. Clear it and write one better prompt that includes what you learned. To undo a wrong turn, use `/rewind` to roll the code, the conversation or both back to an earlier prompt, and summarise part of the conversation when it has gone stale ([checkpointing](https://code.claude.com/docs/en/checkpointing)).
+- Compact with a stated focus (`/compact keep the API changes and the test commands`) at the end of a phase (research, plan, build, verify), not mid-task. Write the state to the repository's handover file first, so the next session starts from the record rather than a summary.
+- Send noisy work, such as reading many files or long logs, to a subagent so only its summary returns. Each subagent costs extra tokens, so use one when the output would otherwise crowd the session.
+
+### Keep instruction files short
+
+Aim for under 200 lines per `CLAUDE.md` or `AGENTS.md`; longer files use more context and reduce adherence. This repository's baseline check (BL-03) already caps `AGENTS.md` at 150 lines. Move rules that matter for only part of the codebase into `.claude/rules/*.md` files, one topic each. Add `paths:` frontmatter with glob patterns so a rule loads only when Claude works on matching files. Imports do not reduce the cost, because imported files load with the file that imports them. Run `/context` in a session to confirm what loaded ([memory](https://code.claude.com/docs/en/memory)).
 
 For testing assistant and MCP discovery, permissions and local development recovery in a real workspace, see [Engineering workspace readiness](../delivery/starter-setup.md#engineering-workspace-readiness). A configuration check does not establish operational readiness.
 
@@ -114,5 +146,6 @@ For testing assistant and MCP discovery, permissions and local development recov
 
 - [affaan-m/ECC](https://github.com/affaan-m/ECC/tree/4adeee6732a12d1540f49a4d50a38ce8c97f9a53) at commit `4adeee6` (MIT): the verification-loop, eval-harness, mcp-dependency-review, security-scan and council skills and the agentic security guide. Ideas adapted; no code or text copied.
 - Yao and others, [τ-bench: a benchmark for tool-agent-user interaction in real-world domains](https://arxiv.org/abs/2406.12045) (2024): the pass^k metric.
+- Claude Code documentation, read 2026-12-16: [memory](https://code.claude.com/docs/en/memory), [best practices](https://code.claude.com/docs/en/best-practices), [sandboxing](https://code.claude.com/docs/en/sandboxing), [permission modes](https://code.claude.com/docs/en/permission-modes), [hooks guide](https://code.claude.com/docs/en/hooks-guide) and [local code review](https://code.claude.com/docs/en/code-review-local).
 - [Agent Skills specification](https://agentskills.io/specification): `SKILL.md` name and description rules, read 2026-12-09.
 - [OWASP Top 10 for LLM applications](https://github.com/OWASP/www-project-top-10-for-large-language-model-applications): prompt injection and excessive agency.

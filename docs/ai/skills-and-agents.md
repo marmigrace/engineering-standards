@@ -16,6 +16,7 @@ A skill should make its intended use and limits clear to a reader or a routing s
 - The task boundary: when to use it, when not to use it, required inputs and assumptions.
 - A short, ordered procedure with the relevant checks, expected output and conditions for stopping or asking for missing information.
 - Any supporting references, examples, scripts or templates it needs. Keep optional detail in separate files; scripts should perform deterministic work rather than asking a model to imitate a check.
+- For a skill with side effects, such as deploying, committing or sending a message, set `disable-model-invocation: true` so it runs only when a person types `/name`. For long, noisy research, set `context: fork` so it runs in a subagent that does not see the conversation; use it only when the skill has explicit task instructions, because guidelines alone return nothing useful ([skills](https://code.claude.com/docs/en/skills)).
 - The target platform's required metadata and format. Keep within documented context or package limits, and verify how the target actually discovers and loads the skill.
 
 Start from the [skill outline](https://github.com/marmigrace/engineering-standards/blob/main/templates/skill-template.md). Add only what is needed for the task; avoid generic filler, repeated policy and hidden requirements.

@@ -8,8 +8,8 @@ name: baseline-drift
 # Metadata read, Contents read, Issues write). Without the secret it skips.
 # That token can read private repositories, so give it a short expiry (a
 # fine-grained token lasts at most one year), limit it to the repositories watched, and
-# consider storing it as an environment secret on a `drift` environment limited to
-# the main branch (then add `environment: drift` to the job).
+# store it as an environment secret on the `drift` environment, which is limited to
+# the main branch and needs owner approval before each run.
 # This repository is public, so the job never prints private repository names.
 on:
   schedule:
@@ -25,6 +25,7 @@ concurrency:
 
 jobs:
   drift:
+    environment: drift
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

@@ -9,6 +9,7 @@
   --brand-accent: #2B6A8F;
   --brand-warm: #C4512F;
   --md-primary-fg-color: #2B6A8F;
+  --md-primary-bg-color: #FFFFFF;
   --md-primary-fg-color--light: #5B6773;
   --md-primary-fg-color--dark: #14202B;
   --md-accent-fg-color: #2B6A8F;
@@ -28,6 +29,7 @@
   --brand-accent: #6CB4DE;
   --brand-warm: #F4A261;
   --md-primary-fg-color: #6CB4DE;
+  --md-primary-bg-color: #0F1923;
   --md-primary-fg-color--light: #9FB0BF;
   --md-primary-fg-color--dark: #E6EDF3;
   --md-accent-fg-color: #6CB4DE;
@@ -44,7 +46,7 @@
 
 body::before {
   position: fixed;
-  z-index: 4;
+  z-index: 5;
   top: 0;
   right: 0;
   left: 0;

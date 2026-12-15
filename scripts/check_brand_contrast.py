@@ -10,6 +10,7 @@ SCHEMES = {
         "text": "#14202B",
         "muted": "#5B6773",
         "primary": "#2B6A8F",
+        "on_primary": "#FFFFFF",
         "accent": "#2B6A8F",
         "success": "#276E4F",
         "warm": "#C4512F",
@@ -19,6 +20,7 @@ SCHEMES = {
         "text": "#E6EDF3",
         "muted": "#9FB0BF",
         "primary": "#6CB4DE",
+        "on_primary": "#0F1923",
         "accent": "#6CB4DE",
         "success": "#5CC28F",
         "warm": "#F4A261",
@@ -57,6 +59,11 @@ def main():
             print(f"{scheme} {role}: {ratio:.2f}:1")
             if ratio < 4.5:
                 failed.append(f"{scheme} {role}")
+        # Header and tab text sit on the primary colour, not the page background.
+        ratio = contrast_ratio(colours["on_primary"], colours["primary"])
+        print(f"{scheme} header text: {ratio:.2f}:1")
+        if ratio < 4.5:
+            failed.append(f"{scheme} header text")
     if failed:
         print("FAILED: " + ", ".join(failed))
         return 1

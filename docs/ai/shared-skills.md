@@ -110,7 +110,8 @@ Migrate shared skills in this order:
 | --- | --- |
 | A plugin in the marketplace has no manifest, a different name or no version | `check.py` (BL-48) in the marketplace repository |
 | A package has an escaping or missing relative reference, or contains a symlink | `check.py` (BL-48); the package lock inspector hashes the full directory |
-| A skill is copied into another discovery directory or edited after installation | The existing lock-based installer refuses an existing copy; `external_skills.py verify` compares every installed file with the reviewed package and fails on edited or untracked files |
+| A skill is copied into another discovery directory or edited after installation | BL-48 checks native skill roots, including `.gemini/skills` where supported. The existing lock-based installer refuses an existing copy; `external_skills.py verify` compares every installed file with the reviewed package and fails on edited or untracked files |
+| A skill is active through both a local Claude marketplace plugin and `.claude/skills` | BL-48 compares the project's `enabledPlugins` with local marketplace packages, including directory aliases; user-level and remote marketplace settings still need a target-level check |
 | A repository is missing a group for its type, or turns on a plugin from an undeclared marketplace | The `repo-sweep` skill checks `.claude/settings.json` against the table above. The private layer can script the same check |
 | A plugin is installed at an old version | `/plugin`, **Installed** tab, or `claude plugin list` |
 | The same package is loaded from both a plugin and a native path | Check effective target settings and discovery paths before install, then prove single routing in a fresh target session; offline metadata alone cannot prove client behavior |

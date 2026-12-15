@@ -42,13 +42,16 @@ class ExternalSkillsTests(unittest.TestCase):
         self.git("commit", "-qm", "Synthetic test source")
 
     def make_lock(self):
+        return self.make_lock_for("skills/example", "apm.yml")
+
+    def make_lock_for(self, skill, manifest):
         return {"schema": "external-skills-lock/1", "source": "https://github.com/example/source",
                 "commit": self.git("rev-parse", "HEAD"), "tree": self.git("rev-parse", "HEAD^{tree}"),
                 "licence": {"spdx": "MIT", "path": "LICENSE", "blob": self.git("rev-parse", "HEAD:LICENSE")},
-                "manifest": {"path": "apm.yml", "blob": self.git("rev-parse", "HEAD:apm.yml")},
-                "skills": {self.name: {"path": "skills/example", "tree": self.git("rev-parse", "HEAD:skills/example"),
-                                       "skill_blob": self.git("rev-parse", "HEAD:skills/example/SKILL.md"),
-                                       "files": len(self.git("ls-tree", "-r", "HEAD:skills/example").splitlines()),
+                "manifest": {"path": manifest, "blob": self.git("rev-parse", "HEAD:" + manifest)},
+                "skills": {self.name: {"path": skill, "tree": self.git("rev-parse", "HEAD:" + skill),
+                                       "skill_blob": self.git("rev-parse", f"HEAD:{skill}/SKILL.md"),
+                                       "files": len(self.git("ls-tree", "-r", "HEAD:" + skill).splitlines()),
                                        "policy": "pilot-docs-only"}}, "profiles": {"example-profile": [self.name]}}
 
     def inspect(self):
@@ -106,6 +109,122 @@ class ExternalSkillsTests(unittest.TestCase):
         path.write_text(json.dumps(self.lock))
         with self.assertRaises(ValueError):
             ext.load_lock(path)
+
+    def plugin_source(self):
+        """Move the fixture into a marketplace plugin layout and return its lock and lock path."""
+        manifest = self.source / "plugins/core/.claude-plugin/plugin.json"
+        manifest.parent.mkdir(parents=True)
+        manifest.write_text('{"name": "core", "version": "1.0.0"}\n')
+        (self.source / "plugins/core/skills").mkdir()
+        self.skill.rename(self.source / "plugins/core/skills/example")
+        self.skill = self.source / "plugins/core/skills/example"
+        (self.source / "marketplace.json").write_text('{"name": "market"}\n')
+        self.commit()
+        lock = self.make_lock_for("plugins/core/skills/example", "marketplace.json")
+        lock["skills"][self.name].update(plugin="core", plugin_version="1.0.0")
+        return lock, self.root / "lock.json"
+
+    def check(self, lock, path, *args):
+        path.write_text(json.dumps(lock))
+        with redirect_stdout(io.StringIO()):
+            return ext.main(["check", "--lock", str(path), *(args or ("--source", str(self.source)))])
+
+    def test_check_passes_on_a_matching_lock_and_in_a_shallow_clone(self):
+        lock, path = self.plugin_source()
+        self.assertEqual(self.check(lock, path), 0)
+        (self.source / "later.txt").write_text("later\n")
+        self.commit()
+        shallow = self.root / "shallow"
+        subprocess.run(["git", "clone", "-q", "--depth", "2", self.source.as_uri(), str(shallow)], check=True)
+        self.assertEqual(self.check(lock, path, "--source", str(shallow)), 0)
+
+    def test_check_blocks_a_missing_malformed_or_edited_lock(self):
+        lock, path = self.plugin_source()
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(ext.main(["check", "--lock", str(path), "--source", str(self.source)]), 1)
+        path.write_text("{not json")
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(ext.main(["check", "--lock", str(path), "--source", str(self.source)]), 1)
+        for key, value in (("tree", "0" * 40), ("skill_blob", "0" * 40), ("files", 2),
+                           ("plugin_version", "9.9.9"), ("plugin", "nope")):
+            with self.subTest(key=key):
+                edited = json.loads(json.dumps(lock))
+                edited["skills"][self.name][key] = value
+                self.assertEqual(self.check(edited, path), 1)
+        for key in ("commit", "tree"):
+            with self.subTest(key=key):
+                self.assertEqual(self.check({**lock, key: "0" * 40}, path), 1)
+
+    def test_check_blocks_edited_untracked_and_unlisted_packages(self):
+        lock, path = self.plugin_source()
+        skill = self.skill / "SKILL.md"
+        original = skill.read_text()
+        skill.write_text(original + "Unreviewed step.\n")
+        self.assertEqual(self.check(lock, path), 1)
+        skill.write_text(original)
+        (self.skill / "extra.md").write_text("Untracked\n")
+        self.assertEqual(self.check(lock, path), 1)
+        (self.skill / "extra.md").unlink()
+        other = self.source / "plugins/core/skills/other/SKILL.md"
+        other.parent.mkdir()
+        other.write_text("---\nname: other\n---\n")
+        self.assertEqual(self.check(lock, path), 1)
+
+    def test_check_blocks_a_pin_that_is_not_in_the_history(self):
+        lock, path = self.plugin_source()
+        self.git("commit", "--amend", "-qm", "Rewritten, as a squash merge would")
+        self.assertEqual(self.check(lock, path), 1)
+
+    def test_check_blocks_a_second_loading_route(self):
+        lock, path = self.plugin_source()
+        workspace = ("--workspace", str(self.workspace))
+        settings = self.workspace / ".claude/settings.json"
+        settings.parent.mkdir()
+        settings.write_text('{"enabledPlugins": {"core@market": true}}')
+        self.assertEqual(self.check(lock, path, "--source", str(self.source), *workspace), 0)
+        for folder in (".claude/skills", ".agents/skills", ".github/skills", ".gemini/skills"):
+            with self.subTest(folder=folder):
+                copy = self.workspace / folder / self.name
+                copy.mkdir(parents=True)
+                self.assertEqual(self.check(lock, path, "--source", str(self.source), *workspace), 1)
+                copy.rmdir()
+        settings.write_text('{"enabledPlugins": {"core@market": false, "core@another": true}}')
+        (self.workspace / ".claude/skills" / self.name).mkdir()
+        self.assertEqual(self.check(lock, path, "--source", str(self.source), *workspace), 0)
+        (self.workspace / ".agents/skills" / self.name).mkdir()
+        self.assertEqual(self.check(lock, path, "--source", str(self.source), *workspace), 1)
+
+    def test_check_accepts_aliases_of_the_source_until_the_plugin_is_also_on(self):
+        lock, path = self.plugin_source()
+        both = ("--source", str(self.source), "--workspace", str(self.source))
+        alias = self.source / ".claude/skills" / self.name
+        alias.parent.mkdir(parents=True)
+        alias.symlink_to("../../plugins/core/skills/example")
+        self.assertEqual(self.check(lock, path, *both), 0)
+        (self.source / ".claude/settings.json").write_text('{"enabledPlugins": {"core@market": true}}')
+        self.assertEqual(self.check(lock, path, *both), 1)
+
+    def test_verify_rejects_a_second_loading_route(self):
+        licence, package = self.inspect()
+        ext.install(self.lock, self.name, package, licence, "claude-code", self.workspace,
+                    self.approval(licence, package, "claude-code"))
+        args = (self.name, package, licence, "claude-code", self.workspace)
+        ext.verify(*args, plugin="core@market")
+        settings = self.workspace / ".claude/settings.local.json"
+        settings.write_text('{"enabledPlugins": {"core@market": true}}')
+        with self.assertRaisesRegex(ValueError, "second loading route"):
+            ext.verify(*args, plugin="core@market")
+        settings.unlink()
+        (self.workspace / ".gemini/skills" / self.name).mkdir(parents=True)
+        with self.assertRaisesRegex(ValueError, "second loading route"):
+            ext.verify(*args)
+
+    def test_inspect_rejects_a_wrong_plugin_version(self):
+        lock, _ = self.plugin_source()
+        ext.inspect(self.source, lock, [self.name])
+        lock["skills"][self.name]["plugin_version"] = "9.9.9"
+        with self.assertRaisesRegex(ValueError, "Plugin pin mismatch"):
+            ext.inspect(self.source, lock, [self.name])
 
     def test_missing_lock_fails_closed(self):
         with redirect_stdout(io.StringIO()) as output:

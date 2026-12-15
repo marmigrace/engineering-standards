@@ -59,7 +59,7 @@ class BaselineTests(unittest.TestCase):
                     continue
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(text, encoding="utf-8")
+                path.write_bytes(text if isinstance(text, bytes) else text.encode("utf-8"))
             for name, target in symlinks:
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -287,6 +287,7 @@ class BaselineTests(unittest.TestCase):
     def test_skill_metadata(self):
         good = "---\nname: review-pr\ndescription: Use when reviewing a pull request.\n---\n# Review\n"
         self.assertEqual(self.rules(changes={"skills/review-pr/SKILL.md": good}), [])
+        self.assertEqual(self.rules(changes={".gemini/skills/review-pr/SKILL.md": good}), [])
         bad = {
             "no front matter": "# Review\n",
             "bad name": good.replace("review-pr", "Review_PR"),
@@ -320,6 +321,22 @@ class BaselineTests(unittest.TestCase):
         copy = {**good, ".claude/skills/demo/SKILL.md": skill + "Old step.\n"}
         self.assertEqual(self.rules(changes=copy), ["BL-48"])
 
+    def test_enabled_plugin_and_native_claude_skill_cannot_duplicate(self):
+        skill = "---\nname: demo\ndescription: Demo skill.\n---\n"
+        files = {
+            ".claude-plugin/marketplace.json": (
+                '{"name":"demo-marketplace","plugins":[{"name":"core","source":"./plugins/core"}]}'
+            ),
+            "plugins/core/.claude-plugin/plugin.json": '{"name":"core","version":"1.0.0"}',
+            "plugins/core/skills/demo/SKILL.md": skill,
+        }
+        alias = (".claude/skills/demo", "../../plugins/core/skills/demo")
+        # A compatibility alias is not a conflict unless the matching plugin is enabled.
+        self.assertEqual(self.rules(changes=files, symlinks=[alias]), [])
+        active = {**files, ".claude/settings.json": '{"enabledPlugins":{"core@demo-marketplace":true}}'}
+        found = self.run_checks(changes=active, symlinks=[alias])
+        self.assertEqual(sorted({rule for rule, _, _ in found}), ["BL-48"])
+
     def test_skill_package_references_stay_inside_and_exist(self):
         skill = "---\nname: demo\ndescription: Demo skill.\n---\n# Demo\n\n[Guide](references/guide.md)\n"
         package = "plugins/core/skills/demo"
@@ -346,6 +363,71 @@ class BaselineTests(unittest.TestCase):
         })
         self.assertEqual(found, ["BL-47"])
 
+    SKILL = "---\nname: demo\ndescription: Demo skill.\n---\n"
+    PACKAGE = "plugins/core/skills/demo"
+
+    def package(self, body="", **extra):
+        files = {f"{self.PACKAGE}/SKILL.md": self.SKILL + body}
+        files.update({f"{self.PACKAGE}/{name}": text for name, text in extra.items()})
+        return files
+
+    def test_symlinked_packages_and_skill_folders_fail(self):
+        for link in (self.PACKAGE, "plugins/core/skills", "plugins/core"):
+            tail = {self.PACKAGE: "", "plugins/core/skills": "/demo", "plugins/core": "/skills/demo"}[link]
+            target = "../" * link.count("/") + "elsewhere"
+            found = self.run_checks(changes={f"elsewhere{tail}/SKILL.md": self.SKILL}, symlinks=[(link, target)])
+            self.assertIn(("BL-48", link), [(rule, where) for rule, where, _ in found], link)
+
+    def test_package_links_of_every_form_are_checked(self):
+        guide = {"references/guide.md": "# G\n"}
+        escape = "../../../../README.md"
+        for body in (
+            f"[g][r]\n\n[r]: {escape}\n", "[g][r]\n\n[r]: references/none.md\n",
+            f'<a href="{escape}">g</a>\n', '<img alt="x" src="assets/none.png">\n',
+            "[see [1]](references/none.md)\n", "[see the\nguide](references/none.md)\n",
+            "[g](\nreferences/none.md)\n", "[g](file:///srv/x.md)\n", "[g](C:/x.md)\n",
+            f"[![a](references/guide.md)]({escape})\n", "[g](references/guide.md#no-such)\n",
+            "[g](#no-such)\n", "[g](References/Guide.md)\n", "[g](/etc/hosts)\n",
+        ):
+            with self.subTest(body=body):
+                self.assertEqual(self.rules(changes=self.package(body, **guide)), ["BL-48"])
+
+    def test_package_links_that_are_fine_or_only_examples_pass(self):
+        body = ("# Demo\n[g](references/guide.md#g) [t](#demo) [d](references) [p](<references/my guide.md>)\n"
+                "[v](references/guide(v2).md)\n\n    [x](none.md)\n\n<!-- [x](none.md) -->\n\n"
+                "> ```\n> [x](none.md)\n> ```\n\nWrite `\n[x](none.md)\n` or \\[x](none.md).\n")
+        files = self.package(body, **{"references/guide.md": "# G\n", "references/my guide.md": "x\n",
+                                      "references/guide(v2).md": "x\n"})
+        self.assertEqual(self.rules(changes=files), [])
+
+    def test_package_checks_read_what_git_ships(self):
+        ignored = {".gitignore": GOOD[".gitignore"] + "node_modules/\nlocal.md\n"}
+        files = {**ignored, **self.package(), f"{self.PACKAGE}/scripts/node_modules/p/README.md": "[x](none.md)\n"}
+        self.assertEqual(self.rules(changes=files), [])
+        files = {**ignored, **self.package("[l](references/local.md)\n", **{"references/local.md": "x\n"})}
+        self.assertEqual(self.rules(changes=files), ["BL-48"])
+
+    def test_non_utf8_asset_does_not_block_package_checks(self):
+        files = {**self.package(**{"assets/latin1.txt": b"caf\xe9\n"}), "plugins/core/skills/zzz/SKILL.md": "junk\n"}
+        self.assertEqual([(rule, where) for rule, where, _ in self.run_checks(changes=files)],
+                         [("BL-48", "plugins/core/skills/zzz/SKILL.md")])
+
+    def test_hidden_controls_in_package_scripts_and_data_are_reported_once(self):
+        for name in ("scripts/a.sh", "references/d.json", "references/g.md", "SKILL.md"):
+            with self.subTest(name=name):
+                text = (self.SKILL if name == "SKILL.md" else "") + "a\u202eb\n"
+                self.assertEqual(self.rules(changes={**self.package(), f"{self.PACKAGE}/{name}": text}), ["BL-47"])
+
+    def test_consumer_project_skills_keep_the_released_rules(self):
+        for root in (".claude/skills", ".github/skills", ".agents/skills"):
+            with self.subTest(root=root):
+                files = {f"{root}/demo/SKILL.md": self.SKILL + "[s](../../../docs/s.md) [a](../../../scripts/a.py)\n",
+                         "docs/s.md": "x\n", "scripts/a.py": "x = 1\n"}
+                self.assertEqual(self.rules(changes=files), [])
+        found = self.run_checks(changes={"shared/demo/SKILL.md": self.SKILL},
+                                symlinks=[(".claude/skills/demo", "../../shared/demo")])
+        self.assertEqual(found, [])
+
     def test_marketplace_plugins_need_a_versioned_manifest(self):
         market = '{"name": "m", "plugins": [{"name": "core", "source": "./plugins/core"}, ' \
                  '{"name": "far", "source": {"source": "github", "repo": "o/r"}}]}'
@@ -360,6 +442,9 @@ class BaselineTests(unittest.TestCase):
             with self.subTest(label=label):
                 self.assertEqual(self.rules(changes={**base, **extra}), ["BL-48"])
         self.assertEqual(self.rules(changes={".claude-plugin/marketplace.json": "[]"}), ["BL-48"])
+        for market in ('{"plugins": "core"}', '{"plugins": [null]}'):
+            with self.subTest(market=market):
+                self.assertEqual(self.rules(changes={".claude-plugin/marketplace.json": market}), ["BL-48"])
 
     def test_captures_dumps_and_build_output(self):
         for name in ("logs/session.pcap", "fixtures/prod.sqlite", "media/clip.MP4", "app/__pycache__/m.pyc",

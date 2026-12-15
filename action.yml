@@ -81,7 +81,9 @@ runs:
         ACTION_REPOSITORY: ${{ github.action_repository }}
       run: |
         root=$(git -C "$INPUT_PATH" rev-parse --show-toplevel 2>/dev/null || true)
-        if [ -n "$root" ] && [ -f "$root/$INPUT_EXCEPTIONS" ]; then
+        if [ -z "$root" ]; then
+          echo "::warning title=Standards baseline::could not look for the legacy exceptions file: $INPUT_PATH is not inside a Git repository (run actions/checkout first)."
+        elif [ -f "$root/$INPUT_EXCEPTIONS" ]; then
           echo "::warning title=Standards baseline::$INPUT_EXCEPTIONS is deprecated: move each exception to .github/baseline-exceptions.toml with an owner, approval and expiry."
         fi
         "$PYTHON" "$ACTION_PATH/scripts/baseline_report.py" --no-fail \

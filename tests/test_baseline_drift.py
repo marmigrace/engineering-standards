@@ -203,6 +203,11 @@ class MainFailsClosed(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("0 repositories checked", out + err)
 
+    def test_no_release_tag_fails_because_nothing_was_compared(self):
+        code, out, err = self.run_main([{"full_name": "o/a"}], tags=[{"name": "v1", "commit": {"sha": OLD}}])
+        self.assertEqual(code, 2)
+        self.assertIn("error", err)
+
     def test_prints_how_many_repositories_were_checked(self):
         code, out, _ = self.run_main([{"full_name": "o/a"}, {"full_name": "o/b"}, {"full_name": "o/standard"}])
         self.assertEqual(code, 0)

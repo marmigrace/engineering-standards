@@ -9,7 +9,7 @@ A repository that adopts the standard pins the [baseline GitHub Action](baseline
 3. For each repository with an older pin it opens one issue, **Update the engineering-standards pin to baseline-YYYY.MM**, unless an issue with that title already exists, open or closed. A closed issue counts, so a won't-fix is not raised again every week; the next release has a new title and gets a new issue. The issue has Goal, Done when, Touches and Not in scope, lists each stale pin and ends with the intake marker, so it can be worked like any other ready issue.
 4. Someone, or an agent with the `work-an-issue` skill, repins, fixes or excepts the new findings and opens a pull request that closes the issue. A person merges.
 
-The job writes a table of public repositories (current, drifting or not adopted) to its job summary. Private repositories appear only as counts, never by name or issue link, because the logs and summaries of a public repository are readable by anyone. A repository whose issues are disabled (HTTP 404 or 410) is skipped with a warning; any other API error on one repository is recorded in its row and fails the run at the end, after the other repositories have been checked. Until the first release tag exists it reports that there is nothing to compare with and stops.
+The job writes a table of public repositories (current, drifting or not adopted) to its job summary. Private repositories appear only as counts, never by name or issue link, because the logs and summaries of a public repository are readable by anyone. A repository whose issues are disabled (HTTP 404 or 410) is skipped with a warning; any other API error on one repository is recorded in its row and fails the run at the end, after the other repositories have been checked. Until the first release tag exists, or when no repository is checked, the run fails: nothing was compared, so it must not look like a pass. A scheduled run also fails when `BASELINE_DRIFT_TOKEN` is not set; only a manual run skips with a notice.
 
 ## Why an issue, not a pull request
 
@@ -24,7 +24,7 @@ The job writes a table of public repositories (current, drifting or not adopted)
 
 ## Set it up
 
-The job skips until the owner adds a secret, because the default `GITHUB_TOKEN` cannot read other repositories.
+A scheduled run fails and a manual run skips until the owner adds a secret, because the default `GITHUB_TOKEN` cannot read other repositories.
 
 1. Create a [fine-grained personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) for the owner, limited to the repositories to watch, with **Metadata: read**, **Contents: read** and **Issues: write**, and an expiry date.
 2. Add it to this repository as the Actions secret `BASELINE_DRIFT_TOKEN`.

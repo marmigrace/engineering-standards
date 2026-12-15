@@ -30,9 +30,22 @@ def step_script(path, name):
     raise AssertionError(f"no run block for step {name!r} in {path}")
 
 
+def step_if(path, name):
+    """The step's `if:` condition, or None when it has none (so it runs after every earlier success)."""
+    lines = (ROOT / path).read_text(encoding="utf-8").splitlines()
+    start = next(i for i, line in enumerate(lines) if line.strip() == f"- name: {name}")
+    indent = len(lines[start]) - len(lines[start].lstrip())
+    for line in lines[start + 1:]:
+        if line.strip() and len(line) - len(line.lstrip()) <= indent:
+            break
+        if line.strip().startswith("if:"):
+            return line.strip()[3:].strip()
+    return None
+
+
 def run_script(script, **env):
     base = {"PATH": os.environ["PATH"]}
-    return subprocess.run(["bash", "-c", script], env={**base, **env}, capture_output=True, text=True)
+    return subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", script], env={**base, **env}, capture_output=True, text=True)
 
 
 class DriftWorkflow(unittest.TestCase):
@@ -58,10 +71,23 @@ class ActionFailStep(unittest.TestCase):
         self.assertEqual(done.returncode, 1)
 
     def test_only_pass_succeeds(self):
-        self.assertEqual(run_script(self.script, RESULT="pass", FAIL_ON_FINDINGS="true").returncode, 0)
+        self.assertEqual(run_script(self.script, RESULT="pass").returncode, 0)
         for result in ("fail", "blocked", "", "PASS"):
             with self.subTest(result=result):
-                self.assertEqual(run_script(self.script, RESULT=result, FAIL_ON_FINDINGS="true").returncode, 1)
+                self.assertEqual(run_script(self.script, RESULT=result).returncode, 1)
+
+
+class ActionStepConditions(unittest.TestCase):
+    """What a runner decides cannot be run here: whether a skipped step fails the job, and the ${{ }} values.
+    These tests pin the conditions as text, so a loosened `if:` is caught; only a runner proves they are evaluated."""
+
+    def test_fail_step_is_skipped_only_for_an_explicit_false(self):
+        self.assertEqual(step_if("action.yml", "Fail on findings"), "inputs.fail-on-findings != 'false'")
+
+    def test_validate_and_check_steps_cannot_skip_silently(self):
+        for name in ("Validate inputs", "Check the baseline"):
+            with self.subTest(step=name):
+                self.assertIsNone(step_if("action.yml", name))
 
 
 class ActionInputValidation(unittest.TestCase):
@@ -92,6 +118,12 @@ class ActionLegacyExceptions(unittest.TestCase):
 
     def test_legacy_exceptions_file_prints_a_deprecation_warning(self):
         self.assertIn("deprecated", self.check({".github/baseline-exceptions.txt": "# none\n"}).stdout)
+
+    def test_warns_when_the_path_is_not_in_a_git_repository(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            done = run_script(self.script, PYTHON=sys.executable, ACTION_PATH=str(ROOT), INPUT_TIERS="core",
+                              INPUT_EXCEPTIONS=".github/baseline-exceptions.txt", INPUT_PATH=tmp, INPUT_JSON="")
+        self.assertIn("could not look for", done.stdout)
 
     def test_no_warning_when_the_legacy_file_is_absent(self):
         self.assertNotIn("deprecated", self.check({"README.md": "x\n"}).stdout)

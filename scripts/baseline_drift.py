@@ -26,7 +26,7 @@ A repository whose issues are disabled (HTTP 404 or 410) is skipped with a
 warning. An issue, open or closed, with the same title counts as already raised.
 
 Exit codes: 0 when nothing drifts or issues were raised, 1 when pins drift and
---open-issues was not given, 2 on bad input, an API error or zero repositories checked.
+--open-issues was not given, 2 on bad input, an API error, no release tag or zero repositories checked.
 """
 
 import argparse
@@ -292,8 +292,8 @@ def main(argv=None):
         else:
             found = latest_release(tags)
             if not found:
-                print(f"No {TAG_PREFIX}YYYY.MM release tag in {args.standard} yet; nothing to compare with.")
-                return 0
+                print(f"error: no {TAG_PREFIX}YYYY.MM release tag in {args.standard}; nothing was compared, so this is a failure, not a pass", file=sys.stderr)
+                return 2
             release, release_sha = found
 
         repos = [gh.get(f"/repos/{name}") for name in args.repo] if args.repo else list_repositories(gh, args.owner)

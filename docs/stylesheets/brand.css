@@ -1,0 +1,60 @@
+:root {
+  --md-text-font:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --md-code-font: ui-monospace, Menlo, Consolas, monospace;
+}
+
+[data-md-color-scheme="default"] {
+  --brand-primary: #2B6A8F;
+  --brand-accent: #2B6A8F;
+  --brand-warm: #C4512F;
+  --md-primary-fg-color: #2B6A8F;
+  --md-primary-bg-color: #FFFFFF;
+  --md-primary-fg-color--light: #5B6773;
+  --md-primary-fg-color--dark: #14202B;
+  --md-accent-fg-color: #2B6A8F;
+  --md-default-bg-color: #F5F7F9;
+  --md-default-fg-color: #14202B;
+  --md-default-fg-color--light: #5B6773;
+  --md-default-fg-color--lighter: #5B6773;
+  --md-typeset-a-color: #2B6A8F;
+  --md-success-fg-color: #276E4F;
+  --md-success-bg-color: #276E4F1A;
+  --md-footer-fg-color: #14202B;
+  --md-footer-bg-color: #F5F7F9;
+}
+
+[data-md-color-scheme="slate"] {
+  --brand-primary: #6CB4DE;
+  --brand-accent: #6CB4DE;
+  --brand-warm: #F4A261;
+  --md-primary-fg-color: #6CB4DE;
+  --md-primary-bg-color: #0F1923;
+  --md-primary-fg-color--light: #9FB0BF;
+  --md-primary-fg-color--dark: #E6EDF3;
+  --md-accent-fg-color: #6CB4DE;
+  --md-default-bg-color: #0F1923;
+  --md-default-fg-color: #E6EDF3;
+  --md-default-fg-color--light: #9FB0BF;
+  --md-default-fg-color--lighter: #9FB0BF;
+  --md-typeset-a-color: #6CB4DE;
+  --md-success-fg-color: #5CC28F;
+  --md-success-bg-color: #5CC28F1A;
+  --md-footer-fg-color: #E6EDF3;
+  --md-footer-bg-color: #0F1923;
+}
+
+body::before {
+  position: fixed;
+  z-index: 5;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 6px;
+  content: "";
+  background: linear-gradient(
+    to right,
+    var(--brand-primary) 0 75%,
+    var(--brand-warm) 75% 100%
+  );
+}

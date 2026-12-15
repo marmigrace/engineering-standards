@@ -16,7 +16,7 @@ This repository is a public plugin marketplace called `engineering-standards`, d
 | `ai` 1.1.1 | `plugins/ai/skills/ai-evaluation/` | `SKILL.md` | Plan or review evaluations of prompts, agents and model-driven features. | Defines evaluation work; does not conduct source research. |
 | `ai` 1.1.1 | `plugins/ai/skills/research-and-sourcing/` | `SKILL.md` | Research a technical claim or decision and report evidence and uncertainty. | Source-backed research; not a model evaluation. |
 
-The package snapshot and complete file digests are recorded in [`capabilities/shared-skills.lock.json`](../../capabilities/shared-skills.lock.json). Both plugins declare MIT and the repository's root `LICENSE` applies. The packages contain only `SKILL.md` files at the recorded snapshot, with no bundled scripts, assets, hooks or skill-local references. `draw-diagram` does name a local, pinned CLI for explicit user-directed work; it does not use a hook or frontmatter capability.
+The package snapshot and complete file digests are recorded in [`capabilities/shared-skills.lock.json`](https://github.com/marmigrace/engineering-standards/blob/main/capabilities/shared-skills.lock.json). Both plugins declare MIT and the repository's root `LICENSE` applies. The packages contain only `SKILL.md` files at the recorded snapshot, with no bundled scripts, assets, hooks or skill-local references. `draw-diagram` does name a local, pinned CLI for explicit user-directed work; it does not use a hook or frontmatter capability.
 
 A private layer can be a second marketplace with plugins that cannot be public. It adds to these groups and never replaces them. Repositories read this standard first, then the private layer.
 
@@ -84,7 +84,7 @@ To adopt a newer package, review its exact source commit, full package manifest 
 
 1. Raise the change through intake, like any other work.
 2. Decide its home. If it can be shared without names, employers or private details, it goes here. Otherwise it goes in the private layer.
-3. Follow the [authoring standard](skills-and-agents.md#author-a-portable-skill) and [skill template](../../templates/skill-template.md); keep `SKILL.md` and any required resources in `plugins/<plugin>/skills/<name>/`. Use relative links only for resources in that package, so it remains usable outside this checkout.
+3. Follow the [authoring standard](skills-and-agents.md#author-a-portable-skill) and [skill template](https://github.com/marmigrace/engineering-standards/blob/main/templates/skill-template.md); keep `SKILL.md` and any required resources in `plugins/<plugin>/skills/<name>/`. Use relative links only for resources in that package, so it remains usable outside this checkout.
 4. Bump the plugin's `version`. Add a new plugin to `.claude-plugin/marketplace.json` and to the group table above.
 5. Inspect the complete package without running it: `python3 scripts/external_skills.py inspect --lock capabilities/shared-skills.lock.json --source . --profile public-core` (or `public-ai`). Run `python3 scripts/check.py` and, with the reviewed Claude Code CLI available, `claude plugin validate .`.
 6. A packaged skill is not a released one. To call a skill released, meet the [release evidence](evaluation-contract.md#release-evidence) in the evaluation contract.

@@ -208,6 +208,11 @@ class MainFailsClosed(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("error", err)
 
+    def test_release_tag_that_does_not_exist_fails(self):
+        code, _, err = self.run_main([{"full_name": "o/a"}], argv=["--release", "baseline-1999.01"])
+        self.assertEqual(code, 2)
+        self.assertIn("baseline-1999.01 not found", err)
+
     def test_prints_how_many_repositories_were_checked(self):
         code, out, _ = self.run_main([{"full_name": "o/a"}, {"full_name": "o/b"}, {"full_name": "o/standard"}])
         self.assertEqual(code, 0)

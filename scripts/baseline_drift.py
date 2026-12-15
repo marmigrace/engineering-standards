@@ -26,7 +26,8 @@ A repository whose issues are disabled (HTTP 404 or 410) is skipped with a
 warning. An issue, open or closed, with the same title counts as already raised.
 
 Exit codes: 0 when nothing drifts or issues were raised, 1 when pins drift and
---open-issues was not given, 2 on bad input, an API error, no release tag or zero repositories checked.
+--open-issues was not given, 2 when nothing could be compared: bad input, an API
+or network error, no release tag or zero repositories checked.
 """
 
 import argparse

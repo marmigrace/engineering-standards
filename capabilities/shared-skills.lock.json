@@ -1,0 +1,94 @@
+{
+  "schema": "external-skills-lock/1",
+  "source": "https://github.com/marmigrace/engineering-standards",
+  "commit": "2726aa50bd656f7be66929b838e222de58763887",
+  "tree": "4c6750f8f4c5ea0a33162968a8327223fb169d35",
+  "manifest": {
+    "path": ".claude-plugin/marketplace.json",
+    "blob": "7221df0c264a5309626999e27c33af1061fb1cea"
+  },
+  "licence": {
+    "spdx": "MIT",
+    "path": "LICENSE",
+    "blob": "5b9955e80151b203b8c9911d9c334bee5ab329d7"
+  },
+  "reviewed_on": "2026-12-14",
+  "skills": {
+    "ai-evaluation": {
+      "path": "plugins/ai/skills/ai-evaluation",
+      "tree": "99fb189cbd6e188c42ce213ac32096ccb7980e70",
+      "skill_blob": "697d60d2ece8add0f97040ccb5c81d5ce6ff9681",
+      "files": 1,
+      "policy": "pilot-docs-only",
+      "plugin": "ai",
+      "plugin_version": "1.1.1"
+    },
+    "draw-diagram": {
+      "path": "plugins/core/skills/draw-diagram",
+      "tree": "964414bed3ef02417a05d7367e0a589afdcc60f3",
+      "skill_blob": "243ac33767264c5a7350ab28990db7d0c3a887e6",
+      "files": 1,
+      "policy": "pilot-docs-only",
+      "plugin": "core",
+      "plugin_version": "1.3.1"
+    },
+    "intake": {
+      "path": "plugins/core/skills/intake",
+      "tree": "1e5508aadc64b8ab2dabd29864d992d0c769acd3",
+      "skill_blob": "98d6708e883ad4bac046582186404176ad4e15e1",
+      "files": 1,
+      "policy": "pilot-docs-only",
+      "plugin": "core",
+      "plugin_version": "1.3.1"
+    },
+    "repo-sweep": {
+      "path": "plugins/core/skills/repo-sweep",
+      "tree": "8a64ffaa7abe4045b28c85b8ebb8cf0dd72e18eb",
+      "skill_blob": "b443fcde2be7bfba707a1061ab33d17676274f47",
+      "files": 1,
+      "policy": "pilot-docs-only",
+      "plugin": "core",
+      "plugin_version": "1.3.1"
+    },
+    "research-and-sourcing": {
+      "path": "plugins/ai/skills/research-and-sourcing",
+      "tree": "cb88e66cc96ebd02c2ee8e10fac322f75b501284",
+      "skill_blob": "66e703a4a5c6bb0ebd78f7367cd51d2a6b44a528",
+      "files": 1,
+      "policy": "pilot-docs-only",
+      "plugin": "ai",
+      "plugin_version": "1.1.1"
+    },
+    "review-panel": {
+      "path": "plugins/core/skills/review-panel",
+      "tree": "68333e9f070d406504f981488aeee7cb779738d0",
+      "skill_blob": "65c0cc0f9d96fb61e3eeeeb6da652327cfdbbc47",
+      "files": 1,
+      "policy": "pilot-docs-only",
+      "plugin": "core",
+      "plugin_version": "1.3.1"
+    },
+    "work-an-issue": {
+      "path": "plugins/core/skills/work-an-issue",
+      "tree": "26a51e07901769fe8fa9aa352fc03ea17d9e637b",
+      "skill_blob": "9460fe277c7bc7306097d763d6832b283da62da1",
+      "files": 1,
+      "policy": "pilot-docs-only",
+      "plugin": "core",
+      "plugin_version": "1.3.1"
+    }
+  },
+  "profiles": {
+    "public-core": [
+      "intake",
+      "work-an-issue",
+      "review-panel",
+      "repo-sweep",
+      "draw-diagram"
+    ],
+    "public-ai": [
+      "ai-evaluation",
+      "research-and-sourcing"
+    ]
+  }
+}

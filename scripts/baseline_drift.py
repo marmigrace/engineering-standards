@@ -250,7 +250,7 @@ def collect(gh, repos, standard, release, release_sha, open_issues):
             else:
                 warn(row, f"GitHub API error {err.code}")
                 report.append(row._replace(state=f"error: HTTP {err.code}"))
-        except (urllib.error.URLError, TimeoutError, OSError) as err:
+        except OSError as err:
             warn(row, f"cannot reach GitHub: {err.__class__.__name__}")
             report.append(row._replace(state="error: unreachable"))
     return report
@@ -302,7 +302,7 @@ def main(argv=None):
     except urllib.error.HTTPError as err:
         print(f"error: GitHub API {err.code}", file=sys.stderr)
         return 2
-    except (urllib.error.URLError, TimeoutError, OSError) as err:
+    except OSError as err:
         print(f"error: cannot reach GitHub: {err.__class__.__name__}", file=sys.stderr)
         return 2
 

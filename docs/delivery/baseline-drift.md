@@ -35,7 +35,7 @@ The token can read every private repository it is limited to, and it sits in the
 - Give it the shortest expiry you can renew reliably. A fine-grained token lasts at most one year, and an organisation can set a shorter limit. Renew it before it expires; an expired token fails the run, which GitHub emails about.
 - Limit it to the repositories to watch and to the three permissions above.
 - Store it as a secret of a `drift` [environment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) limited to the `main` branch, so a workflow on another branch cannot read it. The job already declares `environment: drift`.
-- The `drift` environment requires the owner's approval before each run, so a scheduled run waits for a click. GitHub cancels a run left waiting for 30 days, and a run that checked nothing and was cancelled does not fail. This is a known limit; the owner decides whether to keep the required reviewer.
+- The `drift` environment has no required reviewer, so a scheduled run starts without a click. The `main` branch limit is its only protection rule.
 - Keep **Require approval for all outside collaborators** on for workflow runs in the repository's Actions settings.
 
 ## Scheduled runs stop after 60 days of inactivity

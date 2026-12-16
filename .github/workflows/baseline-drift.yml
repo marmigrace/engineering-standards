@@ -9,7 +9,7 @@ name: baseline-drift
 # That token can read private repositories, so give it a short expiry (a
 # fine-grained token lasts at most one year), limit it to the repositories watched, and
 # store it as an environment secret on the `drift` environment, which is limited to
-# the main branch and needs owner approval before each run.
+# the main branch.
 # This repository is public, so the job never prints private repository names.
 on:
   schedule:

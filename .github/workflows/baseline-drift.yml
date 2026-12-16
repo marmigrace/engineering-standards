@@ -5,11 +5,11 @@ name: baseline-drift
 # Guide: docs/delivery/baseline-drift.md
 # This repository is public, so its Actions minutes are free. The job reads other
 # repositories only with the BASELINE_DRIFT_TOKEN secret (a fine-grained token:
-# Metadata read, Contents read, Issues write). Without the secret it skips.
+# Metadata read, Contents read, Issues write). Without the secret a manual run skips with a notice, and a scheduled run fails.
 # That token can read private repositories, so give it a short expiry (a
 # fine-grained token lasts at most one year), limit it to the repositories watched, and
-# consider storing it as an environment secret on a `drift` environment limited to
-# the main branch (then add `environment: drift` to the job).
+# store it as an environment secret on the `drift` environment, which is limited to
+# the main branch.
 # This repository is public, so the job never prints private repository names.
 on:
   schedule:
@@ -25,6 +25,7 @@ concurrency:
 
 jobs:
   drift:
+    environment: drift
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -35,9 +36,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.BASELINE_DRIFT_TOKEN }}
           OWNER: ${{ github.repository_owner }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           if [ -z "$GH_TOKEN" ]; then
-            echo "::notice title=Baseline drift::BASELINE_DRIFT_TOKEN is not set; skipping."
-            exit 0
+            if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+              echo "::notice title=Baseline drift::BASELINE_DRIFT_TOKEN is not set; skipping this manual run."
+              exit 0
+            fi
+            echo "::error title=Baseline drift::BASELINE_DRIFT_TOKEN is not set, so this $EVENT_NAME run checked nothing. Set the secret on the drift environment."
+            exit 1
           fi
           python3 scripts/baseline_drift.py --owner "$OWNER" --open-issues

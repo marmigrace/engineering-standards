@@ -26,6 +26,12 @@ These are recommended defaults based on established GitHub and Google engineerin
 - Address review feedback and resolve conversations once they are actually addressed. Before merging, check that applicable reviews and required checks are satisfied, and investigate failures rather than bypassing them. Delete the merged working branch when it is no longer needed.
 - For solo projects without another available reviewer, use a deliberate self-review and automated checks rather than creating a review requirement that blocks all work. Document any emergency bypass and follow up on missed checks.
 
+## Plan first and run work in parallel
+
+For anything larger than a small fix, plan before editing. Plan mode (`Shift+Tab` or `/plan`) lets Claude research and propose before it changes files; it mainly blocks file edits, and shell commands run during planning can still change files. There are two exceptions. Where `/plan` opens a sidebar, you stay in your current permission mode and Claude can edit while it plans. In an interactive terminal session with bypass permissions available, do not rely on plan mode to block edits or commands ([permission modes](https://code.claude.com/docs/en/permission-modes)). When the request is unclear, ask Claude to interview you and write the spec to a file, then start a fresh session to build from it, so the build begins with clean context and a written definition of done ([best practices](https://code.claude.com/docs/en/best-practices)).
+
+For separate pieces of work running at once, give each its own checkout: one git worktree per issue (`claude -w <name>`). A worktree is a fresh checkout, so gitignored files and installed dependencies are not there. The owner still merges each pull request.
+
 ## Engineering discipline
 
 Apply the four rules in the shared AGENTS.md to each change and to delegated work. They are ordinary engineering practices, not a new optional skill or a replacement for existing controls. Keep the task small enough to verify, not so small that the required solution or safeguards are incomplete.

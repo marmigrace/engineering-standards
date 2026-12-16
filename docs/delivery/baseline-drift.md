@@ -9,7 +9,7 @@ A repository that adopts the standard pins the [baseline GitHub Action](baseline
 3. For each repository with an older pin it opens one issue, **Update the engineering-standards pin to baseline-YYYY.MM**, unless an issue with that title already exists, open or closed. A closed issue counts, so a won't-fix is not raised again every week; the next release has a new title and gets a new issue. The issue has Goal, Done when, Touches and Not in scope, lists each stale pin and ends with the intake marker, so it can be worked like any other ready issue.
 4. Someone, or an agent with the `work-an-issue` skill, repins, fixes or excepts the new findings and opens a pull request that closes the issue. A person merges.
 
-The job writes a table of public repositories (current, drifting or not adopted) to its job summary. Private repositories appear only as counts, never by name or issue link, because the logs and summaries of a public repository are readable by anyone. A repository whose issues are disabled (HTTP 404 or 410) is skipped with a warning; any other API error on one repository is recorded in its row and fails the run at the end, after the other repositories have been checked. Until the first release tag exists it reports that there is nothing to compare with and stops.
+The job writes a table of public repositories (current, drifting or not adopted) to its job summary. Private repositories appear only as counts, never by name or issue link, because the logs and summaries of a public repository are readable by anyone. A repository whose issues are disabled (HTTP 404 or 410) is skipped with a warning; any other API error on one repository is recorded in its row and fails the run at the end, after the other repositories have been checked. Until the first release tag exists, or when no repository is checked, the run fails: nothing was compared, so it must not look like a pass. A scheduled run also fails when `BASELINE_DRIFT_TOKEN` is not set; only a manual run skips with a notice.
 
 ## Why an issue, not a pull request
 
@@ -24,17 +24,18 @@ The job writes a table of public repositories (current, drifting or not adopted)
 
 ## Set it up
 
-The job skips until the owner adds a secret, because the default `GITHUB_TOKEN` cannot read other repositories.
+A scheduled run fails and a manual run skips until the owner adds a secret, because the default `GITHUB_TOKEN` cannot read other repositories.
 
 1. Create a [fine-grained personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) for the owner, limited to the repositories to watch, with **Metadata: read**, **Contents: read** and **Issues: write**, and an expiry date.
-2. Add it to this repository as the Actions secret `BASELINE_DRIFT_TOKEN`.
+2. Add it as the secret `BASELINE_DRIFT_TOKEN` of the `drift` environment of this repository (an environment secret, not a repository secret).
 3. Run the workflow once by hand (**Actions → baseline-drift → Run workflow**) and read its summary.
 
 The token can read every private repository it is limited to, and it sits in the secrets of a public repository, so treat it as a high-value credential:
 
 - Give it the shortest expiry you can renew reliably. A fine-grained token lasts at most one year, and an organisation can set a shorter limit. Renew it before it expires; an expired token fails the run, which GitHub emails about.
 - Limit it to the repositories to watch and to the three permissions above.
-- Store it as a secret of a `drift` [environment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) limited to the `main` branch, and add `environment: drift` to the job, so a workflow on another branch cannot read it.
+- Store it as a secret of a `drift` [environment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) limited to the `main` branch, so a workflow on another branch cannot read it. The job already declares `environment: drift`.
+- The `drift` environment has no required reviewer, so a scheduled run starts without a click. The `main` branch limit is its only protection rule.
 - Keep **Require approval for all outside collaborators** on for workflow runs in the repository's Actions settings.
 
 ## Scheduled runs stop after 60 days of inactivity
@@ -49,4 +50,4 @@ python3 scripts/baseline_drift.py --owner marmigrace --release <sha>     # compa
 python3 scripts/baseline_drift.py --owner marmigrace --repo OWNER/NAME   # one repository
 ```
 
-It exits 1 when pins drift and `--open-issues` was not given, so it can also gate a local script.
+It exits 1 when pins drift and `--open-issues` was not given, so it can also gate a local script. It exits 2 when nothing could be compared: no release tag, zero repositories checked, or an API or network error.

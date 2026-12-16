@@ -2,7 +2,7 @@
 
 Practical guidance for clear technical writing. Match the task, audience and medium; do not turn every short message into a formal document.
 
-Use the [README standard](readme-standard.md) for a repository's front door.
+Use the [README standard](readme-standard.md) for a repository's front door and the [house writing style](house-writing-style.md) for sentence-level rules.
 
 - Lead with the point. Explain why it matters and what the reader needs to do, when relevant.
 - Structure pages around customer and reader intent using the [Microsoft Learn Contributor Guide](https://learn.microsoft.com/en-us/contribute/) ([MicrosoftDocs/Contribute](https://github.com/MicrosoftDocs/Contribute)): state who the page helps, what task it completes and the main answer in the opening lines.

@@ -2,7 +2,7 @@ import io
 import sys
 import unittest
 import urllib.error
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -135,6 +135,15 @@ class Collect(unittest.TestCase):
         self.assertEqual(len(report), 2)
         self.assertTrue(drift.has_errors(report))
 
+    def test_network_error_on_one_repository_is_recorded_as_an_error(self):
+        def unreachable(gh, name, branch):
+            raise urllib.error.URLError("reset")
+
+        drift.workflow_files = unreachable
+        with redirect_stderr(io.StringIO()):
+            report = drift.collect(FakeGitHub(), [self.repo("o/a", False)], "marmigrace/engineering-standards", "r", NEW, False)
+        self.assertTrue(drift.has_errors(report))
+
 
 class PrivateRepositoriesStayOutOfLogs(unittest.TestCase):
     def test_report_names_public_repositories_and_counts_private_ones(self):
@@ -160,6 +169,62 @@ class PrivateRepositoriesStayOutOfLogs(unittest.TestCase):
             drift.warn(drift.Row("pub/open", False, "", ""), "issues are unavailable")
         self.assertNotIn("secret-project", errors.getvalue())
         self.assertIn("pub/open", errors.getvalue())
+
+
+class MainFailsClosed(unittest.TestCase):
+    """The weekly job must not report success when it checked nothing."""
+
+    def run_main(self, repos, tags=None, argv=()):
+        tags = [{"name": "baseline-2027.03", "commit": {"sha": NEW}}] if tags is None else tags
+
+        class Gh:
+            token = "t"
+
+            def pages(self, path):
+                return iter(tags)
+
+            def get(self, path, allow_404=False):
+                raise urllib.error.HTTPError(path, 500, "boom", {}, None)
+
+        originals = (drift.GitHub, drift.list_repositories, drift.collect)
+        drift.GitHub = lambda token: Gh()
+        drift.list_repositories = repos if callable(repos) else (lambda gh, owner: repos)
+        drift.collect = lambda gh, repos_, *a: [drift.Row(r["full_name"], False, "current", "") for r in repos_ if r["full_name"] != "o/standard"]
+        out, err = io.StringIO(), io.StringIO()
+        try:
+            with redirect_stdout(out), redirect_stderr(err):
+                code = drift.main(["--owner", "o", "--standard", "o/standard", "--summary", "", *argv])
+        finally:
+            drift.GitHub, drift.list_repositories, drift.collect = originals
+        return code, out.getvalue(), err.getvalue()
+
+    def test_zero_repositories_checked_fails(self):
+        code, out, err = self.run_main([])
+        self.assertEqual(code, 2)
+        self.assertIn("0 repositories checked", out + err)
+
+    def test_no_release_tag_fails_because_nothing_was_compared(self):
+        code, out, err = self.run_main([{"full_name": "o/a"}], tags=[{"name": "v1", "commit": {"sha": OLD}}])
+        self.assertEqual(code, 2)
+        self.assertIn("error", err)
+
+    def test_release_tag_that_does_not_exist_fails(self):
+        code, _, err = self.run_main([{"full_name": "o/a"}], argv=["--release", "baseline-1999.01"])
+        self.assertEqual(code, 2)
+        self.assertIn("baseline-1999.01 not found", err)
+
+    def test_prints_how_many_repositories_were_checked(self):
+        code, out, _ = self.run_main([{"full_name": "o/a"}, {"full_name": "o/b"}, {"full_name": "o/standard"}])
+        self.assertEqual(code, 0)
+        self.assertIn("2 repositories checked", out)
+
+    def test_network_error_fails_with_exit_2_not_a_traceback(self):
+        def unreachable(gh, owner):
+            raise urllib.error.URLError("network down")
+
+        code, _, err = self.run_main(unreachable)
+        self.assertEqual(code, 2)
+        self.assertIn("error", err)
 
 
 if __name__ == "__main__":

@@ -228,8 +228,8 @@ class ActionMetadataTests(unittest.TestCase):
             self.assertIn(f"steps.check.outputs.{output}", action)
         self.assertIn("scripts/baseline_report.py", action)
         self.assertIn("ACTION_REF: ${{ github.action_ref }}", action)
-        self.assertIn("steps.check.outputs.result != 'pass'", action)
-        self.assertNotIn("${{ inputs.", action.split("run: |", 1)[1].split("- name: Fail", 1)[0])
+        self.assertIn("RESULT: ${{ steps.check.outputs.result }}", action)  # the fail step needs == pass
+        self.assertNotIn("${{ inputs.", action.split("- name: Check the baseline", 1)[1].split("run: |", 1)[1].split("- name: Fail", 1)[0])
 
 
 if __name__ == "__main__":

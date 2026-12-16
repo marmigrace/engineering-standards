@@ -95,6 +95,12 @@ runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.h
 
 - **Runtime monitoring** such as [StepSecurity Harden-Runner](https://github.com/step-security/harden-runner) audits network egress; its community tier is free only for public repositories on GitHub-hosted runners.
 
+## Scorecard workflow
+
+`.github/workflows/scorecard.yml` runs [OpenSSF Scorecard](https://github.com/ossf/scorecard-action) weekly, on every push to `main` and on demand. It grants `contents: read`, `security-events: write` and `id-token: write` to the one job that needs them; the workflow itself has no token access. The `id-token` permission lets the action publish results to the Scorecard API with OIDC, so no secret is needed on a public repository. It uploads the SARIF results to code scanning and keeps a copy as a workflow artifact for 5 days. The action is pinned by SHA like every other action here.
+
+To use it on another public repository, copy the file and update the pinned SHAs with Dependabot. The Scorecard score is a prompt for review, not a pass mark.
+
 ## Starting a workflow
 
 Copy [`templates/workflow-template.yml`](https://github.com/marmigrace/engineering-standards/blob/main/templates/workflow-template.yml) and set `name:` to the new file name. It meets every Auto rule and the baseline; `python3 scripts/check_workflows.py` checks it.

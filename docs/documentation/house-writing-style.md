@@ -1,6 +1,6 @@
 # House writing style
 
-Plain rules for clear, professional documentation. This page is for writers who use English as a second language, and for anyone who wants short, direct text. It adds to [writing and documentation](writing-and-documentation.md); it does not replace it. Use Australian English.
+Plain rules for clear, professional documentation. This page is for writers who use English as a second language, and for anyone who wants short, direct text. After reading it, you can write and review a page that readers understand the first time. It adds to [writing and documentation](writing-and-documentation.md); it does not replace it. Use Australian English.
 
 Good style is clear text, not clever text. Short sentences are easy to read, easy to translate and easy to review.
 
@@ -52,7 +52,7 @@ These phrases are common in machine-written text. Readers notice them and trust 
 | --- | --- |
 | "It is important to note that" | Delete it. State the point. |
 | "In today's fast-paced world" | Delete it. |
-| "Let's dive in" or "delve into" | "This page shows" |
+| "Let's dive in" or "delve into" | Delete it. Start with the point. |
 | "Leverage", "utilise", "harness" | "use" |
 | "Seamless", "robust", "powerful", "cutting-edge" | Say what it does, with a number if you have one. |
 | "Not just X, but Y" | State Y. |
@@ -63,11 +63,11 @@ These phrases are common in machine-written text. Readers notice them and trust 
 
 ## Before and after
 
-Each pair keeps the meaning and drops the filler.
+Each pair keeps the meaning and the certainty, and drops the filler. The After examples also add specifics that the Before text does not have.
 
 Before: "It is important to note that the deployment process may potentially fail if the configuration has not been properly validated. In order to leverage the full power of the pipeline, it is recommended that you perform a robust validation step."
 
-After: "The deployment fails if the configuration is invalid. Run `python3 scripts/check.py` before you deploy." (14 words, not 40.)
+After: "The deployment may fail if the configuration is invalid. Run `python3 scripts/check.py` before you deploy." (15 words, not 40.)
 
 Runbook step. Before: "It is recommended that prior to the execution of the test suite the operator should ensure the backend state is in a proper condition."
 After: "Step 3. Run `terraform state list`. Expect the resource list, not a lock error. If you see a lock error, go to step 3a."
@@ -88,7 +88,7 @@ After: "Decision: we use native `terraform test` for module checks. Reason: no e
 
 ## Disclosure
 
-Writing help from tools is fine. This page is about clarity, not about hiding how a page was made. Follow any disclosure rule that applies, such as the AI assistance section of the [pull request template](../delivery/github-templates.md). A person must read the text, check the facts and own the result.
+Writing help from tools is fine. This page is about clarity, not about hiding how a page was made. Follow any disclosure rule that applies, such as the AI assistance section of the [pull request template](https://github.com/marmigrace/engineering-standards/blob/main/.github/PULL_REQUEST_TEMPLATE.md). A person must read the text, check the facts and own the result.
 
 ## Sources
 

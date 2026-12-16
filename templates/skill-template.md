@@ -2,6 +2,7 @@
 name: <kebab-case-name>
 description: <what the skill does and when to use it; 1-1024 characters>
 ---
+<!-- Claude Code only: add `disable-model-invocation: true` for side-effect skills and `context: fork` for noisy research. See docs/ai/skills-and-agents.md. -->
 
 # <Skill name>
 

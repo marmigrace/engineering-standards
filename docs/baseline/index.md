@@ -486,7 +486,7 @@ Rollback tested; blameless post-incident review after each incident.
 
 ## Adopt the baseline in a repository
 
-1. Copy `scripts/check.py`, `scripts/check_baseline.py` and `scripts/check_local_links.py`, plus the files in [templates/repo](https://github.com/marmigrace/engineering-standards/blob/main/templates/repo/README.md) that fit.
+1. Copy `scripts/check.py`, `scripts/check_baseline.py`, `scripts/check_diagrams.py`, `scripts/check_lessons.py`, `scripts/check_local_links.py` and `scripts/check_workflows.py`, plus the files in [templates/repo](https://github.com/marmigrace/engineering-standards/blob/main/templates/repo/README.md) that fit.
 2. Run `python3 scripts/check.py`. Fix failures or record a documented exception in the README's "Standards" section, by ID.
 3. Add the stack's own lint and test commands to `scripts/check.py`.
 4. Apply the Setting items yourself, using the [settings proposal](../reviews/2026-12-expert-review.md#settings-for-marmi-to-apply).

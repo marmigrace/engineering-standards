@@ -12,9 +12,15 @@
   <img src="https://img.shields.io/badge/check-python3%20scripts%2Fcheck.py-4B5961?style=flat-square" alt="Check command: python3 scripts/check.py">
 </p>
 
-**Shared engineering guidance and checks for people and coding agents working across repositories.**
+**A checklist for well-run repositories, a script that checks what can be automated, and cited engineering guides for people and coding agents.**
 
 **Status:** Active. The [release history](docs/baseline/releases.md) records each published baseline. Check the version your project pins before applying a change from `main`.
+
+In a [recorded test](docs/reviews/2026-12-expert-review.md#kit-tested-in-a-scratch-repository) on 8 December 2026, a scratch repository was given three mistakes: an action that wasn't pinned to a commit, a workflow with `permissions: write-all` and a committed `.env.prod`. The baseline check caught all three.
+
+Each finding names the rule it broke, such as `BL-08` for the unpinned action. The rules are the [repository baseline](docs/baseline/index.md), a short list of requirements with IDs. The [guides](#guides) cover the wider practice, from AI and architecture to security and delivery, and people and coding agents read the same ones.
+
+A pass covers only what the check inspects, and a person still reviews the rest. To try it, copy the [baseline kit](templates/repo/README.md) into a repository and run `python3 scripts/check.py`.
 
 <p align="center">
   <a href="#start-here">Start here</a> ·
@@ -32,22 +38,22 @@
 
 ## Start here
 
-Choose the task closest to yours.
-
 - **Change an existing project.** Read its `AGENTS.md` and [follow the contribution steps](docs/start-here.md). The project defines its build commands and records any exceptions.
-- **Set up a repository.** [Start a new project](#start-a-new-project), then run the baseline checks below. The result separates automated findings from checks a person still needs to make.
+- **Set up a repository.** [Start a new project](#start-a-new-project), then run the [baseline checks](#the-repository-baseline). The result separates automated findings from checks a person still needs to make.
 - **Review a design.** [Follow a payments API change](docs/architecture/architecture-as-code.md#worked-example-removing-a-field). See how a reviewer can trace a decision from the contract to a consumer and its test.
 - **Set up an AI assistant.** Use the [agent harness guide](docs/ai/agent-harness.md) for instructions, permissions and checks. Keep project rules in one place.
 
 ## The repository baseline
 
-Every repository should meet the [repository baseline](docs/baseline/index.md): a short list of requirements with IDs, drawn from what forward-deployed, AI, cloud, security, platform and reliability engineers set up (see the [expert panel](docs/baseline/expert-panel.md) and its sources). Copy the [baseline kit](templates/repo/README.md) into a repository and run:
+Every repository should meet the baseline. Its requirements come from what forward-deployed, AI, cloud, security, platform and reliability engineers set up. The [expert panel](docs/baseline/expert-panel.md) page lists those roles and their sources, and the [expert review](docs/reviews/2026-12-expert-review.md) records how this repository measured against them and what remains proposed.
+
+The kit's one command runs the check on your machine:
 
 ```sh
 python3 scripts/check.py
 ```
 
-Or check any repository in CI with the [baseline GitHub Action](docs/delivery/baseline-action.md), pinned to a commit:
+To check any repository in CI, use the [baseline GitHub Action](docs/delivery/baseline-action.md), pinned to a commit:
 
 ```yaml
       - uses: marmigrace/engineering-standards@<full-commit-sha> # pin the release you reviewed
@@ -57,15 +63,11 @@ Or check any repository in CI with the [baseline GitHub Action](docs/delivery/ba
 
 It annotates each finding on the pull request and writes a job summary listing what a person still needs to review.
 
-You can read it all as a searchable site at **[marmigrace.github.io/engineering-standards](https://marmigrace.github.io/engineering-standards/)**, built from [`docs/`](docs/index.md) with MkDocs Material and published by the [docs workflow](.github/workflows/docs.yml).
-
-The [expert review](docs/reviews/2026-12-expert-review.md) records how this repository measured against the panel and what remains proposed.
-
 ## Start a new project
 
-After a repository administrator enables **Template repository** in Settings, use **Use this template** on GitHub to create a repository. The files are copied at creation, so later changes here are not applied to existing projects automatically. If this repository is private, users and agents need access to it to create a repository from it.
+Choose **Use this template** on GitHub to create a repository. The files are copied at creation, so later changes here are not applied to existing projects automatically.
 
-Follow [starter setup](docs/delivery/starter-setup.md), then replace this introduction with your project's purpose and verified setup instructions. Keep the guidance that fits and document project-specific decisions and exceptions.
+Follow [starter setup](docs/delivery/starter-setup.md), then swap this README's introduction for your project's own purpose and verified setup instructions. Keep the guidance that fits and document project-specific decisions and exceptions.
 
 ## Using these standards
 
@@ -76,7 +78,7 @@ Follow [starter setup](docs/delivery/starter-setup.md), then replace this introd
 
 ## Guides
 
-The guides are grouped by discipline, as on the [docs site](https://marmigrace.github.io/engineering-standards/).
+Read them here or as a searchable site at **[marmigrace.github.io/engineering-standards](https://marmigrace.github.io/engineering-standards/)**. The [docs workflow](.github/workflows/docs.yml) builds the site from [`docs/`](docs/index.md) with MkDocs Material and publishes it.
 
 | Discipline | Guides |
 | --- | --- |

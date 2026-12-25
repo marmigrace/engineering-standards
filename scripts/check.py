@@ -16,14 +16,14 @@ PY = sys.executable
 
 CHECKS = [
     ("Local Markdown links", [PY, "scripts/check_local_links.py"]),
-    ("Brand contrast", [PY, "scripts/check_brand_contrast.py"]),
     ("Repository baseline", [PY, "scripts/check_baseline.py"]),
     ("Diagrams", [PY, "scripts/check_diagrams.py"]),
     ("Workflow conventions", [PY, "scripts/check_workflows.py"]),
     ("Lessons register", [PY, "scripts/check_lessons.py"]),
 ]
-# This repository only: the baseline page is generated from docs/baseline/controls.toml.
+# This repository only: the kit in templates/repo does not copy these scripts or the files they read.
 if (ROOT / "scripts/build_baseline.py").is_file():
+    CHECKS.append(("Brand contrast", [PY, "scripts/check_brand_contrast.py"]))
     CHECKS.append(("Baseline page up to date", [PY, "scripts/build_baseline.py", "--check"]))
     CHECKS.append(("Baseline traceability", [PY, "scripts/check_traceability.py"]))
     CHECKS.append(("Template manifest", [PY, "scripts/bootstrap.py", "--check-manifest"]))

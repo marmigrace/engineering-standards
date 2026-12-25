@@ -4,7 +4,7 @@ Copy these files into a repository to meet the automated items of the [repositor
 
 | File | Copy to | Baseline items |
 | --- | --- | --- |
-| `scripts/check.py`, `scripts/check_baseline.py`, `scripts/check_local_links.py` (from this repository's [scripts](../../scripts/check.py)) | `scripts/` | BL-04 to BL-12 checked automatically |
+| `scripts/check.py`, `scripts/check_baseline.py`, `scripts/check_diagrams.py`, `scripts/check_lessons.py`, `scripts/check_local_links.py`, `scripts/check_workflows.py` (from this repository's [scripts](../../scripts/check.py)) | `scripts/` | BL-04 to BL-12 checked automatically |
 | [.editorconfig](.editorconfig) | repository root | BL-11 |
 | [.env.example](.env.example) | repository root, with the project's variable names | BL-05 |
 | [.github/dependabot.yml](.github/dependabot.yml) | `.github/` | BL-10 |

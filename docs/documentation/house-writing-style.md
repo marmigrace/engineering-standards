@@ -8,10 +8,10 @@ Good style is clear text, not clever text. Short sentences are easy to read, eas
 
 **Sentences**
 
-1. Keep one idea in each sentence. Aim for 20 words or fewer. Split at "and" and "which".
+1. Keep one idea in each sentence. A cause and its effect are one idea, so keep them together with "because", "so" or "but". Split a sentence that holds two unrelated ideas. In steps, aim for 20 words or fewer.
 2. Put the actor first: "The job writes the log", not "The log is written by the job".
 3. Use the active voice and the present tense. Use the passive only when the actor does not matter or is unknown.
-4. Use common words: "use", not "utilise". Avoid idioms and jokes. Readers who translate the page will not get them.
+4. Use common words: "use", not "utilise". Avoid idioms and jokes in rules, steps and reference pages, because readers who translate the page will not get them. A README opening or a post can follow the project's own voice.
 5. Cut words that add no meaning: very, quite, really, basically, just.
 6. Use one hedge at most in a sentence. "May" or "might", not "may possibly perhaps".
 7. Put the condition before the instruction: "If the build fails, check the log."
@@ -37,6 +37,12 @@ Good style is clear text, not clever text. Short sentences are easy to read, eas
 21. Record a decision and its reason in the same place. List the option you rejected and why.
 22. Link to reference material instead of pasting it into a task. Say what you left out on purpose.
 23. Add a diagram only where words are clumsy, such as a flow or a boundary. Label every arrow with a verb.
+
+**Paragraphs**
+
+- Open each paragraph with its claim. Each sentence after it proves, explains or limits that claim.
+- Test it: swap two sentences. If nothing breaks, the logic is missing, or it should be a list.
+- Say a limit once, beside the claim it limits.
 
 **One page, one job**
 
@@ -81,7 +87,7 @@ After: "Decision: we use native `terraform test` for module checks. Reason: no e
 ## Reviewer checklist
 
 1. Can you state the page's one job in one sentence, and is it one Diátaxis type?
-2. Does each sentence hold one idea, and does each step hold one action?
+2. Does each sentence hold one idea, does each paragraph argue one claim, and does each step hold one action?
 3. Is every term defined once and used the same way after that?
 4. Are numbers, units, versions and commands exact?
 5. Is there any filler opener, closer or phrase from the table above?

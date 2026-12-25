@@ -22,6 +22,10 @@ scripts/check_baseline.py (BL-19, BL-59).
 <!-- 5. Status line (Auto): Active, Maintained, Frozen or Archived, then what works today. -->
 **Status:** Active. <What works today, and what is planned.>
 
+<!-- The opening: two to four short paragraphs. Show the most concrete thing this repository can prove (what someone did,
+     what happened, what it showed), explain how it works through that example, give the one limit that matters most,
+     then link one next step. -->
+
 <!-- 6. Contents (Auto when the README is over 100 lines): a Contents list or a line of in-page links. -->
 [Why](#why-this-exists) · [How it works](#how-it-works) · [Getting started](#getting-started) · [Checks](#checks) · [Contributing](#contributing) · [Licence](#licence)
 

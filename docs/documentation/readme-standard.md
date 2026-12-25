@@ -16,7 +16,7 @@ This standard adopts the section order of [Standard Readme](https://github.com/R
 | 4 | **Short description** | Required | One sentence in bold: what it does and for whom. Keep it the same as the GitHub "About" description. |
 | 5 | **Status line** | Required (Auto) | `**Status:** Active`, `Maintained`, `Frozen` or `Archived`, then one sentence on what works today. Within the first 60 lines. See [repository lifecycle](../delivery/repository-lifecycle.md). |
 | 6 | **Contents** | Required over 100 lines (Auto) | A `## Contents` list, or a line of at least three in-page links before the first section. |
-| 7 | **Why** | Recommended | The problem, the audience and what the project is not. Name it for the reader: "Why this exists", "The problem". |
+| 7 | **Why** | Recommended | The problem, the audience and what the project is not. Name it for the reader: "Why this exists", "The problem". Leave it out when [the opening](#the-opening) already covers it. |
 | 8 | **How it works** | Recommended for Code, IaC and AI | One diagram (Excalidraw, light and dark, in a `<picture>` element) and a few sentences on the moving parts. Link to `docs/architecture/` and `docs/adr/` for detail. |
 | 9 | **Getting started** | Required (Auto) | Prerequisites and the shortest verified path to a first result, as copyable commands, starting with the Setup command of the [entry-point contract](../delivery/repository-structure.md#entry-point-contract). A documentation repository says where to start reading instead. Accepted headings: Getting started, Quick start, Install, Usage, Run it, Start here, Start reading. |
 | 10 | **Usage and repository map** | Recommended | What is in the box: key commands, configuration and a table of the main folders, matching the [repository structure](../delivery/repository-structure.md) for its type. |
@@ -28,6 +28,17 @@ This standard adopts the section order of [Standard Readme](https://github.com/R
 | 16 | **Footer** | Optional | Author, avatar or project family links. |
 
 "Required (Auto)" items are checked by `scripts/check_baseline.py`. The rest are checked in review. Rename a heading to suit the voice of the project, but keep the order, so a reader who knows one README can scan the next.
+
+## The opening
+
+After the status line, and before the contents list, write two to four short paragraphs. They do more for a new reader than anything below them.
+
+1. **Show it working.** Tell the most concrete thing the repository can prove as a small event: what someone did, what happened, what it showed. Link the evidence. If nothing has run yet, walk through an example and say that it is one.
+2. **Explain it through that example.** Introduce each part and each term where the example needs it.
+3. **Give the one limit** that would change what the reader does next. Other limits go lower down, once each.
+4. **Point to one next step.**
+
+Two quick tests. Put another project's name in the bold description: if it still makes sense, the line is too general. Then read only the first screen and say what problem this solves, what shows it works and what to do next.
 
 ## By repository type
 

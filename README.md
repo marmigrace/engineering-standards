@@ -39,6 +39,7 @@ A passing run ends with a line such as `All 11 checks passed`. A pass covers onl
 
 ## Contents
 
+- [Why I built this](#why-i-built-this)
 - [Start here: find your task](#start-here-find-your-task)
 - [The repository baseline](#the-repository-baseline)
 - [Start a new project](#start-a-new-project)
@@ -47,6 +48,14 @@ A passing run ends with a line such as `All 11 checks passed`. A pass covers onl
 - [Contributing: adding or changing a standard](#contributing-adding-or-changing-a-standard)
 - [Security](#security)
 - [Licence](#licence)
+
+## Why I built this
+
+I've written coding standards and reviewed work against them on a national payments project. A standard that lives only in a document depends on everyone remembering it, and everyone is busy.
+
+So this one comes with a command. It remembers for you.
+
+**What it shows:** governance people can run, for engineers and for AI coding agents.
 
 ## Start here: find your task
 
